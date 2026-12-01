@@ -1,5 +1,5 @@
 import { globalStyle } from '@vanilla-extract/css'
-import { colors, fontFamily, typography } from '../../shared/styles/tokens.css.ts'
+import { colors, fontFamily, typography } from '@/shared/styles/tokens.css'
 
 globalStyle('*, *::before, *::after', {
   boxSizing: 'border-box',
