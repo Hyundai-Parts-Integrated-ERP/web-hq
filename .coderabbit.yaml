@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - dev
+      - main
+  path_filters:
+    - '!pnpm-lock.yaml'
+    - '!public/mockServiceWorker.js'
+    - '!src/shared/assets/**'
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: |
+        - FSD 구조: app → pages → widgets → features → entities → shared 방향으로만 import
+        - 다른 slice는 index.ts(public API)로만 import, 같은 slice 안은 상대 경로
+        - 같은 레이어의 slice끼리 서로 import하지 않기 (예: features → features)
+        - 서버 데이터는 TanStack Query, 폼은 React Hook Form, URL 상태는 useSearchParams 사용
+        - 서버 데이터를 useState/atom에 복사하거나, 계산 가능한 값을 상태로 두면 지적
+        - docs/code-quality.md 기준(가독성·예측 가능성·응집도·결합도)으로 리뷰하고, 어긋나면 해당 항목 번호를 함께 적기
+          - 동시에 실행되지 않는 분기는 별도 컴포넌트로 분리 (1-1)
+          - 인증 확인은 페이지가 아니라 Guard에서 (1-2)
+          - 숫자 리터럴은 UPPER_SNAKE_CASE 상수로, 시간은 _MS 같은 단위 붙이기 (1-3)
+          - 긴 조건은 이름 붙이고 예외는 먼저 return (1-4), 삼항 중첩 금지 (1-5)
+          - 이름에서 예상되지 않는 부수효과 금지, 렌더링 중 부수효과 금지 (2-1)
+          - any 금지, as·! 는 꼭 필요할 때만 (2)
+          - 옵션이 계속 붙는 만능 공통 컴포넌트 지적, 밖에서 안 쓰는 것은 export 금지 (4-1, 4-2)
+    - path: 'src/**/*.css.ts'
+      instructions: |
+        - vanilla-extract 스타일
+        - 색·간격·radius·글자 크기는 shared/styles/tokens.css.ts 토큰 사용, 직접 쓴 값이 있으면 지적
+        - 토큰에 없는 숫자는 파일 위쪽에 의미 있는 이름의 상수로 (예: BUTTON_HEIGHT_PX)
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - 'docs/code-quality.md'
+      - 'docs/DECISIONS.md'
+
+chat:
+  auto_reply: true
