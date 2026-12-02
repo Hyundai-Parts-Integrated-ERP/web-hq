@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - dev
+      - main
+  path_filters:
+    - '!pnpm-lock.yaml'
+    - '!public/mockServiceWorker.js'
+    - '!src/shared/assets/**'
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: |
+        - FSD 구조: app → pages → widgets → features → entities → shared 방향으로만 import
+        - 다른 slice는 index.ts(public API)로만 import, 같은 slice 안은 상대 경로
+        - 같은 레이어의 slice끼리 서로 import하지 않기 (예: features → features)
+        - 서버 데이터는 TanStack Query, 폼은 React Hook Form, URL 상태는 useSearchParams 사용
+        - 서버 데이터를 useState/atom에 복사하거나, 계산 가능한 값을 상태로 두면 지적
+    - path: 'src/**/*.css.ts'
+      instructions: |
+        - vanilla-extract 스타일
+        - 색·간격·radius·글자 크기는 shared/styles/tokens.css.ts 토큰 사용, 직접 쓴 값이 있으면 지적
+
+chat:
+  auto_reply: true
