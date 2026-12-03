@@ -25,6 +25,9 @@ export const content = style({
   gap: space.s16,
   width: MODAL_WIDTH_PX,
   maxWidth: `calc(100vw - ${space.s32})`,
+  // 내용이 화면보다 길어질 경우 모달 안에서 스크롤이 가능하게 설정
+  maxHeight: `calc(100dvh - ${space.s32})`,
+  overflowY: 'auto',
   padding: space.s32,
   borderRadius: radius.r16,
   background: colors.surface,
