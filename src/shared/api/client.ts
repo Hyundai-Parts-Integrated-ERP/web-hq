@@ -37,6 +37,7 @@ api.interceptors.request.use((config) => {
 // 요청이 실패했을 때 화면에 어떤 문구를 보여줄지 정하는 기준값을 돌려줌
 export function getErrorCode(error: unknown): string {
   if (!axios.isAxiosError<ApiError>(error)) return 'UNKNOWN'
+  if (error.code === 'ECONNABORTED') return 'TIMEOUT' // 10초 안에 응답이 없을 때
 
   if (!error.response) return 'NETWORK_ERROR'
   return error.response.data?.code ?? `HTTP_${error.response.status}`

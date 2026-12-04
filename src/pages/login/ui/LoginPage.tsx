@@ -1,6 +1,5 @@
+import { LoginForm } from '@/features/auth/login'
 import infoIcon from '@/shared/assets/icons/line/info.svg'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
 import { Logo } from '@/shared/ui/logo'
 import * as styles from './LoginPage.css'
 
@@ -18,10 +17,7 @@ export default function LoginPage() {
             <p className={styles.description}>사번과 비밀번호를 입력해 주세요.</p>
           </div>
 
-          {/* TODO : 5단계에서 features/auth/login의 LoginForm 으로 교체 */}
-          <Input label="사번" placeholder="예: HQ001" autoComplete="username" />
-          <Input label="비밀번호" type="password" autoComplete="current-password" />
-          <Button type="submit">로그인</Button>
+          <LoginForm />
 
           <p className={styles.help}>
             <img src={infoIcon} alt="" width={16} height={16} />
