@@ -1,4 +1,4 @@
-import { colors, space, typography } from '@/shared/styles/tokens.css.ts'
+import { colors, space, typography } from '@/shared/styles/tokens.css'
 import { style } from '@vanilla-extract/css'
 
 export const form = style({

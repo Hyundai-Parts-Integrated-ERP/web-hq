@@ -18,7 +18,7 @@ export default function ChangePasswordForm() {
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
   })
 
-  // 확인 칸은 화면 검사용이라 서버에는 보내지 않는 병향으로
+  // 확인 칸은 화면 검사용이라 서버에는 보내지 않는 방향으로
   const { mutate, isPending, isError, error } = useChangePassword()
   const onSubmit = ({ currentPassword, newPassword }: ChangePasswordFormValue) =>
     mutate({ currentPassword, newPassword })

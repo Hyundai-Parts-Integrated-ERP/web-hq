@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { colors, radius, shadow, space, typography } from '@/shared/styles/tokens.css.ts'
+import { colors, radius, shadow, space, typography } from '@/shared/styles/tokens.css'
 
 const CARD_WIDTH_PX = 480
 

@@ -1,9 +1,9 @@
-//비밀번호 변경 + 성공 시 계정 상태를 ACTIVE로 변경하고 첫 화면으로 이도 ㅇ
+//비밀번호 변경 + 성공 시 계정 상태를 ACTIVE로 변경하고 첫 화면으로 이동
 import { useSetAtom } from 'jotai'
 import { userAtom } from '@/entities/session'
 import { useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
-import { changePassword } from '@/features/auth/change-password/api/changePassword.ts'
+import { changePassword } from '../api/changePassword'
 
 export function useChangePassword() {
   const setUser = useSetAtom(userAtom) // 현재값을 받아와서 새 값으로 만듬
