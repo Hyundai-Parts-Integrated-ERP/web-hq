@@ -1,6 +1,7 @@
 import { Logo } from '@/shared/ui/logo'
 import { ChangePasswordForm } from '@/features/auth/change-password'
 import * as styles from './ChangePasswordPage.css'
+import { LogoutButton } from '@/features/auth/logout'
 
 export default function ChangePasswordPage() {
   return (
@@ -15,6 +16,7 @@ export default function ChangePasswordPage() {
         </div>
 
         <ChangePasswordForm />
+        <LogoutButton />
       </div>
     </main>
   )
