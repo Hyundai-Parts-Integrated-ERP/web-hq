@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { login } from '../api/login'
 import { setAccessToken } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
 
 export function useLogin() {
   const setUser = useSetAtom(userAtom) // 값을 저장하고
@@ -17,7 +18,7 @@ export function useLogin() {
       setAccessToken(accessToken)
       setUser(user)
       // 첫 로그인 또는 비밀번호 초기화 후이면 비밀번호 변경 부터
-      navigate(passwordChangeRequired ? '/change-password' : '/', { replace: true }) //뒤로 가기를 눌러도 로그인 화면으로 돌아가지 않음
+      navigate(passwordChangeRequired ? ROUTES.changePassword : ROUTES.home, { replace: true }) //뒤로 가기를 눌러도 로그인 화면으로 돌아가지 않음
     },
   })
 }
