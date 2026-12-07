@@ -1,0 +1,236 @@
+import { delay, http, HttpResponse } from 'msw'
+import { z } from 'zod'
+import { ENDPOINTS } from '../endpoints'
+
+// 실제 서버(server-user)와 같은 요청·응답 형식으로 흉내 냄
+
+const MOCK_DELAY_MS = 500
+const ACCESS_TOKEN_EXPIRES_IN_SEC = 3600
+const REFRESH_TOKEN_EXPIRES_IN_SEC = 1_209_600
+const PASSWORD_MIN_LENGTH = 8
+const PASSWORD_MAX_LENGTH = 64
+
+const ACCESS_TOKEN_PREFIX = 'mock-access-'
+const REFRESH_TOKEN_PREFIX = 'mock-refresh-'
+const REFRESH_TOKEN_COOKIE = 'refreshToken'
+
+type MockUser = {
+  employeeNumber: string
+  name: string
+  role: 'ADMIN' | 'HQ_MANAGER' | 'HQ_STAFF' | 'BRANCH_MANAGER' | 'BRANCH_STAFF'
+  status: 'PENDING' | 'ACTIVE' | 'SUSPENDED'
+  tenancyType: 'HQ' | 'BRANCH'
+  tenancyCode: string
+  tenancyName: string
+  password: string
+  passwordChangeRequired: boolean
+}
+
+const HQ = { tenancyType: 'HQ', tenancyCode: 'HQ', tenancyName: '본사' } as const
+const GANGNAM = {
+  tenancyType: 'BRANCH',
+  tenancyCode: 'WH-BR-001',
+  tenancyName: '서울 강남지점',
+} as const
+
+// 테스트 계정 (Figma 사번 형식) => 새로고침하면 처음 상태로 돌아감
+const users: MockUser[] = [
+  // 관리자: DB에 미리 등록, 비밀번호 변경 불필요
+  {
+    employeeNumber: 'ADMIN',
+    name: '관리자',
+    role: 'ADMIN',
+    status: 'ACTIVE',
+    ...HQ,
+    password: 'Admin1234!',
+    passwordChangeRequired: false,
+  },
+  {
+    employeeNumber: 'HQ001',
+    name: '김영희',
+    role: 'HQ_MANAGER',
+    status: 'ACTIVE',
+    ...HQ,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+  },
+  {
+    employeeNumber: 'HQ002',
+    name: '박철수',
+    role: 'HQ_STAFF',
+    status: 'ACTIVE',
+    ...HQ,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+  },
+  {
+    employeeNumber: 'BR001',
+    name: '이상철',
+    role: 'BRANCH_MANAGER',
+    status: 'ACTIVE',
+    ...GANGNAM,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+  },
+  // 첫 로그인: 임시 비밀번호로 로그인하면 비밀번호 변경 화면으로 가야 함
+  {
+    employeeNumber: 'BR003',
+    name: '한미영',
+    role: 'BRANCH_STAFF',
+    status: 'PENDING',
+    ...GANGNAM,
+    password: 'Temp1234!',
+    passwordChangeRequired: true,
+  },
+  // 정지 계정: 로그인 시 ACCOUNT_SUSPENDED
+  {
+    employeeNumber: 'BR004',
+    name: '최준호',
+    role: 'BRANCH_STAFF',
+    status: 'SUSPENDED',
+    ...GANGNAM,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+  },
+]
+
+const loginSchema = z.object({
+  employeeNumber: z.string().min(1),
+  password: z.string().min(1),
+})
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
+})
+
+/** 서버 ErrorResponse 형식: { code, message, traceId, errors? } */
+function errorResponse(status: number, code: string, message: string) {
+  return HttpResponse.json({ code, message, traceId: crypto.randomUUID() }, { status })
+}
+
+const validationError = () => errorResponse(400, 'VALIDATION_ERROR', '입력값을 확인해 주세요.')
+
+function findUser(employeeNumber: string) {
+  return users.find((user) => user.employeeNumber === employeeNumber)
+}
+
+/** Authorization: Bearer 토큰으로 사용자 찾기 (게이트웨이 인증 흉내) */
+function findUserByAccessToken(request: Request) {
+  const header = request.headers.get('Authorization') ?? ''
+  const employeeNumber = header.replace(`Bearer ${ACCESS_TOKEN_PREFIX}`, '')
+  return findUser(employeeNumber)
+}
+
+/** 게이트웨이 인증 실패: 본문 없는 401 */
+const unauthorized = () => new HttpResponse(null, { status: 401 })
+
+// 웹은 refresh token을 본문이 아니라 쿠키로 받음 (실제 서버는 HttpOnly 쿠키)
+// MSW는 브라우저 안에서 동작해서 HttpOnly를 흉내 낼 수 없으므로 일반 쿠키로 대체
+function issueAccessToken(employeeNumber: string) {
+  return {
+    accessToken: `${ACCESS_TOKEN_PREFIX}${employeeNumber}`,
+    tokenType: 'Bearer',
+    expiresIn: ACCESS_TOKEN_EXPIRES_IN_SEC,
+  }
+}
+
+function refreshCookie(employeeNumber: string) {
+  return `${REFRESH_TOKEN_COOKIE}=${REFRESH_TOKEN_PREFIX}${employeeNumber}; Path=/; Max-Age=${REFRESH_TOKEN_EXPIRES_IN_SEC}; SameSite=Lax`
+}
+
+const expiredRefreshCookie = `${REFRESH_TOKEN_COOKIE}=; Path=/; Max-Age=0`
+
+function toUserResponse(user: MockUser) {
+  return {
+    employeeNumber: user.employeeNumber,
+    name: user.name,
+    role: user.role,
+    tenancyType: user.tenancyType,
+    tenancyCode: user.tenancyCode,
+    tenancyName: user.tenancyName,
+    status: user.status,
+  }
+}
+
+export const handlers = [
+  http.post(ENDPOINTS.auth.login, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const body = loginSchema.safeParse(await request.json())
+    if (!body.success) return validationError()
+
+    const user = findUser(body.data.employeeNumber)
+    const isPasswordValid = user?.password === body.data.password
+    if (!user || !isPasswordValid) {
+      return errorResponse(401, 'INVALID_CREDENTIALS', '사번 또는 비밀번호가 올바르지 않습니다.')
+    }
+    if (user.status === 'SUSPENDED') {
+      return errorResponse(403, 'ACCOUNT_SUSPENDED', '정지된 계정입니다. 관리자에게 문의해주세요.')
+    }
+
+    return HttpResponse.json(
+      {
+        ...issueAccessToken(user.employeeNumber),
+        passwordChangeRequired: user.passwordChangeRequired,
+        user: toUserResponse(user),
+      },
+      { headers: { 'Set-Cookie': refreshCookie(user.employeeNumber) } },
+    )
+  }),
+
+  http.post(ENDPOINTS.auth.refresh, async ({ cookies }) => {
+    await delay(MOCK_DELAY_MS)
+    // 본문 없이 쿠키의 refresh token으로 재발급
+    const refreshToken = cookies[REFRESH_TOKEN_COOKIE] ?? ''
+    const employeeNumber = refreshToken.replace(REFRESH_TOKEN_PREFIX, '')
+    if (!refreshToken || !findUser(employeeNumber)) {
+      return errorResponse(401, 'REFRESH_TOKEN_INVALID', '유효하지 않은 리프레시 토큰입니다.')
+    }
+    return HttpResponse.json(issueAccessToken(employeeNumber), {
+      headers: { 'Set-Cookie': refreshCookie(employeeNumber) },
+    })
+  }),
+
+  http.post(ENDPOINTS.auth.logout, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    // 실제 게이트웨이는 access token이 없거나 틀리면 본문 없이 401
+    if (!findUserByAccessToken(request)) return unauthorized()
+
+    // 쿠키 삭제
+    return new HttpResponse(null, { status: 204, headers: { 'Set-Cookie': expiredRefreshCookie } })
+  }),
+
+  // 새로고침을 해도 로그인이 풀리지 않게 설정(사용자가 새로고침을 한 후 다시 사용자의 정보를 받음 )
+  http.get(ENDPOINTS.user.me, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    return HttpResponse.json(toUserResponse(user))
+  }),
+
+  http.patch(ENDPOINTS.user.changePassword, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    // 실제 서버는 게이트웨이가 토큰에서 사번을 꺼내 X-Employee-Number로 넘김
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const body = changePasswordSchema.safeParse(await request.json())
+    if (!body.success) return validationError()
+
+    if (user.password !== body.data.currentPassword) {
+      return errorResponse(400, 'INVALID_CURRENT_PASSWORD', '현재 비밀번호가 올바르지 않습니다.')
+    }
+    if (body.data.currentPassword === body.data.newPassword) {
+      return errorResponse(
+        400,
+        'SAME_AS_CURRENT_PASSWORD',
+        '새 비밀번호가 현재 비밀번호와 같습니다.',
+      )
+    }
+
+    user.password = body.data.newPassword
+    user.passwordChangeRequired = false
+    user.status = 'ACTIVE'
+    return new HttpResponse(null, { status: 204 })
+  }),
+]
