@@ -200,6 +200,14 @@ export const handlers = [
     return new HttpResponse(null, { status: 204, headers: { 'Set-Cookie': expiredRefreshCookie } })
   }),
 
+  // 새로고침을 해도 로그인이 풀리지 않게 설정(사용자가 새로고침을 한 후 다시 사용자의 정보를 받음 )
+  http.get(ENDPOINTS.user.me, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    return HttpResponse.json(toUserResponse(user))
+  }),
+
   http.patch(ENDPOINTS.user.changePassword, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
     // 실제 서버는 게이트웨이가 토큰에서 사번을 꺼내 X-Employee-Number로 넘김
