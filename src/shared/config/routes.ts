@@ -3,4 +3,13 @@ export const ROUTES = {
   home: '/',
   login: '/login',
   changePassword: '/change-password',
+  myPage: '/my-page',
+  inventory: '/inventory',
+  inventoryHistory: '/inventory/history',
+  warehouses: '/warehouses',
+  parts: '/parts',
+  branchOrders: '/branch-orders',
+  purchaseOrders: '/purchase-orders',
+  suppliers: '/suppliers',
+  users: '/users',
 } as const
