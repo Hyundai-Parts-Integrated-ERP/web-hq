@@ -4,6 +4,7 @@ import { userAtom } from '@/entities/session'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { setAccessToken } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
 import { logout } from '../api/logout'
 
 export function useLogout() {
@@ -18,7 +19,7 @@ export function useLogout() {
       setAccessToken(null)
       setUser(null)
       queryClient.clear()
-      navigate('/login', { replace: true })
+      navigate(ROUTES.login, { replace: true })
     },
   })
 }

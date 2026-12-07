@@ -4,11 +4,12 @@
 import { useAtomValue } from 'jotai'
 import { userAtom } from '@/entities/session'
 import { Navigate, Outlet } from 'react-router'
+import { ROUTES } from '@/shared/config'
 
 export default function GuestGuard() {
   const user = useAtomValue(userAtom)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={ROUTES.home} replace />
 
   return <Outlet />
 }

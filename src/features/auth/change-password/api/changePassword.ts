@@ -1,6 +1,6 @@
 import { api, ENDPOINTS } from '@/shared/api'
 
-export type ChangePasswordRequest = {
+type ChangePasswordRequest = {
   currentPassword: string
   newPassword: string
 }

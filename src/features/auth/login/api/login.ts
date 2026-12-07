@@ -1,13 +1,13 @@
 import type { User } from '@/entities/session'
 import { api, ENDPOINTS } from '@/shared/api'
 
-export type LoginRequest = {
+type LoginRequest = {
   employeeNumber: string
   password: string
 }
 
 //웹 로그인 응답 = HttpOnly 쿠키로 옴
-export type LoginResponse = {
+type LoginResponse = {
   accessToken: string
   tokenType: string
   expiresIn: number

@@ -3,6 +3,7 @@ import { useSetAtom } from 'jotai'
 import { userAtom } from '@/entities/session'
 import { useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
+import { ROUTES } from '@/shared/config'
 import { changePassword } from '../api/changePassword'
 
 export function useChangePassword() {
@@ -14,7 +15,7 @@ export function useChangePassword() {
     onSuccess: () => {
       // 다른 정보는 변경하지 않고 상태만 변경
       setUser((prev) => (prev ? { ...prev, status: 'ACTIVE' } : prev))
-      navigate('/', { replace: true })
+      navigate(ROUTES.home, { replace: true })
     },
   })
 }
