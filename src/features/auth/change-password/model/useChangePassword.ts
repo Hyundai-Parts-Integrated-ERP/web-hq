@@ -1,16 +1,25 @@
 // 비밀번호 변경 후 새 비밀번호로 바로 다시 로그인 => 사용자가 로그인을 두 번 하지 않도록
 // 서버가 비밀번호를 바꾸면 refresh token을 모두 폐기해서, 다시 로그인하지 않으면 새로고침 때 로그아웃됨
 import { useAtom } from 'jotai'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { login, myInfoQueryOptions, userAtom } from '@/entities/session'
 import { setAccessToken } from '@/shared/api'
 import { changePassword, type ChangePasswordRequest } from '../api/changePassword'
+
+const CHANGE_PASSWORD_MUTATION_KEY = ['changePassword']
+
+// 변경·자동 로그인이 진행 중인지 => 그동안 로그아웃·모달 닫기를 막아서
+// 로그아웃 뒤에 늦게 온 자동 로그인 응답이 세션을 다시 저장하지 않게 함
+export function useIsChangingPassword() {
+  return useIsMutating({ mutationKey: CHANGE_PASSWORD_MUTATION_KEY }) > 0
+}
 
 export function useChangePassword(onSuccess: (isSignedIn: boolean) => void) {
   const [user, setUser] = useAtom(userAtom)
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: CHANGE_PASSWORD_MUTATION_KEY,
     mutationFn: async (body: ChangePasswordRequest) => {
       await changePassword(body)
       if (!user) return null

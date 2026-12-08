@@ -24,7 +24,7 @@ type MenuGroup = {
   items: MenuItem[]
 }
 
-export const MENU_GROUPS: MenuGroup[] = [
+const MENU_GROUPS: MenuGroup[] = [
   { items: [{ label: '대시보드', path: ROUTES.home, icon: chartIcon }] },
   {
     title: '재고/창고',
@@ -60,6 +60,15 @@ export function getVisibleMenuGroups(role: Role) {
     ...group,
     items: group.items.filter((item) => !item.allowedRoles || item.allowedRoles.includes(role)),
   })).filter((group) => group.items.length > 0)
+}
+
+const MENU_PATHS = MENU_GROUPS.flatMap((group) => group.items).map((item) => item.path)
+
+// 다른 메뉴 경로의 앞부분인 메뉴(/, /inventory)는 정확히 일치할 때만 선택
+// 나머지는 하위 경로(상세 화면)에서도 선택 유지
+export function isExactMatchMenu(path: string) {
+  const prefix = path.endsWith('/') ? path : `${path}/`
+  return MENU_PATHS.some((other) => other !== path && other.startsWith(prefix))
 }
 
 // 헤더에 보여줄 이름(메뉴에 없는 화면은 따로 추가)

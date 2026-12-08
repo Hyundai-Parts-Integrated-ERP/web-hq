@@ -7,6 +7,9 @@ const MENU_ITEM_HEIGHT_PX = 42
 const MENU_ITEM_GAP_PX = 10
 const GROUP_TITLE_TOP_PX = 18
 const GROUP_TITLE_BOTTOM_PX = 6
+const TENANCY_PADDING_Y_PX = 10
+const NAV_ITEM_GAP_PX = 2
+const FOOTER_GAP_PX = 10
 
 export const sidebar = style({
   position: 'sticky', // 스크롤을 해도 사이드 바는 고정될 수 있도록 설정
@@ -34,7 +37,7 @@ export const tenancy = style({
   alignItems: 'center',
   gap: MENU_ITEM_GAP_PX,
   margin: `${space.s4} ${space.s16} ${space.s8}`,
-  padding: `10px ${space.s12}`,
+  padding: `${TENANCY_PADDING_Y_PX}px ${space.s12}`,
   borderRadius: radius.r12,
   backgroundColor: colors.tile,
 })
@@ -61,7 +64,7 @@ export const tenancyScope = style({
 export const nav = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
+  gap: NAV_ITEM_GAP_PX,
   padding: `${space.s8} ${space.s12}`,
 })
 
@@ -101,7 +104,7 @@ export const footer = style({
   ...typography.caption,
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: FOOTER_GAP_PX,
   marginTop: 'auto', // 고객센터 관련 문구는 사이드 바 아래에 비치되도록 설정
   padding: `${space.s12} ${space.s24} ${space.s20}`,
   color: colors.text3,

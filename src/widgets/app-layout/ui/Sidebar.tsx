@@ -2,9 +2,8 @@ import { useAtomValue } from 'jotai'
 import { NavLink } from 'react-router'
 import { userAtom } from '@/entities/session'
 import officeIcon from '@/shared/assets/icons/menu/office-blue.svg'
-import { ROUTES } from '@/shared/config'
 import { Logo } from '@/shared/ui/logo'
-import { getVisibleMenuGroups } from '../model/menu'
+import { getVisibleMenuGroups, isExactMatchMenu } from '../model/menu'
 import * as styles from './Sidebar.css'
 
 const MENU_ICON_SIZE_PX = 20
@@ -40,7 +39,8 @@ export default function Sidebar() {
                 key={item.path}
                 to={item.path}
                 // 대시보드('/')가 모든 경로에서 선택된 것처럼 보이지 않게 정확히 일치할 때만 선택
-                end={item.path === ROUTES.home}
+                // 재고 현황('/inventory')도 재고 변동 이력('/inventory/history')에서 같이 선택되지 않게 같은 처리
+                end={isExactMatchMenu(item.path)}
                 className={({ isActive }) =>
                   isActive ? `${styles.menuItem} ${styles.menuItemActive}` : styles.menuItem
                 }

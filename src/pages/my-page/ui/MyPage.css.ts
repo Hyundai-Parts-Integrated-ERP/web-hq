@@ -4,6 +4,10 @@ import { style } from '@vanilla-extract/css'
 const SIDE_COLUMN_WIDTH_PX = 400
 const INFO_COLUMN_COUNT = 3
 const SECURITY_BUTTON_HEIGHT_PX = 36
+const TEXT_STACK_GAP_PX = 6 // 제목·설명처럼 위아래로 붙은 글자 사이
+const NOTICE_GAP_PX = 10
+const NOTICE_PADDING_Y_PX = 14
+const SECURITY_TEXT_GAP_PX = 2
 
 export const page = style({
   display: 'flex',
@@ -14,7 +18,7 @@ export const page = style({
 export const pageHeader = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 6,
+  gap: TEXT_STACK_GAP_PX,
 })
 
 export const title = style({
@@ -72,7 +76,7 @@ export const profile = style({
 export const profileText = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 6,
+  gap: TEXT_STACK_GAP_PX,
 })
 
 export const profileName = style({
@@ -120,9 +124,9 @@ export const notice = style({
   ...typography.label,
   display: 'flex',
   alignItems: 'flex-start',
-  gap: 10,
+  gap: NOTICE_GAP_PX,
   margin: 0,
-  padding: `14px ${space.s16}`,
+  padding: `${NOTICE_PADDING_Y_PX}px ${space.s16}`,
   borderRadius: radius.r12,
   backgroundColor: colors.tint,
   color: colors.text2,
@@ -138,7 +142,7 @@ export const securityText = style({
   ...typography.label,
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
+  gap: SECURITY_TEXT_GAP_PX,
   flex: 1,
   color: colors.text3,
 })
