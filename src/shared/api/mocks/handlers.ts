@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { ENDPOINTS } from '../endpoints'
@@ -24,6 +25,11 @@ type MockUser = {
   tenancyName: string
   password: string
   passwordChangeRequired: boolean
+  email: string
+  position: string | null
+  createdAt: string
+  lastLoginAt: string | null
+  passwordChangedAt: string | null
 }
 
 const HQ = { tenancyType: 'HQ', tenancyCode: 'HQ', tenancyName: '본사' } as const
@@ -44,6 +50,11 @@ const users: MockUser[] = [
     ...HQ,
     password: 'Admin1234!',
     passwordChangeRequired: false,
+    email: 'admin@allright.com',
+    position: null,
+    createdAt: '2026-01-01T09:00:00',
+    lastLoginAt: '2026-05-27T09:00:00',
+    passwordChangedAt: '2026-01-01T09:00:00',
   },
   {
     employeeNumber: 'HQ001',
@@ -53,6 +64,11 @@ const users: MockUser[] = [
     ...HQ,
     password: 'Password1!',
     passwordChangeRequired: false,
+    email: 'hq001@allright.com',
+    position: '과장',
+    createdAt: '2026-02-02T09:00:00',
+    lastLoginAt: '2026-05-26T18:20:00',
+    passwordChangedAt: '2026-02-02T09:30:00',
   },
   {
     employeeNumber: 'HQ002',
@@ -62,6 +78,11 @@ const users: MockUser[] = [
     ...HQ,
     password: 'Password1!',
     passwordChangeRequired: false,
+    email: 'hq002@allright.com',
+    position: '사원',
+    createdAt: '2026-03-03T09:00:00',
+    lastLoginAt: '2026-05-25T08:45:00',
+    passwordChangedAt: '2026-03-03T09:10:00',
   },
   {
     employeeNumber: 'BR001',
@@ -71,6 +92,11 @@ const users: MockUser[] = [
     ...GANGNAM,
     password: 'Password1!',
     passwordChangeRequired: false,
+    email: 'br001@allright.com',
+    position: '지점장',
+    createdAt: '2026-02-10T09:00:00',
+    lastLoginAt: '2026-05-24T10:00:00',
+    passwordChangedAt: '2026-02-10T09:20:00',
   },
   // 첫 로그인: 임시 비밀번호로 로그인하면 비밀번호 변경 화면으로 가야 함
   {
@@ -81,6 +107,11 @@ const users: MockUser[] = [
     ...GANGNAM,
     password: 'Temp1234!',
     passwordChangeRequired: true,
+    email: 'br003@allright.com',
+    position: '사원',
+    createdAt: '2026-05-20T09:00:00',
+    lastLoginAt: null,
+    passwordChangedAt: null,
   },
   // 정지 계정: 로그인 시 ACCOUNT_SUSPENDED
   {
@@ -91,6 +122,11 @@ const users: MockUser[] = [
     ...GANGNAM,
     password: 'Password1!',
     passwordChangeRequired: false,
+    email: 'br004@allright.com',
+    position: '사원',
+    createdAt: '2026-01-15T09:00:00',
+    lastLoginAt: '2026-03-01T09:00:00',
+    passwordChangedAt: '2026-01-15T09:30:00',
   },
 ]
 
@@ -153,6 +189,21 @@ function toUserResponse(user: MockUser) {
   }
 }
 
+/** 내 정보 조회 응답 (서버 MyInfoResponse) */
+function toMyInfoResponse(user: MockUser) {
+  return {
+    ...toUserResponse(user),
+    email: user.email,
+    position: user.position,
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt,
+    passwordChangedAt: user.passwordChangedAt,
+  }
+}
+
+/** 서버 LocalDateTime 형식 (시간대 없음) */
+const now = () => dayjs().format('YYYY-MM-DDTHH:mm:ss')
+
 export const handlers = [
   http.post(ENDPOINTS.auth.login, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
@@ -167,6 +218,7 @@ export const handlers = [
     if (user.status === 'SUSPENDED') {
       return errorResponse(403, 'ACCOUNT_SUSPENDED', '정지된 계정입니다. 관리자에게 문의해주세요.')
     }
+    user.lastLoginAt = now()
 
     return HttpResponse.json(
       {
@@ -205,7 +257,7 @@ export const handlers = [
     await delay(MOCK_DELAY_MS)
     const user = findUserByAccessToken(request)
     if (!user) return unauthorized()
-    return HttpResponse.json(toUserResponse(user))
+    return HttpResponse.json(toMyInfoResponse(user))
   }),
 
   http.patch(ENDPOINTS.user.changePassword, async ({ request }) => {
@@ -231,6 +283,7 @@ export const handlers = [
     user.password = body.data.newPassword
     user.passwordChangeRequired = false
     user.status = 'ACTIVE'
+    user.passwordChangedAt = now()
     return new HttpResponse(null, { status: 204 })
   }),
 ]
