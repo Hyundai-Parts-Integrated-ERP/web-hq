@@ -3,13 +3,14 @@ import { style, styleVariants } from '@vanilla-extract/css'
 
 const SMALL_SIZE_PX = 32
 const LARGE_SIZE_PX = 64
+const CIRCLE_RADIUS_PERCENT = '50%' // 크기와 상관없이 원형
 
 const base = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   flexShrink: 0,
-  borderRadius: '50%',
+  borderRadius: CIRCLE_RADIUS_PERCENT,
   backgroundColor: colors.tint,
   color: colors.main,
 })
