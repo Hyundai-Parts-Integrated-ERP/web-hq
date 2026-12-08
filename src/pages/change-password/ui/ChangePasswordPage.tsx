@@ -1,9 +1,32 @@
-import { Logo } from '@/shared/ui/logo'
+import { useState } from 'react'
 import { ChangePasswordForm } from '@/features/auth/change-password'
+import { LogoutButton, useLogout } from '@/features/auth/logout'
+import { Button } from '@/shared/ui/button'
+import { Logo } from '@/shared/ui/logo'
 import * as styles from './ChangePasswordPage.css'
-import { LogoutButton } from '@/features/auth/logout'
 
 export default function ChangePasswordPage() {
+  const [isDone, setIsDone] = useState(false)
+  const { mutate: logout, isPending } = useLogout()
+
+  // 서버가 비밀번호를 바꾸면 refresh token을 모두 폐기해서, 변경이 끝나면 다시 로그인해야 함
+  if (isDone) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.card}>
+          <Logo />
+          <div className={styles.header}>
+            <h1 className={styles.title}>비밀번호가 변경되었어요.</h1>
+            <p className={styles.description}>보안을 위해 새 비밀번호로 다시 로그인해 주세요.</p>
+          </div>
+          <Button onClick={() => logout()} isLoading={isPending}>
+            다시 로그인
+          </Button>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className={styles.page}>
       <div className={styles.card}>
@@ -15,7 +38,7 @@ export default function ChangePasswordPage() {
           </p>
         </div>
 
-        <ChangePasswordForm />
+        <ChangePasswordForm mode="first" onSuccess={() => setIsDone(true)} />
         <LogoutButton />
       </div>
     </main>

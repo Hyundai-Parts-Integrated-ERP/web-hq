@@ -3,6 +3,7 @@ import { style } from '@vanilla-extract/css'
 
 const SIDE_COLUMN_WIDTH_PX = 400
 const INFO_COLUMN_COUNT = 3
+const SECURITY_BUTTON_HEIGHT_PX = 36
 
 export const page = style({
   display: 'flex',
@@ -151,4 +152,18 @@ export const message = style({
   ...typography.body,
   margin: 0,
   color: colors.text3,
+})
+
+export const securityButton = style({
+  ...typography.labelMedium,
+  flexShrink: 0,
+  height: SECURITY_BUTTON_HEIGHT_PX,
+  padding: `0 ${space.s12}`,
+  border: `1px solid ${colors.border}`,
+  borderRadius: radius.r8,
+  backgroundColor: colors.surface,
+  color: colors.text1,
+  selectors: {
+    '&:hover': { backgroundColor: colors.tile },
+  },
 })

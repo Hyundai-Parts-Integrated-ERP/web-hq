@@ -158,7 +158,7 @@ function findUserByAccessToken(request: Request) {
   return findUser(employeeNumber)
 }
 
-/** 게이트웨이 인증 실패: 본문 없는 401 */
+// 게이트웨이 인증 실패: 본문 없는 401
 const unauthorized = () => new HttpResponse(null, { status: 401 })
 
 // 웹은 refresh token을 본문이 아니라 쿠키로 받음 (실제 서버는 HttpOnly 쿠키)
@@ -189,7 +189,7 @@ function toUserResponse(user: MockUser) {
   }
 }
 
-/** 내 정보 조회 응답 (서버 MyInfoResponse) */
+// 내 정보 조회 응답 (서버 MyInfoResponse)
 function toMyInfoResponse(user: MockUser) {
   return {
     ...toUserResponse(user),
@@ -201,7 +201,7 @@ function toMyInfoResponse(user: MockUser) {
   }
 }
 
-/** 서버 LocalDateTime 형식 (시간대 없음) */
+// 서버 LocalDateTime 형식 (시간대 없음)
 const now = () => dayjs().format('YYYY-MM-DDTHH:mm:ss')
 
 export const handlers = [
@@ -284,6 +284,10 @@ export const handlers = [
     user.passwordChangeRequired = false
     user.status = 'ACTIVE'
     user.passwordChangedAt = now()
-    return new HttpResponse(null, { status: 204 })
+    // 실제 서버도 비밀번호를 바꾸면 refresh token을 모두 폐기함
+    return new HttpResponse(null, {
+      status: 204,
+      headers: { 'Set-Cookie': expiredRefreshCookie },
+    })
   }),
 ]

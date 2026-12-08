@@ -18,5 +18,5 @@ export const PASSWORD_RULES: PasswordRule[] = [
   },
   { message: '영문을 포함해주세요.', isMet: (pw) => HAS_LETTER.test(pw) },
   { message: '숫자를 포함해주세요.', isMet: (pw) => HAS_NUMBER.test(pw) },
-  { message: '임시 비밀번호와 다르게 입력해주세요.', isMet: (pw, current) => pw !== current },
+  { message: '현재 비밀번호와 다르게 입력해주세요.', isMet: (pw, current) => pw !== current },
 ]
