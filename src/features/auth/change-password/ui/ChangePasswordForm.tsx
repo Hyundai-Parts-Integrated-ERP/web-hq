@@ -7,7 +7,23 @@ import { changePasswordSchema, type ChangePasswordFormValue } from '../model/sch
 import { useChangePassword } from '../model/useChangePassword'
 import * as styles from './ChangePasswordForm.css'
 
-export default function ChangePasswordForm() {
+// first: 첫 로그인 때 임시 비밀번호 변경 / self: 마이페이지에서 본인이 변경
+type Mode = 'first' | 'self'
+
+const FORM_TEXT: Record<Mode, { currentPasswordLabel: string; submitLabel: string }> = {
+  first: { currentPasswordLabel: '현재(임시) 비밀번호', submitLabel: '변경하고 시작하기' },
+  self: { currentPasswordLabel: '현재 비밀번호', submitLabel: '변경하기' },
+}
+
+type Props = {
+  mode: Mode
+  /** isSignedIn: 새 비밀번호로 자동 로그인까지 됐는지 */
+  onSuccess: (isSignedIn: boolean) => void
+}
+
+export default function ChangePasswordForm({ mode, onSuccess }: Props) {
+  const text = FORM_TEXT[mode]
+
   const {
     register,
     handleSubmit,
@@ -19,13 +35,13 @@ export default function ChangePasswordForm() {
   })
 
   // 확인 칸은 화면 검사용이라 서버에는 보내지 않는 방향으로
-  const { mutate, isPending, isError, error } = useChangePassword()
+  const { mutate, isPending, isError, error } = useChangePassword(onSuccess)
   const onSubmit = ({ currentPassword, newPassword }: ChangePasswordFormValue) =>
     mutate({ currentPassword, newPassword })
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
       <Input
-        label="현재(임시) 비밀번호"
+        label={text.currentPasswordLabel}
         type="password"
         autoComplete="current-password"
         error={errors.currentPassword?.message}
@@ -54,7 +70,7 @@ export default function ChangePasswordForm() {
       )}
 
       <Button type="submit" disabled={!isValid} isLoading={isPending}>
-        변경하고 시작하기
+        {text.submitLabel}
       </Button>
     </form>
   )

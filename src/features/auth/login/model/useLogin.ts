@@ -1,9 +1,8 @@
 // 로그인 요청 + 성공 시 토큰 사용자 저장 후 화면 이동
-import { userAtom } from '@/entities/session'
+import { login, userAtom } from '@/entities/session'
 import { useSetAtom } from 'jotai'
 import { useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
-import { login } from '../api/login'
 import { setAccessToken } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 

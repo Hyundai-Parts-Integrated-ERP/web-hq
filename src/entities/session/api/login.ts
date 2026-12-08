@@ -1,5 +1,6 @@
-import type { User } from '@/entities/session'
+// 로그인 요청은 로그인 화면과 비밀번호 변경 후 자동 로그인에서 같이 써서 session에 둠
 import { api, ENDPOINTS } from '@/shared/api'
+import type { User } from '../model/types'
 
 type LoginRequest = {
   employeeNumber: string

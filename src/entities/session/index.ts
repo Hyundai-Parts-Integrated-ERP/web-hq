@@ -1,3 +1,6 @@
 export { userAtom } from './model/session'
+export { ROLE_LABEL } from './model/role'
 export { restoreSession } from './api/restoreSession'
-export type { Role, TenancyType, User, UserStatus } from './model/types'
+export { login } from './api/login'
+export { myInfoQueryOptions } from './api/myInfo'
+export type { MyInfo, Role, TenancyType, User, UserStatus } from './model/types'

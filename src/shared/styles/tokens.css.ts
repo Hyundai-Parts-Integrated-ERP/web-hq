@@ -49,6 +49,9 @@ const vars = createGlobalTheme(':root', {
     amber: '#9A5B00', // 주의 글자
     amberTint: '#FFF3D6', // 주의 면
 
+    green: '#256A4D', // 정상, 활성 글자
+    greenTint: '#EEF5F1', // 정상, 활성 배지
+
     background: '#F7F8FD',
     surface: '#FFFFFF', // 카드
     sheet: '#F8FAFF',

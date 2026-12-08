@@ -17,3 +17,13 @@ export type User = {
   tenancyName: string
   status: UserStatus
 }
+
+// 내 정보 조회 응답 => 백엔드 MyInfoResponse와 같은 형식
+// 값이 아직 없을 수 있는 항목은 null
+export type MyInfo = User & {
+  email: string
+  position: string | null
+  createdAt: string
+  lastLoginAt: string | null
+  passwordChangedAt: string | null
+}
