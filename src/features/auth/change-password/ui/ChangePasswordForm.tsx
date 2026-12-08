@@ -17,7 +17,8 @@ const FORM_TEXT: Record<Mode, { currentPasswordLabel: string; submitLabel: strin
 
 type Props = {
   mode: Mode
-  onSuccess: () => void
+  /** isSignedIn: 새 비밀번호로 자동 로그인까지 됐는지 */
+  onSuccess: (isSignedIn: boolean) => void
 }
 
 export default function ChangePasswordForm({ mode, onSuccess }: Props) {
