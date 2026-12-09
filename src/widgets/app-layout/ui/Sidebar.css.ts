@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const SIDEBAR_WIDTH_PX = 240
-const LOGO_ROW_HEIGHT_PX = 64
+const LOGO_ROW_HEIGHT_PX = 56 // 헤더와 같은 높이
 const MENU_ITEM_HEIGHT_PX = 42
 const MENU_ITEM_GAP_PX = 10
 const GROUP_TITLE_TOP_PX = 18
@@ -10,6 +10,7 @@ const GROUP_TITLE_BOTTOM_PX = 6
 const TENANCY_PADDING_Y_PX = 10
 const NAV_ITEM_GAP_PX = 2
 const FOOTER_GAP_PX = 10
+const SIDEBAR_PADDING_TOP_PX = 8 // 로고부터 메뉴까지 전체를 살짝 아래로
 // 회색 아이콘 SVG의 밝고 어두운 부분을 뒤집어 네이비 배경 위에서 보이게 함 (아이콘 파일을 따로 두지 않음)
 // invert: 진한 회색 → 밝게, 연한 면 → 어둡게 / hue-rotate: 뒤집으며 누렇게 변한 색을 다시 푸른 회색으로
 const DARK_BG_ICON_FILTER = 'invert(1) hue-rotate(180deg)'
@@ -17,6 +18,9 @@ const ICON_OPACITY = 0.8
 // 펼침 아이콘은 한 가지 색 선이라 흰색으로 칠함
 const WHITE_ICON_FILTER = 'brightness(0) invert(1)'
 const CHEVRON_OPACITY = 0.6
+// 선택된 메뉴 아이콘: 밝기를 뒤집은 뒤 파란색으로 물들임
+// 한 가지 색으로 칠하면 아이콘 안의 연한 면까지 덮여 모양이 뭉개져서 필터로 처리
+const ACTIVE_ICON_FILTER = 'invert(1) sepia(1) saturate(6) hue-rotate(185deg)'
 
 export const sidebar = style({
   position: 'sticky', // 스크롤을 해도 사이드 바는 고정될 수 있도록 설정
@@ -26,6 +30,7 @@ export const sidebar = style({
   flexShrink: 0,
   width: SIDEBAR_WIDTH_PX,
   height: '100dvh',
+  paddingTop: SIDEBAR_PADDING_TOP_PX,
   backgroundColor: colors.sidebar,
   overflowY: 'auto',
 })
@@ -142,8 +147,8 @@ export const menuIcon = style({
   filter: DARK_BG_ICON_FILTER,
   opacity: ICON_OPACITY,
   selectors: {
-    // 선택된 메뉴의 아이콘은 글자처럼 또렷하게
-    [`${menuItemActive} &`]: { opacity: 1 },
+    // 선택된 메뉴의 아이콘은 main 계열 파란색으로 (두 톤 모양은 유지)
+    [`${menuItemActive} &`]: { filter: ACTIVE_ICON_FILTER, opacity: 1 },
   },
 })
 
