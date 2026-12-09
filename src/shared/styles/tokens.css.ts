@@ -52,6 +52,13 @@ const vars = createGlobalTheme(':root', {
     green: '#256A4D', // 정상, 활성 글자
     greenTint: '#EEF5F1', // 정상, 활성 배지
 
+    // 사이드바 (어두운 네이비)
+    sidebar: '#1B2350', // 배경
+    sidebarHover: '#262F5E', // 마우스 올림, 소속 박스
+    sidebarActive: '#323B6C', // 선택된 메뉴
+    sidebarText: '#C5CAE0', // 메뉴 글자
+    sidebarTextMuted: '#8A91B4', // 그룹 제목, 보조 글자
+
     background: '#F7F8FD',
     surface: '#FFFFFF', // 카드
     sheet: '#F8FAFF',

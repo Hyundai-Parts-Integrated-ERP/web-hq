@@ -10,6 +10,13 @@ const GROUP_TITLE_BOTTOM_PX = 6
 const TENANCY_PADDING_Y_PX = 10
 const NAV_ITEM_GAP_PX = 2
 const FOOTER_GAP_PX = 10
+// 회색 아이콘 SVG의 밝고 어두운 부분을 뒤집어 네이비 배경 위에서 보이게 함 (아이콘 파일을 따로 두지 않음)
+// invert: 진한 회색 → 밝게, 연한 면 → 어둡게 / hue-rotate: 뒤집으며 누렇게 변한 색을 다시 푸른 회색으로
+const DARK_BG_ICON_FILTER = 'invert(1) hue-rotate(180deg)'
+const ICON_OPACITY = 0.8
+// 펼침 아이콘은 한 가지 색 선이라 흰색으로 칠함
+const WHITE_ICON_FILTER = 'brightness(0) invert(1)'
+const CHEVRON_OPACITY = 0.6
 
 export const sidebar = style({
   position: 'sticky', // 스크롤을 해도 사이드 바는 고정될 수 있도록 설정
@@ -19,8 +26,7 @@ export const sidebar = style({
   flexShrink: 0,
   width: SIDEBAR_WIDTH_PX,
   height: '100dvh',
-  borderRight: `1px solid ${colors.border}`,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.sidebar,
   overflowY: 'auto',
 })
 
@@ -39,7 +45,7 @@ export const tenancy = style({
   margin: `${space.s4} ${space.s16} ${space.s8}`,
   padding: `${TENANCY_PADDING_Y_PX}px ${space.s12}`,
   borderRadius: radius.r12,
-  backgroundColor: colors.tile,
+  backgroundColor: colors.sidebarHover,
 })
 
 export const tenancyText = style({
@@ -50,7 +56,7 @@ export const tenancyText = style({
 
 export const tenancyName = style({
   ...typography.labelMedium,
-  color: colors.text1,
+  color: colors.surface,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -58,7 +64,7 @@ export const tenancyName = style({
 
 export const tenancyScope = style({
   ...typography.caption,
-  color: colors.text3,
+  color: colors.sidebarTextMuted,
 })
 
 export const nav = style({
@@ -68,11 +74,25 @@ export const nav = style({
   padding: `${space.s8} ${space.s12}`,
 })
 
-export const groupTitle = style({
+// 그룹 제목 = 누르면 그룹 메뉴를 접고 펴는 버튼
+export const groupButton = style({
   ...typography.caption,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  width: '100%',
   margin: 0,
   padding: `${GROUP_TITLE_TOP_PX}px ${space.s12} ${GROUP_TITLE_BOTTOM_PX}px`,
-  color: colors.text3,
+  border: 'none',
+  borderRadius: radius.r8,
+  background: 'none',
+  color: colors.sidebarTextMuted,
+  textAlign: 'left',
+  cursor: 'pointer',
+  selectors: {
+    '&:hover': { color: colors.surface },
+    '&:focus-visible': { outline: `2px solid ${colors.surface}`, outlineOffset: -2 },
+  },
 })
 
 export const menuItem = style({
@@ -83,20 +103,47 @@ export const menuItem = style({
   height: MENU_ITEM_HEIGHT_PX,
   padding: `0 ${space.s12}`,
   borderRadius: radius.r8,
-  color: colors.text2,
+  color: colors.sidebarText,
   textDecoration: 'none',
   selectors: {
-    '&:hover': { backgroundColor: colors.tile },
+    '&:hover': { backgroundColor: colors.sidebarHover },
+    '&:focus-visible': { outline: `2px solid ${colors.surface}`, outlineOffset: -2 },
   },
+})
+
+// 접힌 그룹 안에 지금 화면이 있으면 그룹 제목을 강조
+export const groupButtonActive = style({
+  color: colors.surface,
+})
+
+export const chevron = style({
+  flexShrink: 0,
+  filter: WHITE_ICON_FILTER,
+  opacity: CHEVRON_OPACITY,
+  transition: 'transform 0.15s',
+})
+
+export const chevronOpen = style({
+  transform: 'rotate(180deg)',
 })
 
 // 지금 보고 있는 화면의 메뉴
 export const menuItemActive = style({
   ...typography.bodyBold,
-  backgroundColor: colors.tint,
-  color: colors.main,
+  backgroundColor: colors.sidebarActive,
+  color: colors.surface,
   selectors: {
-    '&:hover': { backgroundColor: colors.tint },
+    '&:hover': { backgroundColor: colors.sidebarActive },
+  },
+})
+
+export const menuIcon = style({
+  flexShrink: 0,
+  filter: DARK_BG_ICON_FILTER,
+  opacity: ICON_OPACITY,
+  selectors: {
+    // 선택된 메뉴의 아이콘은 글자처럼 또렷하게
+    [`${menuItemActive} &`]: { opacity: 1 },
   },
 })
 
@@ -107,5 +154,5 @@ export const footer = style({
   gap: FOOTER_GAP_PX,
   marginTop: 'auto', // 고객센터 관련 문구는 사이드 바 아래에 비치되도록 설정
   padding: `${space.s12} ${space.s24} ${space.s20}`,
-  color: colors.text3,
+  color: colors.sidebarTextMuted,
 })

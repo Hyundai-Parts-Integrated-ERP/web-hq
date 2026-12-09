@@ -10,7 +10,7 @@ import partIcon from '@/shared/assets/icons/menu/part.svg'
 import usersIcon from '@/shared/assets/icons/menu/users.svg'
 import { ROUTES } from '@/shared/config'
 
-type MenuItem = {
+export type MenuItem = {
   label: string
   path: string
   icon: string
@@ -18,7 +18,7 @@ type MenuItem = {
   allowedRoles?: Role[]
 }
 
-type MenuGroup = {
+export type MenuGroup = {
   //없으면 그룹 제목 없이 표시 (대시보드)
   title?: string
   items: MenuItem[]
@@ -71,14 +71,8 @@ export function isExactMatchMenu(path: string) {
   return MENU_PATHS.some((other) => other !== path && other.startsWith(prefix))
 }
 
-// 헤더에 보여줄 이름(메뉴에 없는 화면은 따로 추가)
-const PAGE_TITLES: Record<string, string> = {
-  ...Object.fromEntries(
-    MENU_GROUPS.flatMap((group) => group.items).map((item) => [item.path, item.label]),
-  ),
-  [ROUTES.myPage]: '마이페이지',
-}
-
-export function getPageTitle(pathname: string) {
-  return PAGE_TITLES[pathname] ?? ''
+// 지금 주소가 이 메뉴의 화면인지 (NavLink의 선택 기준과 같음)
+export function isMenuActive(path: string, pathname: string) {
+  if (isExactMatchMenu(path)) return pathname === path
+  return pathname === path || pathname.startsWith(`${path}/`)
 }
