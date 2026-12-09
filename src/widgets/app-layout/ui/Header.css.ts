@@ -1,7 +1,7 @@
 import { colors, space } from '@/shared/styles/tokens.css'
 import { style } from '@vanilla-extract/css'
 
-const HEADER_HEIGHT_PX = 64
+const HEADER_HEIGHT_PX = 56 // 사이드바 로고 줄과 같은 높이
 const HEADER_PADDING_X_PX = 40
 
 export const header = style({
