@@ -71,8 +71,11 @@ export function isExactMatchMenu(path: string) {
   return MENU_PATHS.some((other) => other !== path && other.startsWith(prefix))
 }
 
-// 지금 주소가 이 메뉴의 화면인지 (NavLink의 선택 기준과 같음)
+// 지금 주소가 이 메뉴의 화면인지
+// NavLink의 선택 기준과 같게 대소문자는 무시함 (라우터도 /INVENTORY를 같은 화면으로 보여 줌)
 export function isMenuActive(path: string, pathname: string) {
-  if (isExactMatchMenu(path)) return pathname === path
-  return pathname === path || pathname.startsWith(`${path}/`)
+  const current = pathname.toLowerCase()
+  const target = path.toLowerCase()
+  if (current === target) return true
+  return !isExactMatchMenu(path) && current.startsWith(`${target}/`)
 }
