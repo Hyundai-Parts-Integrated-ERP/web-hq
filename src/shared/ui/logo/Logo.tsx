@@ -1,26 +1,18 @@
-import symbolBlue from '../../assets/logos/symbol-blue.png'
-import symbolWhite from '../../assets/logos/symbol-white.png'
-import wordmarkBlue from '../../assets/logos/wordmark-blue.svg'
-import wordmarkWhite from '../../assets/logos/wordmark-white.svg'
+import logoNavy from '../../assets/logos/allright-navy.webp'
+import logoWhite from '../../assets/logos/allright-white.webp'
 import * as styles from './Logo.css'
 
 type Props = {
-  color?: 'blue' | 'white'
+  // navy: 밝은 배경, white: 어두운 배경(로그인 화면, 사이드바)
+  color?: 'navy' | 'white'
   size?: 'medium' | 'small'
 }
 
-export default function Logo({ color = 'blue', size = 'medium' }: Props) {
-  const { symbol, wordmark } = sources[color]
-
-  return (
-    <div className={`${styles.logo} ${styles.gap[size]}`}>
-      <img src={symbol} alt="" className={styles.symbol[size]} />
-      <img src={wordmark} alt="AllRight" className={styles.wordmark[size]} />
-    </div>
-  )
+const sources = {
+  navy: logoNavy,
+  white: logoWhite,
 }
 
-const sources = {
-  blue: { symbol: symbolBlue, wordmark: wordmarkBlue },
-  white: { symbol: symbolWhite, wordmark: wordmarkWhite },
+export default function Logo({ color = 'navy', size = 'medium' }: Props) {
+  return <img src={sources[color]} alt="AllRight" className={styles.logo[size]} />
 }
