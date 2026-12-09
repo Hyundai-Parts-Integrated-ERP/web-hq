@@ -19,7 +19,8 @@ type Props = {
 // 헤더 오른쪽 프로필 => 누르면 마이페이지·로그아웃 메뉴
 // 키보드 이동, ESC·바깥 클릭 닫기, 포커스 처리는 Radix DropdownMenu가 담당
 export default function ProfileMenu({ user }: Props) {
-  const { mutate: logout } = useLogout()
+  // 로그아웃 응답 전에 메뉴를 다시 열어 한 번 더 누르는 것을 막음
+  const { mutate: logout, isPending: isLoggingOut } = useLogout()
   // 비밀번호 변경·자동 로그인 중에 로그아웃하면 늦게 온 응답이 세션을 되살릴 수 있어서 막음
   const isChangingPassword = useIsChangingPassword()
 
@@ -49,7 +50,7 @@ export default function ProfileMenu({ user }: Props) {
           <DropdownMenu.Separator className={styles.separator} />
           <DropdownMenu.Item
             className={styles.item}
-            disabled={isChangingPassword}
+            disabled={isChangingPassword || isLoggingOut}
             onSelect={() => logout()}
           >
             <img src={logoutIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
