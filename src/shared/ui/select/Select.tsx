@@ -18,8 +18,12 @@ type Props = Omit<ComponentProps<typeof RadixSelect.Root>, 'children'> & {
   placeholder?: string
   /** 글자 앞에 붙는 아이콘 (예: 폴더, 창고) */
   icon?: string
+  /** <label htmlFor>로 화면의 라벨과 연결할 때 트리거 버튼에 붙는 id */
+  id?: string
   /** 화면에 label이 없을 때 읽어 줄 이름 (예: '역할 필터') */
   'aria-label'?: string
+  /** 화면에 보이는 다른 글자를 이름으로 읽게 할 때 그 요소의 id */
+  'aria-labelledby'?: string
   className?: string
 }
 
@@ -28,7 +32,9 @@ export default function Select({
   options,
   placeholder = '선택',
   icon,
+  id,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
   className,
   ...props
 }: Props) {
@@ -36,7 +42,9 @@ export default function Select({
     <RadixSelect.Root {...props}>
       <RadixSelect.Trigger
         className={className ? `${styles.trigger} ${className}` : styles.trigger}
+        id={id}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
       >
         {icon && <img src={icon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />}
         <span className={styles.value}>
