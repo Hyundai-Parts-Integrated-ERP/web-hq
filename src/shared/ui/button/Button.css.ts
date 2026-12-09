@@ -1,29 +1,81 @@
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
-import { style } from '@vanilla-extract/css'
+import { style, styleVariants } from '@vanilla-extract/css'
 
 const BUTTON_HEIGHT_PX = 48
-const HOVER_DARKEN = `color-mix(in srgb, ${colors.main} 90%, black)`
-const ACTIVE_DARKEN = `color-mix(in srgb, ${colors.main} 80%, black)`
 const FOCUS_OUTLINE_OFFSET_PX = 2
+const DARK_BUTTON_COLOR = colors.gray800
 
-export const button = style({
+const darken = (color: string, percent: number) =>
+  `color-mix(in srgb, ${color} ${100 - percent}%, black)`
+
+const base = style({
   ...typography.bodyBold,
   width: '100%',
   height: BUTTON_HEIGHT_PX,
   padding: `0 ${space.s20}`,
-  border: 'none',
+  border: '1px solid transparent',
   borderRadius: radius.r8,
-  background: colors.main,
-  color: colors.surface,
   cursor: 'default',
-  transition: 'background 0.15s',
+  transition: 'background 0.15s, border-color 0.15s',
   selectors: {
-    '&:hover:not(:disabled)': { background: HOVER_DARKEN },
-    '&:active:not(:disabled)': { background: ACTIVE_DARKEN },
     '&:focus-visible': {
       outline: `2px solid ${colors.main}`,
       outlineOffset: FOCUS_OUTLINE_OFFSET_PX,
     },
-    '&:disabled': { background: colors.mainDisabled, cursor: 'not-allowed' },
+    // 비활성은 종류와 상관없이 같은 회색 버튼으로 보임
+    '&:disabled': {
+      background: colors.tile,
+      borderColor: colors.border,
+      color: colors.textDisabled,
+      cursor: 'not-allowed',
+    },
   },
+})
+
+// primary: 주 행동 / dark: 강조 / outline: 보조 행동 / secondary: 취소, 닫기
+export const button = styleVariants({
+  primary: [
+    base,
+    {
+      background: colors.main,
+      color: colors.surface,
+      selectors: {
+        '&:hover:not(:disabled)': { background: darken(colors.main, 10) },
+        '&:active:not(:disabled)': { background: darken(colors.main, 20) },
+      },
+    },
+  ],
+  dark: [
+    base,
+    {
+      background: DARK_BUTTON_COLOR,
+      color: colors.surface,
+      selectors: {
+        '&:hover:not(:disabled)': { background: darken(DARK_BUTTON_COLOR, 15) },
+        '&:active:not(:disabled)': { background: darken(DARK_BUTTON_COLOR, 30) },
+      },
+    },
+  ],
+  outline: [
+    base,
+    {
+      background: colors.surface,
+      borderColor: colors.main,
+      color: colors.main,
+      selectors: {
+        '&:hover:not(:disabled)': { background: colors.tint },
+      },
+    },
+  ],
+  secondary: [
+    base,
+    {
+      background: colors.surface,
+      borderColor: colors.border,
+      color: colors.text2,
+      selectors: {
+        '&:hover:not(:disabled)': { background: colors.tile },
+      },
+    },
+  ],
 })

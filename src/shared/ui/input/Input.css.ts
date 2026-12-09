@@ -26,6 +26,7 @@ export const input = style({
   color: colors.text1,
   selectors: {
     '&::placeholder': { color: colors.textDisabled },
+    '&:hover:not(:focus):not(:disabled)': { backgroundColor: colors.tile },
     '&:focus': { outline: 'none', borderColor: colors.main },
     '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { background: colors.tile, color: colors.textDisabled },
