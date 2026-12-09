@@ -10,7 +10,7 @@ import { Avatar } from '@/shared/ui/avatar'
 import * as styles from './ProfileMenu.css'
 
 const ICON_SIZE_PX = 16
-const MENU_OFFSET_PX = 8 // 버튼과 메뉴 사이 간격
+const MENU_OFFSET_PX = 0 // 메뉴를 버튼 바로 아래에 붙임
 
 type Props = {
   user: User
@@ -26,13 +26,17 @@ export default function ProfileMenu({ user }: Props) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className={styles.trigger}>
-        <Avatar name={user.name} />
+        <Avatar name={user.name} src={user.profileImageUrl} />
         <span className={styles.userName}>{user.name}</span>
         <img src={downIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className={styles.content} align="end" sideOffset={MENU_OFFSET_PX}>
+        <DropdownMenu.Content
+          className={`${styles.content} ${styles.profileContent}`}
+          align="end"
+          sideOffset={MENU_OFFSET_PX}
+        >
           {/* 메뉴 맨 위에 누구로 로그인했는지 표시 (선택 항목 아님) */}
           <DropdownMenu.Label className={styles.label}>
             <span className={styles.userName}>{user.name}</span>

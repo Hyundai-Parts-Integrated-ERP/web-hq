@@ -1,12 +1,11 @@
 import { style } from '@vanilla-extract/css'
-import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
+import { colors, radius, shadow, space, typography } from '@/shared/styles/tokens.css'
 
 const TRIGGER_HEIGHT_PX = 40
 const TRIGGER_MIN_WIDTH_PX = 160
 const ITEM_HEIGHT_PX = 40
 const MENU_MAX_HEIGHT_PX = 280
 const MENU_Z_INDEX = 50
-const MENU_SHADOW = '0 4px 16px rgba(24, 31, 40, 0.12)'
 
 export const trigger = style({
   ...typography.body,
@@ -55,7 +54,7 @@ export const content = style({
   border: `1px solid ${colors.border}`,
   borderRadius: radius.r8,
   background: colors.surface,
-  boxShadow: MENU_SHADOW,
+  boxShadow: shadow.menu,
 })
 
 export const item = style({
