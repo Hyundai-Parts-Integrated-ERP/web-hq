@@ -16,11 +16,19 @@ export default function SidebarGroup({ group }: Props) {
   const [isOpen, setIsOpen] = useState(true)
   const listId = useId()
   const { pathname } = useLocation()
+  const hasActiveMenu = group.items.some((item) => isMenuActive(item.path, pathname))
+
+  // 다른 화면에서 이 그룹의 화면으로 이동하면(뒤로 가기 포함) 접혀 있던 그룹을 다시 펼침
+  // 지금 화면에서 사용자가 직접 접은 상태는 유지 (useEffect 대신 렌더링 중에 이전 경로와 비교)
+  const [prevPathname, setPrevPathname] = useState(pathname)
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname)
+    if (hasActiveMenu) setIsOpen(true)
+  }
 
   if (!group.title) return <MenuList group={group} />
 
   // 그룹을 접어도 지금 화면이 이 그룹 안에 있으면 제목으로 알려줌
-  const hasActiveMenu = group.items.some((item) => isMenuActive(item.path, pathname))
   const buttonClassName =
     !isOpen && hasActiveMenu
       ? `${styles.groupButton} ${styles.groupButtonActive}`
