@@ -3,7 +3,6 @@ import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const TRIGGER_SIZE_PX = 40
 const MENU_WIDTH_PX = 320
-const EMPTY_PADDING_Y_PX = 32
 
 // 아이콘만 있는 원형 버튼
 export const trigger = style({
@@ -36,7 +35,7 @@ export const title = style({
 export const empty = style({
   ...typography.label,
   margin: 0,
-  padding: `${EMPTY_PADDING_Y_PX}px ${space.s16}`,
+  padding: `${space.s32} ${space.s16}`,
   color: colors.text3,
   textAlign: 'center',
 })

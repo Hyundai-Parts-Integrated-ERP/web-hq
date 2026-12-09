@@ -10,7 +10,6 @@ const GROUP_TITLE_BOTTOM_PX = 6
 const TENANCY_PADDING_Y_PX = 10
 const NAV_ITEM_GAP_PX = 2
 const FOOTER_GAP_PX = 10
-const SIDEBAR_PADDING_TOP_PX = 8 // 로고부터 메뉴까지 전체를 살짝 아래로
 // 회색 아이콘 SVG의 밝고 어두운 부분을 뒤집어 네이비 배경 위에서 보이게 함 (아이콘 파일을 따로 두지 않음)
 // invert: 진한 회색 → 밝게, 연한 면 → 어둡게 / hue-rotate: 뒤집으며 누렇게 변한 색을 다시 푸른 회색으로
 const DARK_BG_ICON_FILTER = 'invert(1) hue-rotate(180deg)'
@@ -30,7 +29,7 @@ export const sidebar = style({
   flexShrink: 0,
   width: SIDEBAR_WIDTH_PX,
   height: '100dvh',
-  paddingTop: SIDEBAR_PADDING_TOP_PX,
+  paddingTop: space.s8, // 로고부터 메뉴까지 전체를 살짝 아래로
   backgroundColor: colors.sidebar,
   overflowY: 'auto',
 })

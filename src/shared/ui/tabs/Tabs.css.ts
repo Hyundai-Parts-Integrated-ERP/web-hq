@@ -3,6 +3,7 @@ import { colors, space, typography } from '@/shared/styles/tokens.css'
 
 const COUNT_SIZE_PX = 28
 const FOCUS_OUTLINE_OFFSET_PX = 2
+const FOCUS_RADIUS_PX = 4 // radius 토큰에 4px이 없어서 상수로
 
 export const list = style({
   display: 'flex',
@@ -27,7 +28,7 @@ export const trigger = style({
     '&:focus-visible': {
       outline: `2px solid ${colors.main}`,
       outlineOffset: FOCUS_OUTLINE_OFFSET_PX,
-      borderRadius: 4,
+      borderRadius: FOCUS_RADIUS_PX,
     },
   },
 })
