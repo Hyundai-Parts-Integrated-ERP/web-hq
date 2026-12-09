@@ -32,7 +32,7 @@ const base = style({
   },
 })
 
-// primary: 주 행동 / dark: 강조 / outline: 보조 행동 / secondary: 취소, 닫기
+// primary: 주 행동 / dark: 강조 / navy: 로그인 / outline: 보조 행동 / secondary: 취소, 닫기
 export const button = styleVariants({
   primary: [
     base,
@@ -53,6 +53,18 @@ export const button = styleVariants({
       selectors: {
         '&:hover:not(:disabled)': { background: darken(DARK_BUTTON_COLOR, 15) },
         '&:active:not(:disabled)': { background: darken(DARK_BUTTON_COLOR, 30) },
+      },
+    },
+  ],
+  // 사이드바와 같은 남색 (로그인 화면)
+  navy: [
+    base,
+    {
+      background: colors.sidebar,
+      color: colors.surface,
+      selectors: {
+        '&:hover:not(:disabled)': { background: colors.sidebarHover },
+        '&:active:not(:disabled)': { background: colors.sidebarActive },
       },
     },
   ],
