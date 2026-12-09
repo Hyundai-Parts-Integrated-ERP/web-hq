@@ -3,6 +3,8 @@ import { space } from '@/shared/styles/tokens.css'
 
 const CONTENT_PADDING_X_PX = 40
 const CONTENT_PADDING_BOTTOM_PX = 48
+// 큰 모니터에서 표·카드가 너무 길어지지 않게 본문 폭 제한 (여백 제외)
+const CONTENT_MAX_WIDTH_PX = 1248
 
 export const layout = style({
   display: 'flex',
@@ -17,5 +19,8 @@ export const main = style({
 })
 
 export const content = style({
+  width: '100%',
+  maxWidth: CONTENT_MAX_WIDTH_PX + CONTENT_PADDING_X_PX * 2,
+  margin: '0 auto', // 남는 공간을 양쪽에 똑같이 → 가운데 정렬
   padding: `${space.s32} ${CONTENT_PADDING_X_PX}px ${CONTENT_PADDING_BOTTOM_PX}px`,
 })
