@@ -19,7 +19,15 @@ export default function Checkbox({ label, id, className, ...props }: Props) {
     <div className={className ? `${styles.field} ${className}` : styles.field}>
       <RadixCheckbox.Root id={checkboxId} className={styles.box} {...props}>
         <RadixCheckbox.Indicator className={styles.indicator}>
-          <img src={checkIcon} alt="" width={CHECK_ICON_SIZE_PX} height={CHECK_ICON_SIZE_PX} />
+          {/* 선택: 체크 표시 / 부분 선택(indeterminate): 가로 막대 — 어느 쪽을 보일지는 CSS가 data-state로 정함 */}
+          <img
+            src={checkIcon}
+            alt=""
+            width={CHECK_ICON_SIZE_PX}
+            height={CHECK_ICON_SIZE_PX}
+            className={styles.checkMark}
+          />
+          <span className={styles.dash} />
         </RadixCheckbox.Indicator>
       </RadixCheckbox.Root>
       {label && (
