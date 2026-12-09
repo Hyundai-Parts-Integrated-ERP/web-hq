@@ -18,4 +18,5 @@ export const badge = styleVariants({
   success: [base, { backgroundColor: colors.greenTint, color: colors.green }],
   warning: [base, { backgroundColor: colors.amberTint, color: colors.amber }],
   danger: [base, { backgroundColor: colors.redTint, color: colors.red }],
+  neutral: [base, { backgroundColor: colors.tile, color: colors.text2 }],
 })

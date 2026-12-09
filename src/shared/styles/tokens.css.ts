@@ -52,6 +52,13 @@ const vars = createGlobalTheme(':root', {
     green: '#256A4D', // 정상, 활성 글자
     greenTint: '#EEF5F1', // 정상, 활성 배지
 
+    // 사이드바 (스플래시와 같은 짙은 남색)
+    sidebar: '#060B1C', // 배경
+    sidebarHover: '#141A2E', // 마우스 올림, 소속 박스
+    sidebarActive: '#1F2640', // 선택된 메뉴
+    sidebarText: '#C5CAE0', // 메뉴 글자
+    sidebarTextMuted: '#8A91B4', // 그룹 제목, 보조 글자
+
     background: '#F7F8FD',
     surface: '#FFFFFF', // 카드
     sheet: '#F8FAFF',
@@ -83,6 +90,7 @@ const vars = createGlobalTheme(':root', {
   },
   shadow: {
     card: '0 3px 10px rgba(32, 67, 249, 0.07)',
+    menu: '0 4px 16px rgba(6, 11, 28, 0.12)', // 드롭다운 메뉴 (Select, 헤더 메뉴)
   },
   fontFamily: {
     base: 'Pretendard, sans-serif',

@@ -28,7 +28,7 @@ export default function ProfileCard({ myInfo }: Props) {
       <h2 className={styles.cardTitle}>본인 정보</h2>
 
       <div className={styles.profile}>
-        <Avatar name={myInfo.name} size="large" />
+        <Avatar name={myInfo.name} src={myInfo.profileImageUrl} size="large" />
         <div className={styles.profileText}>
           <p className={styles.profileName}>
             {myInfo.name}

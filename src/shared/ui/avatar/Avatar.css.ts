@@ -10,6 +10,7 @@ const base = style({
   alignItems: 'center',
   justifyContent: 'center',
   flexShrink: 0,
+  overflow: 'hidden', // 사진을 원 밖으로 넘치지 않게
   borderRadius: CIRCLE_RADIUS_PERCENT,
   backgroundColor: colors.tint,
   color: colors.main,
@@ -18,4 +19,11 @@ const base = style({
 export const avatar = styleVariants({
   small: [base, { ...typography.labelMedium, width: SMALL_SIZE_PX, height: SMALL_SIZE_PX }],
   large: [base, { ...typography.heading, width: LARGE_SIZE_PX, height: LARGE_SIZE_PX }],
+})
+
+// 사진을 원 크기에 맞춰 채우고 넘치는 부분은 잘라 냄
+export const image = style({
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
 })

@@ -2,6 +2,9 @@ import dayjs from 'dayjs'
 import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { ENDPOINTS } from '../endpoints'
+import personAvatar from './avatars/person.webp'
+import womanAvatar from './avatars/woman.webp'
+import woman2Avatar from './avatars/woman2.webp'
 
 // 실제 서버(server-user)와 같은 요청·응답 형식으로 흉내 냄
 
@@ -30,6 +33,7 @@ type MockUser = {
   createdAt: string
   lastLoginAt: string | null
   passwordChangedAt: string | null
+  profileImageUrl: string | null
 }
 
 const HQ = { tenancyType: 'HQ', tenancyCode: 'HQ', tenancyName: '본사' } as const
@@ -55,6 +59,7 @@ const users: MockUser[] = [
     createdAt: '2026-01-01T09:00:00',
     lastLoginAt: '2026-05-27T09:00:00',
     passwordChangedAt: '2026-01-01T09:00:00',
+    profileImageUrl: null,
   },
   {
     employeeNumber: 'HQ001',
@@ -69,6 +74,7 @@ const users: MockUser[] = [
     createdAt: '2026-02-02T09:00:00',
     lastLoginAt: '2026-05-26T18:20:00',
     passwordChangedAt: '2026-02-02T09:30:00',
+    profileImageUrl: womanAvatar,
   },
   {
     employeeNumber: 'HQ002',
@@ -83,6 +89,7 @@ const users: MockUser[] = [
     createdAt: '2026-03-03T09:00:00',
     lastLoginAt: '2026-05-25T08:45:00',
     passwordChangedAt: '2026-03-03T09:10:00',
+    profileImageUrl: personAvatar,
   },
   {
     employeeNumber: 'BR001',
@@ -97,6 +104,7 @@ const users: MockUser[] = [
     createdAt: '2026-02-10T09:00:00',
     lastLoginAt: '2026-05-24T10:00:00',
     passwordChangedAt: '2026-02-10T09:20:00',
+    profileImageUrl: null,
   },
   // 첫 로그인: 임시 비밀번호로 로그인하면 비밀번호 변경 화면으로 가야 함
   {
@@ -112,6 +120,7 @@ const users: MockUser[] = [
     createdAt: '2026-05-20T09:00:00',
     lastLoginAt: null,
     passwordChangedAt: null,
+    profileImageUrl: woman2Avatar,
   },
   // 정지 계정: 로그인 시 ACCOUNT_SUSPENDED
   {
@@ -127,6 +136,7 @@ const users: MockUser[] = [
     createdAt: '2026-01-15T09:00:00',
     lastLoginAt: '2026-03-01T09:00:00',
     passwordChangedAt: '2026-01-15T09:30:00',
+    profileImageUrl: null,
   },
 ]
 
@@ -186,6 +196,7 @@ function toUserResponse(user: MockUser) {
     tenancyCode: user.tenancyCode,
     tenancyName: user.tenancyName,
     status: user.status,
+    profileImageUrl: user.profileImageUrl,
   }
 }
 
