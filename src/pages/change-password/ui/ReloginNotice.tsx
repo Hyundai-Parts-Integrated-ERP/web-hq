@@ -12,7 +12,7 @@ export default function ReloginNotice() {
       <div className={styles.card}>
         <Logo />
         <div className={styles.header}>
-          <h1 className={styles.title}>비밀번호가 변경되었어요.</h1>
+          <h1 className={styles.title}>비밀번호가 변경되었습니다.</h1>
           <p className={styles.description}>새 비밀번호로 다시 로그인해 주세요.</p>
         </div>
         <Button onClick={() => logout()} isLoading={isPending}>
