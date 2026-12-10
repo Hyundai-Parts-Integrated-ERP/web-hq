@@ -15,7 +15,7 @@ export const trigger = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     '&:hover, &[data-state="open"]': { backgroundColor: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },

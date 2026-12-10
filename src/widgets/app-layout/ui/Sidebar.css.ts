@@ -32,6 +32,11 @@ export const sidebar = style({
   paddingTop: space.s8, // 로고부터 메뉴까지 전체를 살짝 아래로
   backgroundColor: colors.sidebar,
   overflowY: 'auto',
+  // 메뉴가 길면 스크롤은 되지만 스크롤바는 숨김
+  scrollbarWidth: 'none',
+  selectors: {
+    '&::-webkit-scrollbar': { display: 'none' },
+  },
 })
 
 export const logoRow = style({
@@ -92,7 +97,7 @@ export const groupButton = style({
   background: 'none',
   color: colors.sidebarTextMuted,
   textAlign: 'left',
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     '&:hover': { color: colors.surface },
     '&:focus-visible': { outline: `2px solid ${colors.surface}`, outlineOffset: -2 },

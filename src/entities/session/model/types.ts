@@ -19,7 +19,7 @@ export type User = {
   tenancyCode: string
   tenancyName: string
   status: UserStatus
-  // 프로필 사진 주소. 백엔드 응답에는 아직 없는 값이라 MSW 목 데이터에서만 내려옴
+  // 프로필 사진 주소. 백엔드 응답에는 아직 없는 값이라 MSW 목업에서만 내려옴
   profileImageUrl?: string | null
 }
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type MyInfo, myInfoQueryOptions } from '@/entities/session'
 import ProfileCard from './ProfileCard'
+import RecentActivityCard from './RecentActivityCard'
 import SecurityCard from './SecurityCard'
 import * as styles from './MyPage.css'
 
@@ -9,11 +10,7 @@ export default function MyPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.pageHeader}>
-        <h1 className={styles.title}>마이페이지</h1>
-        <p className={styles.description}>수정이 필요하시면 시스템 관리자에게 문의해 주세요.</p>
-      </div>
-
+      <h1 className={styles.title}>마이페이지</h1>
       <MyPageContent myInfo={myInfo} isPending={isPending} isError={isError} />
     </div>
   )
@@ -32,14 +29,12 @@ function MyPageContent({ myInfo, isPending, isError }: ContentProps) {
     return <p className={styles.message}>정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
   }
 
+  // 화면 정의서 순서: 본인 정보 → 보안 → 최근 활동
   return (
-    <div className={styles.columns}>
-      <div className={styles.mainColumn}>
-        <ProfileCard myInfo={myInfo} />
-      </div>
-      <div className={styles.sideColumn}>
-        <SecurityCard passwordChangedAt={myInfo.passwordChangedAt} />
-      </div>
-    </div>
+    <>
+      <ProfileCard myInfo={myInfo} />
+      <SecurityCard passwordChangedAt={myInfo.passwordChangedAt} />
+      <RecentActivityCard />
+    </>
   )
 }

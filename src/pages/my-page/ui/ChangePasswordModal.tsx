@@ -10,10 +10,13 @@ type Step = 'form' | 'done' | 'relogin'
 const STEP_TEXT: Record<Step, { title: string; description?: string }> = {
   form: { title: '비밀번호 변경' },
   done: {
-    title: '비밀번호가 변경되었어요',
+    title: '비밀번호가 변경되었습니다',
     description: '다음 로그인부터 새 비밀번호를 사용해 주세요.',
   },
-  relogin: { title: '비밀번호가 변경되었어요', description: '새 비밀번호로 다시 로그인해 주세요.' },
+  relogin: {
+    title: '비밀번호가 변경되었습니다',
+    description: '새 비밀번호로 다시 로그인해 주세요.',
+  },
 }
 
 type Props = {

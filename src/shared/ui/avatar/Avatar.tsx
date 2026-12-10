@@ -5,7 +5,7 @@ type Props = {
   name: string
   /** 프로필 사진 주소. 없거나 불러오지 못하면 이름 첫 글자로 보여 줌 */
   src?: string | null
-  size?: 'small' | 'large'
+  size?: 'small' | 'large' | 'xlarge'
 }
 
 export default function Avatar({ name, src, size = 'small' }: Props) {

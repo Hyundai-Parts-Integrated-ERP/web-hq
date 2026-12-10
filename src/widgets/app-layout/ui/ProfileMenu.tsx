@@ -7,6 +7,7 @@ import downIcon from '@/shared/assets/icons/line/down.svg'
 import logoutIcon from '@/shared/assets/icons/line/logout.svg'
 import { ROUTES } from '@/shared/config'
 import { Avatar } from '@/shared/ui/avatar'
+import { useMenuCloseFocus } from '../model/useMenuCloseFocus'
 import * as styles from './ProfileMenu.css'
 
 const ICON_SIZE_PX = 16
@@ -23,10 +24,12 @@ export default function ProfileMenu({ user }: Props) {
   const { mutate: logout, isPending: isLoggingOut } = useLogout()
   // 비밀번호 변경·자동 로그인 중에 로그아웃하면 늦게 온 응답이 세션을 되살릴 수 있어서 막음
   const isChangingPassword = useIsChangingPassword()
+  // 마우스로 열고 닫으면 버튼에 포커스 테두리가 남지 않게
+  const { triggerProps, onCloseAutoFocus } = useMenuCloseFocus()
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={styles.trigger}>
+      <DropdownMenu.Trigger className={styles.trigger} {...triggerProps}>
         <Avatar name={user.name} src={user.profileImageUrl} />
         <span className={styles.userName}>{user.name}</span>
         <img src={downIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
@@ -37,6 +40,7 @@ export default function ProfileMenu({ user }: Props) {
           className={`${styles.content} ${styles.profileContent}`}
           align="end"
           sideOffset={MENU_OFFSET_PX}
+          onCloseAutoFocus={onCloseAutoFocus}
         >
           {/* 메뉴 맨 위에 누구로 로그인했는지 표시 (선택 항목 아님) */}
           <DropdownMenu.Label className={styles.label}>

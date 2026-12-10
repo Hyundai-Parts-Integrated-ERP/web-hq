@@ -13,5 +13,7 @@ export const ENDPOINTS = {
   user: {
     me: `${USER_BASE}/me`,
     changePassword: `${USER_BASE}/me/password`,
+    // 최근 활동: 백엔드에 아직 없는 API (제안 경로). 지금은 MSW 목업에서만 응답
+    myActivities: `${USER_BASE}/me/activities`,
   },
 } as const

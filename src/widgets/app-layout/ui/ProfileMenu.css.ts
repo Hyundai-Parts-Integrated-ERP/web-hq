@@ -15,7 +15,7 @@ export const trigger = style({
   background: 'none',
   color: 'inherit',
   textAlign: 'left',
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     '&:hover, &[data-state="open"]': { backgroundColor: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
@@ -63,7 +63,7 @@ export const item = style({
   color: colors.text2,
   textDecoration: 'none',
   outline: 'none',
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     // 마우스를 올리거나 키보드로 고른 항목
     '&[data-highlighted]': { backgroundColor: colors.tint },

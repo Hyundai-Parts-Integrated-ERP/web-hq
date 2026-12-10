@@ -2,6 +2,8 @@ import dayjs from 'dayjs'
 import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { ENDPOINTS } from '../endpoints'
+import manAvatar from './avatars/man.webp'
+import man2Avatar from './avatars/man2.webp'
 import personAvatar from './avatars/person.webp'
 import womanAvatar from './avatars/woman.webp'
 import woman2Avatar from './avatars/woman2.webp'
@@ -13,6 +15,7 @@ const ACCESS_TOKEN_EXPIRES_IN_SEC = 1800
 const REFRESH_TOKEN_EXPIRES_IN_SEC = 1_209_600
 const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_LENGTH = 64
+const DEFAULT_ACTIVITY_SIZE = 5
 
 const ACCESS_TOKEN_PREFIX = 'mock-access-'
 const REFRESH_TOKEN_PREFIX = 'mock-refresh-'
@@ -61,7 +64,7 @@ const users: MockUser[] = [
     createdAt: '2026-01-01T09:00:00',
     lastLoginAt: '2026-05-27T09:00:00',
     passwordChangedAt: '2026-01-01T09:00:00',
-    profileImageUrl: null,
+    profileImageUrl: womanAvatar,
   },
   {
     employeeNumber: 'HQ001',
@@ -109,7 +112,7 @@ const users: MockUser[] = [
     createdAt: '2026-02-10T09:00:00',
     lastLoginAt: '2026-05-24T10:00:00',
     passwordChangedAt: '2026-02-10T09:20:00',
-    profileImageUrl: null,
+    profileImageUrl: manAvatar,
   },
   // 첫 로그인: 임시 비밀번호로 로그인하면 비밀번호 변경 화면으로 가야 함
   {
@@ -143,7 +146,7 @@ const users: MockUser[] = [
     createdAt: '2026-01-15T09:00:00',
     lastLoginAt: '2026-03-01T09:00:00',
     passwordChangedAt: '2026-01-15T09:30:00',
-    profileImageUrl: null,
+    profileImageUrl: man2Avatar,
   },
 ]
 
@@ -222,6 +225,45 @@ function toMyInfoResponse(user: MockUser) {
 
 // 서버 OffsetDateTime 형식 (시간대 포함, 예: 2026-12-09T15:30:00+09:00)
 const now = () => dayjs().format()
+
+// 최근 활동 목업 (백엔드 API 제안 형식). 지금 시각 기준으로 거꾸로 계산해서 언제 열어도 최근 기록처럼 보임
+function toActivities(user: MockUser) {
+  const ago = (days: number, hour: number, minute: number) =>
+    dayjs().subtract(days, 'day').hour(hour).minute(minute).second(0).format()
+  const loginPlace = `${user.tenancyName} · Chrome / macOS`
+
+  return [
+    {
+      id: 5,
+      type: 'LOGIN',
+      occurredAt: user.lastLoginAt ?? ago(0, 9, 14),
+      description: loginPlace,
+      detail: null,
+    },
+    {
+      id: 4,
+      type: 'STOCK_ADJUST',
+      occurredAt: ago(1, 14, 22),
+      description: '엔진오일 필터',
+      detail: 'HMC-EN-00214 · -12',
+    },
+    {
+      id: 3,
+      type: 'VIEW',
+      occurredAt: ago(1, 11, 3),
+      description: '재고 부족 리포트 (5월 3주차)',
+      detail: null,
+    },
+    {
+      id: 2,
+      type: 'STOCK_ADJUST',
+      occurredAt: ago(2, 17, 48),
+      description: '브레이크 패드 세트',
+      detail: 'HMC-BR-03102 · +40',
+    },
+    { id: 1, type: 'LOGIN', occurredAt: ago(2, 9, 8), description: loginPlace, detail: null },
+  ]
+}
 
 export const handlers = [
   http.post(ENDPOINTS.auth.login, async ({ request }) => {
@@ -308,5 +350,14 @@ export const handlers = [
       status: 204,
       headers: { 'Set-Cookie': expiredRefreshCookie },
     })
+  }),
+
+  // 최근 활동 (백엔드 미구현, 목업 전용)
+  http.get(ENDPOINTS.user.myActivities, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    const size = Number(new URL(request.url).searchParams.get('size') ?? DEFAULT_ACTIVITY_SIZE)
+    return HttpResponse.json(toActivities(user).slice(0, size))
   }),
 ]
