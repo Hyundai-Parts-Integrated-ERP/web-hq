@@ -3,6 +3,8 @@ import { style, styleVariants } from '@vanilla-extract/css'
 
 const SMALL_SIZE_PX = 32
 const LARGE_SIZE_PX = 64
+const XLARGE_SIZE_PX = 112 // 마이페이지 프로필 카드
+const XLARGE_FONT_SIZE_PX = 40
 const CIRCLE_RADIUS_PERCENT = '50%' // 크기와 상관없이 원형
 
 const base = style({
@@ -19,6 +21,15 @@ const base = style({
 export const avatar = styleVariants({
   small: [base, { ...typography.labelMedium, width: SMALL_SIZE_PX, height: SMALL_SIZE_PX }],
   large: [base, { ...typography.heading, width: LARGE_SIZE_PX, height: LARGE_SIZE_PX }],
+  xlarge: [
+    base,
+    {
+      fontSize: XLARGE_FONT_SIZE_PX,
+      fontWeight: 700,
+      width: XLARGE_SIZE_PX,
+      height: XLARGE_SIZE_PX,
+    },
+  ],
 })
 
 // 사진을 원 크기에 맞춰 채우고 넘치는 부분은 잘라 냄
