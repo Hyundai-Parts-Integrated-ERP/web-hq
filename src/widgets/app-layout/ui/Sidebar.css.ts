@@ -97,7 +97,7 @@ export const groupButton = style({
   background: 'none',
   color: colors.sidebarTextMuted,
   textAlign: 'left',
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     '&:hover': { color: colors.surface },
     '&:focus-visible': { outline: `2px solid ${colors.surface}`, outlineOffset: -2 },

@@ -11,7 +11,7 @@ export const button = style({
   border: 'none',
   background: 'none',
   color: colors.main,
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
     '&:disabled': { color: colors.textDisabled, cursor: 'default' },
   },
