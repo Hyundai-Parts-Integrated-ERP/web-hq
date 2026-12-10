@@ -2,6 +2,7 @@ import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 import { style, styleVariants } from '@vanilla-extract/css'
 
 const BUTTON_HEIGHT_PX = 48
+const MEDIUM_BUTTON_HEIGHT_PX = 40
 const FOCUS_OUTLINE_OFFSET_PX = 2
 const DARK_BUTTON_COLOR = colors.gray800
 
@@ -9,10 +10,6 @@ const darken = (color: string, percent: number) =>
   `color-mix(in srgb, ${color} ${100 - percent}%, black)`
 
 const base = style({
-  ...typography.bodyBold,
-  width: '100%',
-  height: BUTTON_HEIGHT_PX,
-  padding: `0 ${space.s20}`,
   border: '1px solid transparent',
   borderRadius: radius.r8,
   cursor: 'default',
@@ -90,4 +87,22 @@ export const button = styleVariants({
       },
     },
   ],
+})
+
+// large: 폼 아래 꽉 찬 버튼 (기본) / medium: 카드 안 글자 길이만큼의 버튼
+export const size = styleVariants({
+  large: {
+    ...typography.bodyBold,
+    width: '100%',
+    height: BUTTON_HEIGHT_PX,
+    padding: `0 ${space.s20}`,
+  },
+  medium: {
+    ...typography.labelMedium,
+    fontWeight: 700,
+    flexShrink: 0,
+    width: 'auto',
+    height: MEDIUM_BUTTON_HEIGHT_PX,
+    padding: `0 ${space.s16}`,
+  },
 })
