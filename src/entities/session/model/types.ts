@@ -7,6 +7,9 @@ export type TenancyType = 'HQ' | 'BRANCH'
 // PENDING = 첫 로그인 후 비밀번호 변경 대기
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED'
 
+// DESK = PC 업무 MOBILE = 현장 앱 업무(시드 계정은 아직 null)
+export type WorkContext = 'DESK' | 'MOBILE'
+
 // 로그인 응답의 user (백엔드 UserResponse와 같은 형식)
 export type User = {
   employeeNumber: string
@@ -28,4 +31,5 @@ export type MyInfo = User & {
   createdAt: string
   lastLoginAt: string | null
   passwordChangedAt: string | null
+  workContext: WorkContext | null
 }

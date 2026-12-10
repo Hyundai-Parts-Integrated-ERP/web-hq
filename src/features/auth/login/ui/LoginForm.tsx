@@ -42,7 +42,7 @@ export default function LoginForm() {
           {getLoginErrorMessage(error)}
         </p>
       )}
-      <Button type="submit" isLoading={isPending}>
+      <Button type="submit" variant="navy" isLoading={isPending}>
         로그인
       </Button>
     </form>

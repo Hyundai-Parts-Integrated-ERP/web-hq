@@ -9,7 +9,7 @@ import woman2Avatar from './avatars/woman2.webp'
 // 실제 서버(server-user)와 같은 요청·응답 형식으로 흉내 냄
 
 const MOCK_DELAY_MS = 500
-const ACCESS_TOKEN_EXPIRES_IN_SEC = 3600
+const ACCESS_TOKEN_EXPIRES_IN_SEC = 1800
 const REFRESH_TOKEN_EXPIRES_IN_SEC = 1_209_600
 const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_LENGTH = 64
@@ -23,6 +23,7 @@ type MockUser = {
   name: string
   role: 'ADMIN' | 'HQ_MANAGER' | 'HQ_STAFF' | 'BRANCH_MANAGER' | 'BRANCH_STAFF'
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED'
+  workContext: 'DESK' | 'MOBILE' | null
   tenancyType: 'HQ' | 'BRANCH'
   tenancyCode: string
   tenancyName: string
@@ -51,6 +52,7 @@ const users: MockUser[] = [
     name: '관리자',
     role: 'ADMIN',
     status: 'ACTIVE',
+    workContext: 'DESK',
     ...HQ,
     password: 'Admin1234!',
     passwordChangeRequired: false,
@@ -66,6 +68,7 @@ const users: MockUser[] = [
     name: '김영희',
     role: 'HQ_MANAGER',
     status: 'ACTIVE',
+    workContext: 'DESK',
     ...HQ,
     password: 'Password1!',
     passwordChangeRequired: false,
@@ -81,6 +84,7 @@ const users: MockUser[] = [
     name: '박철수',
     role: 'HQ_STAFF',
     status: 'ACTIVE',
+    workContext: 'DESK',
     ...HQ,
     password: 'Password1!',
     passwordChangeRequired: false,
@@ -96,6 +100,7 @@ const users: MockUser[] = [
     name: '이상철',
     role: 'BRANCH_MANAGER',
     status: 'ACTIVE',
+    workContext: 'DESK',
     ...GANGNAM,
     password: 'Password1!',
     passwordChangeRequired: false,
@@ -112,6 +117,7 @@ const users: MockUser[] = [
     name: '한미영',
     role: 'BRANCH_STAFF',
     status: 'PENDING',
+    workContext: 'DESK',
     ...GANGNAM,
     password: 'Temp1234!',
     passwordChangeRequired: true,
@@ -128,6 +134,7 @@ const users: MockUser[] = [
     name: '최준호',
     role: 'BRANCH_STAFF',
     status: 'SUSPENDED',
+    workContext: 'DESK',
     ...GANGNAM,
     password: 'Password1!',
     passwordChangeRequired: false,
@@ -209,11 +216,12 @@ function toMyInfoResponse(user: MockUser) {
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
     passwordChangedAt: user.passwordChangedAt,
+    workContext: user.workContext,
   }
 }
 
-// 서버 LocalDateTime 형식 (시간대 없음)
-const now = () => dayjs().format('YYYY-MM-DDTHH:mm:ss')
+// 서버 OffsetDateTime 형식 (시간대 포함, 예: 2026-12-09T15:30:00+09:00)
+const now = () => dayjs().format()
 
 export const handlers = [
   http.post(ENDPOINTS.auth.login, async ({ request }) => {

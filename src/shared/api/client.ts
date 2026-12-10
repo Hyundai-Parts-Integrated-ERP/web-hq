@@ -1,7 +1,7 @@
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
+import { ENDPOINTS } from './endpoints'
 
 //해당 ts는 백엔드와 통신하는 창구
-
 const REQUEST_TIMEOUT_MS = 10_000
 
 //백엔드 공통 에러 응답 형식
@@ -25,11 +25,71 @@ export function setAccessToken(token: string | null) {
   accessToken = token // 로그인에 실패하면 null
 }
 
-// 요청마다 토큰 자동 첨부
+// 로그인·재발급은 토큰 없이 보냄 (만료된 토큰이 붙으면 게이트웨이가 쿠키를 보기 전에 막음)
+const NO_TOKEN_URLS: string[] = [ENDPOINTS.auth.login, ENDPOINTS.auth.refresh]
+
+// 요청마다 토큰 자동 첨부 (비밀번호를 변경하고 바로 메인 페이지로 리다이렉트 하기 위한 코드)
 api.interceptors.request.use((config) => {
-  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}` //요청이 나가기 직전에 끼어들기전에 요청을 고치는 함수
+  const isNoTokenUrl = NO_TOKEN_URLS.includes(config.url ?? '')
+  if (accessToken && !isNoTokenUrl) config.headers.Authorization = `Bearer ${accessToken}` //요청이 나가기 직전에 끼어들기전에 요청을 고치는 함수
   return config
 })
+
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
+
+//로그인, 재발급은 401이 나도 재시도 하지 않음
+const NO_RETRY_URLS: string[] = [ENDPOINTS.auth.login, ENDPOINTS.auth.refresh]
+
+//동시에 여러 요청이 401이 나도 재발급은 한 번만
+let refreshPromise: Promise<string> | null = null
+
+//재발급까지 실패했을 때 할 일 (shared entities를 모르니 app에서 등록)
+let onSessionExpired = () => {}
+
+export function setSessionExpiredHandler(handler: () => void) {
+  onSessionExpired = handler
+}
+
+function refreshAccessToken() {
+  refreshPromise ??= api
+    .post<{ accessToken: string }>(ENDPOINTS.auth.refresh)
+    .then(({ data }) => {
+      setAccessToken(data.accessToken)
+      return data.accessToken
+    })
+    .finally(() => {
+      refreshPromise = null
+    })
+  return refreshPromise
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error)) return Promise.reject(error)
+
+    const config = error.config as RetryConfig | undefined
+    const isUnauthorized = error.response?.status === 401
+
+    // 재시도하면 안 되는 경우는 바로 실패로 넘김
+    if (!config || !isUnauthorized || config._retry || NO_RETRY_URLS.includes(config.url ?? '')) {
+      return Promise.reject(error)
+    }
+
+    // 표시를 남기고 재발급을 받음
+    config._retry = true // 한 번 더 재시도
+    try {
+      const token = await refreshAccessToken()
+      config.headers.Authorization = `Bearer ${token}` // 새 토큰으로 원래 요청을 다시 보냄
+      return api(config)
+    } catch (refreshError) {
+      // 재발급도 실패하면 로그아웃으로 처리
+      setAccessToken(null)
+      onSessionExpired()
+      return Promise.reject(refreshError)
+    }
+  },
+)
 
 // 에러에서 백엔드 에러 코드를 꺼냄
 // - 응답 자체가 없으면 NETWORK_ERROR

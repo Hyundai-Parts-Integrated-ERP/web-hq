@@ -18,7 +18,7 @@ export const brandPanel = style({
   justifyContent: 'center',
   flexShrink: 0,
   width: BRAND_PANEL_WIDTH_PX,
-  backgroundColor: colors.main,
+  backgroundColor: colors.sidebar,
   '@media': {
     [`(max-width: ${HIDE_BRAND_PANEL_MAX_WIDTH})`]: { display: 'none' },
   },

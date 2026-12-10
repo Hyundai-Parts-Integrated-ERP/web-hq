@@ -1,2 +1,2 @@
-export { api, getErrorCode, setAccessToken } from './client'
+export { api, getErrorCode, setAccessToken, setSessionExpiredHandler } from './client'
 export { ENDPOINTS } from './endpoints'
