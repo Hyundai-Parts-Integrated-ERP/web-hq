@@ -4,7 +4,7 @@ import { style } from '@vanilla-extract/css'
 const PROFILE_SIDE_WIDTH_PX = 200
 const INFO_COLUMN_COUNT = 2
 const INFO_LABEL_WIDTH_PX = 96
-const ACTIVITY_TIME_WIDTH_PX = 160
+const ACTIVITY_TIME_WIDTH_PX = 56 // 시간(HH:mm)만 들어감
 const ACTIVITY_TYPE_WIDTH_PX = 88
 const ACTIVITY_ROW_HEIGHT_PX = 52
 const TEXT_STACK_GAP_PX = 6 // 제목·설명처럼 위아래로 붙은 글자 사이
@@ -13,7 +13,7 @@ const SECURITY_TEXT_GAP_PX = 2
 export const page = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: space.s20,
+  gap: space.s32, // 영역(제목 + 카드) 사이
 })
 
 export const title = style({
@@ -28,31 +28,36 @@ export const message = style({
   color: colors.text3,
 })
 
-// 카드 공통: 위에 제목 줄(아래 구분선), 아래 내용
+// 영역 공통: 카드 밖 위쪽에 제목, 아래에 흰 카드
+export const section = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s12,
+})
+
+export const sectionHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: `0 ${space.s4}`,
+})
+
+export const sectionTitle = style({
+  ...typography.section,
+  margin: 0,
+  color: colors.text1,
+})
+
+export const sectionSub = style({
+  ...typography.label,
+  color: colors.text3,
+})
+
 export const card = style({
   display: 'flex',
   flexDirection: 'column',
   borderRadius: radius.r16,
   backgroundColor: colors.surface,
-})
-
-export const cardHeader = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: `${space.s16} ${space.s24}`,
-  borderBottom: `1px solid ${colors.border}`,
-})
-
-export const cardTitle = style({
-  ...typography.bodyBold,
-  margin: 0,
-  color: colors.text1,
-})
-
-export const cardHeaderSub = style({
-  ...typography.label,
-  color: colors.text3,
 })
 
 // 본인 정보
@@ -156,7 +161,28 @@ export const securityLabel = style({
 })
 
 // 최근 활동: 시각 | 종류 | 내용
-// 줄은 카드 제목 아래 구분선과 같은 색·두께로, 카드 폭 끝까지 이어지게
+// 행 사이 줄은 카드 양옆 여백만큼 안쪽에서 끝나게
+// 날짜 묶음들을 담는 영역
+export const activityBody = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s8,
+  padding: `${space.s8} ${space.s24} ${space.s12}`,
+})
+
+export const activityGroup = style({
+  display: 'flex',
+  flexDirection: 'column',
+})
+
+// 날짜 제목: 12월 10일 (수). 아래 줄보다 진한 회색으로 묶음 구분
+export const activityDate = style({
+  ...typography.labelMedium,
+  margin: 0,
+  padding: `${space.s12} 0 ${space.s4}`,
+  color: colors.text2,
+})
+
 export const activityList = style({
   margin: 0,
   padding: 0,
@@ -168,7 +194,6 @@ export const activityRow = style({
   alignItems: 'center',
   gap: space.s16,
   minHeight: ACTIVITY_ROW_HEIGHT_PX,
-  padding: `0 ${space.s24}`,
   selectors: {
     '&:not(:last-child)': { borderBottom: `1px solid ${colors.border}` },
   },
@@ -178,7 +203,7 @@ export const activityTime = style({
   ...typography.label,
   flexShrink: 0,
   width: ACTIVITY_TIME_WIDTH_PX,
-  color: colors.text2,
+  color: colors.text3, // 날짜 제목보다 연하게 해서 묶음과 구분
   fontVariantNumeric: 'tabular-nums', // 숫자 폭을 맞춰 시각이 세로로 가지런하게
 })
 

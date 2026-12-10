@@ -16,38 +16,44 @@ type Props = {
 // 본인 정보: 왼쪽 사진·이름, 오른쪽 항목 두 칸씩
 export default function ProfileCard({ myInfo }: Props) {
   return (
-    <section className={styles.card}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>본인 정보</h2>
+    <section className={styles.section}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>본인 정보</h2>
       </div>
+      <div className={styles.card}>
+        <div className={styles.profileBody}>
+          <div className={styles.profileSide}>
+            <Avatar name={myInfo.name} src={myInfo.profileImageUrl} size="xlarge" />
+            <p className={styles.profileName}>{myInfo.name}</p>
+            <p className={styles.profileNumber}>{myInfo.employeeNumber}</p>
+            <Badge tone="neutral">{ROLE_LABEL[myInfo.role]}</Badge>
+          </div>
 
-      <div className={styles.profileBody}>
-        <div className={styles.profileSide}>
-          <Avatar name={myInfo.name} src={myInfo.profileImageUrl} size="xlarge" />
-          <p className={styles.profileName}>{myInfo.name}</p>
-          <p className={styles.profileNumber}>{myInfo.employeeNumber}</p>
-          <Badge tone="neutral">{ROLE_LABEL[myInfo.role]}</Badge>
-        </div>
+          <div className={styles.profileMain}>
+            <dl className={styles.infoGrid}>
+              <InfoItem label="이메일">{myInfo.email}</InfoItem>
+              <InfoItem label="소속">
+                {myInfo.tenancyName} ({myInfo.tenancyCode})
+              </InfoItem>
+              <InfoItem label="Role">{myInfo.role}</InfoItem>
+              <InfoItem label="직급">{myInfo.position ?? EMPTY_TEXT}</InfoItem>
+              <InfoItem label="가입일">{formatDate(myInfo.createdAt)}</InfoItem>
+              <InfoItem label="마지막 로그인">{formatDateTime(myInfo.lastLoginAt)}</InfoItem>
+            </dl>
 
-        <div className={styles.profileMain}>
-          <dl className={styles.infoGrid}>
-            <InfoItem label="이메일">{myInfo.email}</InfoItem>
-            <InfoItem label="소속">
-              {myInfo.tenancyName} ({myInfo.tenancyCode})
-            </InfoItem>
-            <InfoItem label="Role">{myInfo.role}</InfoItem>
-            <InfoItem label="직급">{myInfo.position ?? EMPTY_TEXT}</InfoItem>
-            <InfoItem label="가입일">{formatDate(myInfo.createdAt)}</InfoItem>
-            <InfoItem label="마지막 로그인">{formatDateTime(myInfo.lastLoginAt)}</InfoItem>
-          </dl>
-
-          {/* 관리자는 본인이 시스템 관리자라 문의 안내를 숨김 */}
-          {myInfo.role !== 'ADMIN' && (
-            <p className={styles.notice}>
-              <img src={infoIcon} alt="" width={NOTICE_ICON_SIZE_PX} height={NOTICE_ICON_SIZE_PX} />
-              본인 정보 수정은 관리자에게 문의해 주세요.
-            </p>
-          )}
+            {/* 관리자는 본인이 시스템 관리자라 문의 안내를 숨김 */}
+            {myInfo.role !== 'ADMIN' && (
+              <p className={styles.notice}>
+                <img
+                  src={infoIcon}
+                  alt=""
+                  width={NOTICE_ICON_SIZE_PX}
+                  height={NOTICE_ICON_SIZE_PX}
+                />
+                본인 정보 수정은 관리자에게 문의해 주세요.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </section>
