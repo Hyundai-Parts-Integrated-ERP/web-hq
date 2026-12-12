@@ -8,6 +8,8 @@ import { ROUTES } from '@/shared/config'
 import { AppLayout } from '@/widgets/app-layout'
 import GuestGuard from './guards/GuestGuard'
 import AuthGuard from './guards/AuthGuard'
+import { UsersPage } from '@/pages/users'
+import RoleGuard from './guards/RoleGuard'
 
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면
 const PREPARING_PATHS = [
@@ -18,7 +20,6 @@ const PREPARING_PATHS = [
   ROUTES.branchOrders,
   ROUTES.purchaseOrders,
   ROUTES.suppliers,
-  ROUTES.users,
 ]
 
 export const router = createBrowserRouter([
@@ -36,6 +37,11 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.home, element: <DashboardPage /> },
           { path: ROUTES.myPage, element: <MyPage /> },
+          // 관리자 전용
+          {
+            element: <RoleGuard allowedRoles={['ADMIN']} />,
+            children: [{ path: ROUTES.users, element: <UsersPage /> }],
+          },
           ...PREPARING_PATHS.map((path) => ({ path, element: <PreparingPage /> })),
         ],
       },
