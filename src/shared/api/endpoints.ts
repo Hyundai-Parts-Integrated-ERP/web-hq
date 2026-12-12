@@ -1,7 +1,7 @@
 //웹 전용 인증 경로
-
 const AUTH_BASE = '/api/v1/user/auth/web'
 const USER_BASE = '/api/v1/user/users'
+const ADMIN_USER_BASE = '/api/v1/user/admin/users'
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -9,6 +9,13 @@ export const ENDPOINTS = {
     login: `${AUTH_BASE}/login`,
     refresh: `${AUTH_BASE}/refresh`,
     logout: `${AUTH_BASE}/logout`,
+  },
+  adminUser: {
+    list: ADMIN_USER_BASE,
+    detail: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}`,
+    status: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}/status`,
+    resetPassword: (employeeNumber: string) =>
+      `${ADMIN_USER_BASE}/${employeeNumber}/reset-password`,
   },
   user: {
     me: `${USER_BASE}/me`,

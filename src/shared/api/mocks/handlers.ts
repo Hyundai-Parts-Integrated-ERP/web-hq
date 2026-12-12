@@ -16,6 +16,20 @@ const REFRESH_TOKEN_EXPIRES_IN_SEC = 1_209_600
 const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_LENGTH = 64
 const DEFAULT_ACTIVITY_SIZE = 5
+const DEFAULT_ADMIN_PAGE_SIZE = 10
+const SORTABLE_FIELDS = [
+  'employeeNumber',
+  'name',
+  'position',
+  'tenancyName',
+  'role',
+  'status',
+  'createdAt',
+] as const
+type SortableField = (typeof SORTABLE_FIELDS)[number]
+
+const isSortableField = (value: string): value is SortableField =>
+  (SORTABLE_FIELDS as readonly string[]).includes(value)
 
 const ACCESS_TOKEN_PREFIX = 'mock-access-'
 const REFRESH_TOKEN_PREFIX = 'mock-refresh-'
@@ -45,6 +59,16 @@ const GANGNAM = {
   tenancyType: 'BRANCH',
   tenancyCode: 'WH-BR-001',
   tenancyName: '서울 강남지점',
+} as const
+const GWANGALLI = {
+  tenancyType: 'BRANCH',
+  tenancyCode: 'WH-BR-002',
+  tenancyName: '부산 광안리지점',
+} as const
+const SANGMU = {
+  tenancyType: 'BRANCH',
+  tenancyCode: 'WH-BR-003',
+  tenancyName: '광주 상무지점',
 } as const
 
 // 테스트 계정 (Figma 사번 형식) => 새로고침하면 처음 상태로 돌아감
@@ -147,6 +171,55 @@ const users: MockUser[] = [
     lastLoginAt: '2026-03-01T09:00:00',
     passwordChangedAt: '2026-01-15T09:30:00',
     profileImageUrl: man2Avatar,
+  },
+  // 사용자 관리 목록용 (다른 지점, 페이지 확인)
+  {
+    employeeNumber: 'BR002',
+    name: '정민수',
+    role: 'BRANCH_STAFF',
+    status: 'ACTIVE',
+    workContext: 'MOBILE',
+    ...GANGNAM,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+    email: 'br002@allright.com',
+    position: '정비사',
+    createdAt: '2026-04-10T09:00:00',
+    lastLoginAt: '2026-05-26T08:40:00',
+    passwordChangedAt: '2026-04-10T09:20:00',
+    profileImageUrl: personAvatar,
+  },
+  {
+    employeeNumber: 'BR005',
+    name: '윤서연',
+    role: 'BRANCH_MANAGER',
+    status: 'ACTIVE',
+    workContext: 'MOBILE',
+    ...GWANGALLI,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+    email: 'br005@allright.com',
+    position: '점장',
+    createdAt: '2026-03-15T09:00:00',
+    lastLoginAt: '2026-05-27T07:50:00',
+    passwordChangedAt: '2026-03-15T09:10:00',
+    profileImageUrl: womanAvatar,
+  },
+  {
+    employeeNumber: 'BR006',
+    name: '오지훈',
+    role: 'BRANCH_STAFF',
+    status: 'ACTIVE',
+    workContext: 'MOBILE',
+    ...SANGMU,
+    password: 'Password1!',
+    passwordChangeRequired: false,
+    email: 'br006@allright.com',
+    position: '주임',
+    createdAt: '2026-04-01T09:00:00',
+    lastLoginAt: '2026-05-25T13:10:00',
+    passwordChangedAt: '2026-04-01T09:30:00',
+    profileImageUrl: manAvatar,
   },
 ]
 
@@ -265,6 +338,41 @@ function toActivities(user: MockUser) {
   ]
 }
 
+//관리자 API: 로그인 했고 ADMIN이어야 함
+function findAdmin(request: Request) {
+  const user = findUserByAccessToken(request)
+  if (!user) return { error: unauthorized() }
+  if (user.role !== 'ADMIN') {
+    return { error: errorResponse(403, 'ACCESS_DENIED', '접근 권한이 없습니다.') }
+  }
+  return { admin: user }
+}
+
+function toAdminUserSummary(user: MockUser) {
+  return {
+    employeeNumber: user.employeeNumber,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    tenancyType: user.tenancyType,
+    tenancyCode: user.tenancyCode,
+    tenancyName: user.tenancyName,
+    position: user.position,
+    workContext: user.workContext,
+    status: user.status,
+    lastLoginAt: user.lastLoginAt,
+    createdAt: user.createdAt,
+  }
+}
+
+function toAdminUserDetail(user: MockUser) {
+  return {
+    ...toAdminUserSummary(user),
+    updatedAt: user.createdAt,
+    passwordChangedAt: user.passwordChangedAt,
+  }
+}
+
 export const handlers = [
   http.post(ENDPOINTS.auth.login, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
@@ -359,5 +467,54 @@ export const handlers = [
     if (!user) return unauthorized()
     const size = Number(new URL(request.url).searchParams.get('size') ?? DEFAULT_ACTIVITY_SIZE)
     return HttpResponse.json(toActivities(user).slice(0, size))
+  }),
+  // 사용자 목록: 검색어, 역할, 소속, 상태 필터 정렬 + 페이지
+  http.get(ENDPOINTS.adminUser.list, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const params = new URL(request.url).searchParams
+    const keyword = params.get('keyword')?.trim() ?? ''
+    const role = params.get('role')
+    const tenancyCode = params.get('tenancyCode')
+    const status = params.get('status')
+    const page = Number(params.get('page') ?? 0)
+    const size = Number(params.get('size') ?? DEFAULT_ADMIN_PAGE_SIZE)
+    const [field, direction] = (params.get('sort') ?? 'employeeNumber,asc').split(',')
+    const sortField = isSortableField(field) ? field : 'employeeNumber'
+    const sign = direction === 'desc' ? -1 : 1
+
+    const filtered = users.filter(
+      (user) =>
+        (!keyword ||
+          user.name.includes(keyword) ||
+          user.employeeNumber.includes(keyword.toUpperCase())) &&
+        (!role || user.role === role) &&
+        (!tenancyCode || user.tenancyCode === tenancyCode) &&
+        (!status || user.status === status),
+    )
+    const sorted = [...filtered].sort(
+      (a, b) => sign * String(a[sortField] ?? '').localeCompare(String(b[sortField] ?? ''), 'ko'),
+    )
+
+    return HttpResponse.json({
+      content: sorted.slice(page * size, (page + 1) * size).map(toAdminUserSummary),
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages: Math.ceil(filtered.length / size),
+    })
+  }),
+
+  // 사용자 상세
+  http.get(ENDPOINTS.adminUser.detail(':employeeNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const user = findUser(String(params.employeeNumber))
+    if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+    return HttpResponse.json(toAdminUserDetail(user))
   }),
 ]
