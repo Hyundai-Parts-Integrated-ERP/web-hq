@@ -7,7 +7,7 @@ import downIcon from '@/shared/assets/icons/line/down.svg'
 import logoutIcon from '@/shared/assets/icons/line/logout.svg'
 import { ROUTES } from '@/shared/config'
 import { Avatar } from '@/shared/ui/avatar'
-import { useMenuCloseFocus } from '../model/useMenuCloseFocus'
+import { useMenuCloseFocus } from '@/shared/lib'
 import * as styles from './ProfileMenu.css'
 
 const ICON_SIZE_PX = 16
