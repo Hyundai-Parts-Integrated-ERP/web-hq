@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { createContainer, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const HEADER_HEIGHT_PX = 40 // 제목 줄 높이 (필터 Select, 검색창과 같은 40px)
@@ -6,10 +6,23 @@ const ROW_HEIGHT_PX = 48 // 내용 줄 높이 (배지, 체크박스가 들어가
 const SORT_ICON_GAP_PX = 2 // 제목 글자와 정렬 화살표 사이
 const MESSAGE_PADDING_PX = 48 // 불러오는 중, 결과 없음 안내의 위아래 여백
 
+// 표 폭에 따라 글자와 칸 여백을 줄이는 기준 (창 폭이 아니라 표를 감싼 틀의 폭 기준)
+// 칸이 좁아져도 긴 내용(지점명, 날짜, 배지)이 ...으로 잘리지 않게 단계적으로 축소
+const COMPACT_WIDTH_PX = 1000 // 이하: 글자 14px, 칸 여백 10px
+const DENSE_WIDTH_PX = 880 // 이하: 글자 13px, 칸 여백 8px
+const COMPACT_PADDING_PX = 10
+const DENSE_PADDING_PX = 8
+
+const tableContainer = createContainer()
+const compactQuery = `${tableContainer} (max-width: ${COMPACT_WIDTH_PX}px)`
+const denseQuery = `${tableContainer} (max-width: ${DENSE_WIDTH_PX}px)`
+
 // 표를 감싸는 틀: 넘치는 만큼만 가로 스크롤
 export const scroll = style({
   width: '100%',
   overflowX: 'auto',
+  containerName: tableContainer, // 안쪽 칸들이 이 틀의 폭을 기준으로 크기를 줄임
+  containerType: 'inline-size',
 })
 
 // 표 전체
@@ -32,6 +45,11 @@ export const headerCell = style({
   textAlign: 'left',
   whiteSpace: 'nowrap', // 칸이 좁아도 제목이 두 줄로 꺾이지 않게
   borderBottom: `1px solid ${colors.border}`,
+  // 표가 좁아지면 칸 여백을 줄여서 내용 칸과 시작선을 맞춤
+  '@container': {
+    [compactQuery]: { padding: `0 ${COMPACT_PADDING_PX}px` },
+    [denseQuery]: { padding: `0 ${DENSE_PADDING_PX}px` },
+  },
   selectors: {
     // th에 직접 둥글기를 줘야 함 (tr, thead에는 border-radius가 적용되지 않음)
     '&:first-child': { borderTopLeftRadius: radius.r8 },
@@ -90,6 +108,11 @@ export const cell = style({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   fontVariantNumeric: 'tabular-nums', // 사번, 날짜 숫자 폭을 맞춤
+  // 표가 좁아지면 글자와 칸 여백을 줄여서 긴 내용이 ...으로 잘리지 않게 함
+  '@container': {
+    [compactQuery]: { fontSize: 14, lineHeight: '20px', padding: `0 ${COMPACT_PADDING_PX}px` },
+    [denseQuery]: { fontSize: 13, lineHeight: '18px', padding: `0 ${DENSE_PADDING_PX}px` },
+  },
 })
 
 // 불러오는 중, 실패, 결과 없음 안내 줄

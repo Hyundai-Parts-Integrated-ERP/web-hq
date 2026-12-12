@@ -11,26 +11,26 @@ import { Checkbox } from '@/shared/ui/checkbox'
 import { Table, TableCell, TableHeaderCell, TableMessageRow, TableRow } from '@/shared/ui/table'
 import UserRowMenu, { type UserRowAction } from './UserRowMenu'
 
-// 폭이 없는 칸(이름)이 남는 공간을 차지 => 창 폭이 바뀌어도 표가 카드 폭에 맞춰짐
-const COLUMNS: { field: SortableField; label: string; width?: number }[] = [
-  { field: 'employeeNumber', label: '사번', width: 88 },
+// 체크박스, 행 메뉴 칸만 폭 고정 => 나머지 칸은 남는 폭을 똑같이 나눔 (고정 레이아웃 표라서 폭 없는 칸끼리 균등 분배)
+// 칸 폭이 같아서 제목이 일정한 간격으로 놓임
+// 표가 좁아지면 공통 Table이 글자와 칸 여백을 줄여서 내용이 잘리지 않게 함
+const COLUMNS: { field: SortableField; label: string }[] = [
+  { field: 'employeeNumber', label: '사번' },
   { field: 'name', label: '이름' },
-  { field: 'position', label: '직급', width: 72 },
-  { field: 'tenancyName', label: '소속', width: 124 },
-  { field: 'role', label: '역할', width: 112 },
-  { field: 'status', label: '상태', width: 88 },
-  { field: 'createdAt', label: '가입일', width: 116 },
+  { field: 'position', label: '직급' },
+  { field: 'tenancyName', label: '소속' },
+  { field: 'role', label: '역할' },
+  { field: 'status', label: '상태' },
+  { field: 'createdAt', label: '가입일' },
 ]
 
 const CHECKBOX_COLUMN_WIDTH_PX = 44
 const ACTION_COLUMN_WIDTH_PX = 48
 const COLUMN_COUNT = COLUMNS.length + 2 // 체크박스 + 내용 칸 + 행 메뉴
-const NAME_MIN_WIDTH_PX = 100
-// 고정 칸 폭 합 + 이름 최소 폭 => 창이 이보다 좁으면 이름이 찌그러지지 않고 가로 스크롤
+const COLUMN_MIN_WIDTH_PX = 100 // 가장 작은 글자 크기에서 "부산 광안리지점", 날짜가 들어가는 폭
+// 창이 이보다 좁으면 칸이 찌그러지지 않고 카드 안에서 가로 스크롤
 const TABLE_MIN_WIDTH_PX =
-  COLUMNS.reduce((sum, { width = NAME_MIN_WIDTH_PX }) => sum + width, 0) +
-  CHECKBOX_COLUMN_WIDTH_PX +
-  ACTION_COLUMN_WIDTH_PX
+  COLUMNS.length * COLUMN_MIN_WIDTH_PX + CHECKBOX_COLUMN_WIDTH_PX + ACTION_COLUMN_WIDTH_PX
 const EMPTY_TEXT = '-'
 
 type Props = {
@@ -97,7 +97,8 @@ export default function UserTable({
         <TableCell>{user.employeeNumber}</TableCell>
         <TableCell>{user.name}</TableCell>
         <TableCell>{user.position ?? EMPTY_TEXT}</TableCell>
-        <TableCell>{user.tenancyName}</TableCell>
+        {/* 좁은 화면에서 긴 지점명이 ...으로 잘리면 마우스를 올려 전체 이름 확인 */}
+        <TableCell title={user.tenancyName}>{user.tenancyName}</TableCell>
         <TableCell>
           <Badge tone={ROLE_TONE[user.role]}>{ROLE_LABEL[user.role]}</Badge>
         </TableCell>
@@ -128,10 +129,9 @@ export default function UserTable({
               aria-label="전체 선택"
             />
           </TableHeaderCell>
-          {COLUMNS.map(({ field, label, width }) => (
+          {COLUMNS.map(({ field, label }) => (
             <TableHeaderCell
               key={field}
-              style={{ width }}
               // 지금 정렬 중인 칸만 화살표 방향 표시
               sortDirection={current.field === field ? current.direction : undefined}
               onSort={() => onSortChange(getNextSort(sort, field))}
