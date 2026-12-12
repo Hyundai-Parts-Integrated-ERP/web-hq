@@ -6,6 +6,8 @@ import { PAGE_SIZE_OPTIONS } from '../model/constants'
 import { useUserSearchParams } from '../model/useUserSearchParams'
 import UserFilters from './UserFilters'
 import UserTable from './UserTable'
+import type { UserRowAction } from './UserRowMenu'
+import type { AdminUserSummary } from '../model/types'
 import * as styles from './UsersPage.css'
 
 const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
@@ -17,6 +19,12 @@ export default function UsersPage() {
   const { params, updateParams, resetParams } = useUserSearchParams()
   const { data, isPending, isError, isFetching, refetch } = useQuery(userQueryOptions(params))
   const totalElements = data?.totalElements ?? 0
+
+  // 행 메뉴에서 고른 동작
+  // TODO: detail => 상세 Drawer, suspend/activate/resetPassword => 확인 모달 + API (다음 단계)
+  const handleRowAction = (action: UserRowAction, user: AdminUserSummary) => {
+    console.info(action, user.employeeNumber)
+  }
 
   return (
     <div className={styles.page}>
@@ -46,6 +54,7 @@ export default function UsersPage() {
           isError={isError}
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
+          onAction={handleRowAction}
         />
 
         {/* 왼쪽 총 건수 | 가운데 페이지 번호 | 오른쪽 개수 선택 */}

@@ -1,13 +1,15 @@
 // 칸 순서와 폭
 import { useState } from 'react'
+import { useAtomValue } from 'jotai'
 import { getNextSort, parseSort, type SortableField } from '@/pages/users/model/sort.ts'
 import type { AdminUserSummary } from '@/pages/users/model/types.ts'
 import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '@/pages/users/model/constants.ts'
-import { ROLE_LABEL } from '@/entities/session'
+import { ROLE_LABEL, userAtom } from '@/entities/session'
 import { formatDate } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Table, TableCell, TableHeaderCell, TableMessageRow, TableRow } from '@/shared/ui/table'
+import UserRowMenu, { type UserRowAction } from './UserRowMenu'
 
 // 폭이 없는 칸(이름)이 남는 공간을 차지 => 창 폭이 바뀌어도 표가 카드 폭에 맞춰짐
 const COLUMNS: { field: SortableField; label: string; width?: number }[] = [
@@ -37,10 +39,19 @@ type Props = {
   isError: boolean
   sort: string
   onSortChange: (sort: string) => void
+  onAction: (action: UserRowAction, user: AdminUserSummary) => void
 }
 
 // 체크한 줄은 부모가 key를 바꾸면(페이지, 조건 변경) 자동으로 비워짐
-export default function UserTable({ users = [], isPending, isError, sort, onSortChange }: Props) {
+export default function UserTable({
+  users = [],
+  isPending,
+  isError,
+  sort,
+  onSortChange,
+  onAction,
+}: Props) {
+  const me = useAtomValue(userAtom)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const current = parseSort(sort)
 
@@ -94,8 +105,13 @@ export default function UserTable({ users = [], isPending, isError, sort, onSort
           <Badge tone={STATUS_TONE[user.status]}>{STATUS_LABEL[user.status]}</Badge>
         </TableCell>
         <TableCell>{formatDate(user.createdAt)}</TableCell>
-        {/* 행 메뉴(상세, 정지, 정지 해제, 비밀번호 초기화)는 다음 단계 */}
-        <TableCell />
+        <TableCell style={{ padding: 0, textAlign: 'center' }}>
+          <UserRowMenu
+            user={user}
+            isMe={user.employeeNumber === me?.employeeNumber}
+            onAction={onAction}
+          />
+        </TableCell>
       </TableRow>
     ))
   }
