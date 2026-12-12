@@ -44,10 +44,13 @@ const vars = createGlobalTheme(':root', {
 
     red: '#C62828', // 문제, 취소
     redTint: '#FBF0F0', // 문제 배지
+    coral: '#EC6344', // 정지 배지 글자 (red보다 부드러운 빨강)
     dangerTint: '#FFEDED', // 취소 면
 
     amber: '#9A5B00', // 주의 글자
     amberTint: '#FFF3D6', // 주의 면
+    orange: '#F6AB53', // 변경 대기 배지 글자
+    cream: '#FFFACE', // 변경 대기 배지 면
 
     green: '#256A4D', // 정상, 활성 글자
     greenTint: '#EEF5F1', // 정상, 활성 배지

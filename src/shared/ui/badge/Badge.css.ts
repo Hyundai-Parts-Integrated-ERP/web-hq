@@ -18,7 +18,19 @@ export const badge = styleVariants({
   success: [base, { backgroundColor: colors.greenTint, color: colors.green }],
   warning: [base, { backgroundColor: colors.amberTint, color: colors.amber }],
   danger: [base, { backgroundColor: colors.redTint, color: colors.red }],
+  coral: [base, { backgroundColor: colors.redTint, color: colors.coral }],
+  // 크림색 면 + 주황 글자 (변경 대기)
+  orange: [base, { backgroundColor: colors.cream, color: colors.orange }],
   neutral: [base, { backgroundColor: colors.tile, color: colors.text2 }],
+  // 연한 회색: 표처럼 배지가 많은 곳에서 덜 눈에 띄어야 할 때 (지점 역할, 정지 상태)
+  muted: [
+    base,
+    {
+      backgroundColor: colors.gray50,
+      color: colors.text3,
+      boxShadow: `inset 0 0 0 1px ${colors.border}`, // 흰 줄 위에서도 배지 테두리가 보이게
+    },
+  ],
   // 파랑 단계: 같은 계열에서 종류만 나눌 때 (연한 면은 진한 파랑 글자, 진한 면은 흰 글자)
   blue50: [base, { backgroundColor: colors.blue50, color: colors.blue900 }],
   blue100: [base, { backgroundColor: colors.blue100, color: colors.blue900 }],
