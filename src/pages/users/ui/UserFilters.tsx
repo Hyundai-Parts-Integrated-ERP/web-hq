@@ -83,18 +83,21 @@ export default function UserFilters({ params, onChange, onReset, onRefresh, isRe
         onValueChange={(role) => onChange({ role: toParam(role) })}
         options={ROLE_OPTIONS}
         aria-label="역할 필터"
+        className={styles.filterSelect}
       />
       <Select
         value={params.tenancyCode ?? ALL}
         onValueChange={(tenancyCode) => onChange({ tenancyCode: toParam(tenancyCode) })}
         options={TENANCY_SELECT_OPTIONS}
         aria-label="소속 필터"
+        className={styles.filterSelect}
       />
       <Select
         value={params.status ?? ALL}
         onValueChange={(status) => onChange({ status: toParam(status) })}
         options={STATUS_OPTIONS}
         aria-label="상태 필터"
+        className={styles.filterSelect}
       />
       <button type="button" className={styles.resetButton} onClick={handleReset}>
         초기화

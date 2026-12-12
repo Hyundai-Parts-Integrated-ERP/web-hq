@@ -1,8 +1,12 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
-const CONTROL_HEIGHT_PX = 40 // 검색창, Select와 같은 높이
-const SEARCH_MAX_WIDTH_PX = 320
+// 필터 줄 크기: 공통 검색창, Select 기본(높이 40, 글자 15px)보다 한 단계 작게 => 표가 먼저 보이게
+const CONTROL_HEIGHT_PX = 36 // 검색창, Select, 버튼 공통 높이
+const SEARCH_MAX_WIDTH_PX = 280
+const FILTER_SELECT_WIDTH_PX = 140 // 가장 긴 "소속 전체", "역할 전체"가 들어가는 폭
+// 토큰에 14px 글자가 없어서 body(15px)와 label(13px) 사이 값을 여기서만 사용
+const FILTER_TEXT = { fontSize: '14px', lineHeight: '20px' } as const
 const SIZE_SELECT_WIDTH_PX = 96
 const SIZE_SELECT_HEIGHT_PX = 32
 const COUNT_GAP_PX = 6 // "사용자"와 건수 사이
@@ -45,6 +49,20 @@ export const filters = style({
 export const search = style({
   flex: 1,
   maxWidth: SEARCH_MAX_WIDTH_PX,
+})
+
+// SearchInput은 className이 바깥 틀에 붙어서 안쪽 input 크기는 globalStyle로 덮어씀
+globalStyle(`${search} input`, {
+  ...FILTER_TEXT,
+  height: CONTROL_HEIGHT_PX,
+})
+
+// 역할, 소속, 상태 Select
+export const filterSelect = style({
+  ...FILTER_TEXT,
+  width: FILTER_SELECT_WIDTH_PX,
+  minWidth: FILTER_SELECT_WIDTH_PX, // Select 기본 최소 폭(160px)보다 좁게
+  height: CONTROL_HEIGHT_PX,
 })
 
 // 초기화, 새로고침 공통 모양
