@@ -22,11 +22,10 @@ function getVisiblePages(page: number, totalPages: number) {
 }
 
 export default function Pagination({ page, totalPages, onPageChange, className }: Props) {
-  // 한 페이지뿐이면 넘길 곳이 없어서 숨김
-  if (totalPages <= 1) return null
-
+  // 결과가 없거나 한 페이지뿐이어도 1페이지를 보여주고 화살표만 비활성화
+  const pageCount = Math.max(totalPages, 1)
   const isFirst = page === 0
-  const isLast = page === totalPages - 1
+  const isLast = page >= pageCount - 1
 
   return (
     <nav
@@ -43,7 +42,7 @@ export default function Pagination({ page, totalPages, onPageChange, className }
         <img src={leftIcon} alt="" width={ARROW_ICON_SIZE_PX} height={ARROW_ICON_SIZE_PX} />
       </button>
 
-      {getVisiblePages(page, totalPages).map((pageIndex) => (
+      {getVisiblePages(page, pageCount).map((pageIndex) => (
         <button
           key={pageIndex}
           type="button"

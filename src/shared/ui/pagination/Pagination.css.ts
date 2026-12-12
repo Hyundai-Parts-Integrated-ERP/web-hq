@@ -28,12 +28,12 @@ const focusRing = {
   outlineOffset: FOCUS_OUTLINE_OFFSET_PX,
 }
 
-// 이전/다음: 테두리 있는 원형 버튼, 마우스를 올리면 회색 면
+// 이전/다음: 테두리 없이 화살표만, 마우스를 올리면 페이지 번호와 같은 둥근 사각 회색 면
 export const arrow = style({
   ...buttonBase,
-  border: `1px solid ${colors.border}`,
-  borderRadius: '50%',
-  background: colors.surface,
+  border: 'none',
+  borderRadius: radius.r8,
+  background: 'none',
   selectors: {
     '&:hover:not(:disabled)': { background: colors.tile },
     '&:focus-visible': focusRing,
@@ -49,10 +49,10 @@ export const pageNumber = style({
   background: 'none',
   color: colors.text3,
   selectors: {
-    '&:hover:not([aria-current])': { background: colors.tile },
+    // 배경 사각형 없이 글자만: 마우스를 올리면 진하게, 현재 페이지는 파란 굵은 글자
+    '&:hover:not([aria-current])': { color: colors.text1 },
     '&[aria-current="page"]': {
       ...typography.bodyBold,
-      background: colors.tint,
       color: colors.main,
     },
     '&:focus-visible': focusRing,
