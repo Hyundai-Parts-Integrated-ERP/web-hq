@@ -3,7 +3,7 @@ import { Checkbox as RadixCheckbox } from 'radix-ui'
 import checkIcon from '../../assets/icons/line/check.svg'
 import * as styles from './Checkbox.css'
 
-const CHECK_ICON_SIZE_PX = 14
+const CHECK_ICON_SIZE_PX = 11
 
 type Props = Omit<ComponentProps<typeof RadixCheckbox.Root>, 'children'> & {
   /** 옆에 보이는 글자. 표의 전체 선택처럼 글자가 없으면 aria-label을 넘김 */
