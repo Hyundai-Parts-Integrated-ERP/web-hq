@@ -7,14 +7,14 @@ const ARROW_ICON_SIZE_PX = 16
 const VISIBLE_PAGE_COUNT = 5
 
 type Props = {
-  /** 현재 페이지. 서버 응답(Spring Page의 number)과 같이 0부터 시작 */
+  // 현재 페이지. 서버 응답(Spring Page의 number)과 같이 0부터 시작
   page: number
   totalPages: number
   onPageChange: (page: number) => void
   className?: string
 }
 
-/** 현재 페이지가 가운데 오도록 보여 줄 번호 목록을 만듦 (예: 3페이지면 1~5) */
+// 현재 페이지가 가운데 오도록 보여 줄 번호 목록을 만듦
 function getVisiblePages(page: number, totalPages: number) {
   const count = Math.min(VISIBLE_PAGE_COUNT, totalPages)
   const start = Math.min(Math.max(page - Math.floor(VISIBLE_PAGE_COUNT / 2), 0), totalPages - count)

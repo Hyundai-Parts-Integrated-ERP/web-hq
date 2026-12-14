@@ -12,7 +12,7 @@ type Props = Omit<ComponentProps<typeof RadixRadioGroup.Root>, 'children'> & {
   options: RadioOption[]
 }
 
-/** 방향키로 선택을 옮기는 동작은 Radix RadioGroup이 처리 */
+// 방향키로 선택을 옮기는 동작은 Radix RadioGroup이 처리
 export default function RadioGroup({ options, className, ...props }: Props) {
   const groupId = useId()
 
