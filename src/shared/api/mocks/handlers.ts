@@ -17,14 +17,14 @@ const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_LENGTH = 64
 const DEFAULT_ACTIVITY_SIZE = 5
 const DEFAULT_ADMIN_PAGE_SIZE = 10
+// 서버와 같은 정렬 가능 항목
 const SORTABLE_FIELDS = [
   'employeeNumber',
   'name',
-  'position',
-  'tenancyName',
   'role',
   'status',
   'createdAt',
+  'lastLoginAt',
 ] as const
 type SortableField = (typeof SORTABLE_FIELDS)[number]
 
@@ -499,7 +499,8 @@ export const handlers = [
     const page = Number(params.get('page') ?? 0)
     const size = Number(params.get('size') ?? DEFAULT_ADMIN_PAGE_SIZE)
     const [field, direction] = (params.get('sort') ?? 'employeeNumber,asc').split(',')
-    const sortField = isSortableField(field) ? field : 'employeeNumber'
+    // 서버처럼 정렬할 수 없는 항목이면 400 => 목업에서도 잘못된 정렬을 바로 잡을 수 있도록
+    if (!isSortableField(field)) return validationError()
     const sign = direction === 'desc' ? -1 : 1
 
     const filtered = users.filter(
@@ -512,7 +513,7 @@ export const handlers = [
         (!status || user.status === status),
     )
     const sorted = [...filtered].sort(
-      (a, b) => sign * String(a[sortField] ?? '').localeCompare(String(b[sortField] ?? ''), 'ko'),
+      (a, b) => sign * String(a[field] ?? '').localeCompare(String(b[field] ?? ''), 'ko'),
     )
 
     return HttpResponse.json({

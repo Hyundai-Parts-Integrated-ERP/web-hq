@@ -1,7 +1,8 @@
 // 변경할 값만 넘기고 undefined나 빈 문자열이면 주소에서 해당 값을 지움
 import type { UserSearchParams } from './types'
 import { type Role, ROLE_LABEL, type UserStatus } from '@/entities/session'
-import { DEFAULT_PAGE_SIZE, DEFAULT_SORT, PAGE_SIZE_OPTIONS, STATUS_LABEL } from './constants'
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, STATUS_LABEL } from './constants'
+import { toSort } from './sort'
 import { useSearchParams } from 'react-router'
 
 export type UserSearchChanges = Partial<Record<keyof UserSearchParams, string | number | undefined>>
@@ -38,7 +39,7 @@ export function useUserSearchParams() {
     status: isStatus(status) ? status : undefined,
     page: toPage(searchParams.get('page')),
     size: toSize(searchParams.get('size')),
-    sort: searchParams.get('sort') || DEFAULT_SORT,
+    sort: toSort(searchParams.get('sort')),
   }
 
   const updateParams = (changes: UserSearchChanges) => {

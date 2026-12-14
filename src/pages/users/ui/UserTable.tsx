@@ -1,26 +1,27 @@
 // 칸 순서와 폭
 import { useState } from 'react'
-import { getNextSort, parseSort, type SortableField } from '@/pages/users/model/sort.ts'
-import type { AdminUserSummary } from '@/pages/users/model/types.ts'
-import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '@/pages/users/model/constants.ts'
 import { ROLE_LABEL } from '@/entities/session'
 import { formatDate } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Table, TableCell, TableHeaderCell, TableMessageRow, TableRow } from '@/shared/ui/table'
+import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '../model/constants'
+import { getNextSort, parseSort, type SortableField } from '../model/sort'
+import type { AdminUserSummary } from '../model/types'
 import UserRowMenu, { type UserRowAction } from './UserRowMenu'
 
 // 체크박스, 행 메뉴 칸만 폭 고정 => 나머지 칸은 남는 폭을 똑같이 나눔 (고정 레이아웃 표라서 폭 없는 칸끼리 균등 분배)
 // 칸 폭이 같아서 제목이 일정한 간격으로 놓임
 // 표가 좁아지면 공통 Table이 글자와 칸 여백을 줄여서 내용이 잘리지 않게 함
-const COLUMNS: { field: SortableField; label: string }[] = [
-  { field: 'employeeNumber', label: '사번' },
-  { field: 'name', label: '이름' },
-  { field: 'position', label: '직급' },
-  { field: 'tenancyName', label: '소속' },
-  { field: 'role', label: '역할' },
-  { field: 'status', label: '상태' },
-  { field: 'createdAt', label: '가입일' },
+// sortField가 없는 칸은 정렬 버튼 없이 제목만 표시 (서버가 정렬을 지원하지 않는 항목)
+const COLUMNS: { label: string; sortField?: SortableField }[] = [
+  { label: '사번', sortField: 'employeeNumber' },
+  { label: '이름', sortField: 'name' },
+  { label: '직급' },
+  { label: '소속' },
+  { label: '역할', sortField: 'role' },
+  { label: '상태', sortField: 'status' },
+  { label: '가입일', sortField: 'createdAt' },
 ]
 
 const CHECKBOX_COLUMN_WIDTH_PX = 44
@@ -123,12 +124,15 @@ export default function UserTable({
               aria-label="전체 선택"
             />
           </TableHeaderCell>
-          {COLUMNS.map(({ field, label }) => (
+          {COLUMNS.map(({ label, sortField }) => (
             <TableHeaderCell
-              key={field}
+              key={label}
               // 지금 정렬 중인 칸만 화살표 방향 표시
-              sortDirection={current.field === field ? current.direction : undefined}
-              onSort={() => onSortChange(getNextSort(sort, field))}
+              sortDirection={
+                sortField && current.field === sortField ? current.direction : undefined
+              }
+              // onSort를 넘기지 않으면 공통 Table이 버튼 없이 제목만 그림
+              onSort={sortField ? () => onSortChange(getNextSort(sort, sortField)) : undefined}
             >
               {label}
             </TableHeaderCell>
