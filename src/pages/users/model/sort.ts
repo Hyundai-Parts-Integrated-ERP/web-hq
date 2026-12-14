@@ -12,7 +12,7 @@ const SORTABLE_FIELDS = [
   'lastLoginAt',
 ] as const
 
-export type SortableField = (typeof SORTABLE_FIELDS)[number]
+type SortableField = (typeof SORTABLE_FIELDS)[number]
 
 const isSortableField = (value: string): value is SortableField =>
   (SORTABLE_FIELDS as readonly string[]).includes(value)
@@ -24,17 +24,8 @@ export function toSort(value: string | null) {
 }
 
 // "name,desc" => { field: "name", direction: "desc" }
-export function parseSort(sort: string) {
+function parseSort(sort: string) {
   const [field, direction] = sort.split(',')
   const sortDirection: SortDirection = direction === 'desc' ? 'desc' : 'asc'
   return { field, direction: sortDirection }
-}
-
-// 같은 칸을 누를 때마다 오름차순 => 내림차순 => 기본 정렬
-export function getNextSort(current: string, field: SortableField) {
-  const { field: currentField, direction } = parseSort(current)
-
-  if (currentField !== field) return `${field},asc`
-  if (direction === 'asc') return `${field},desc`
-  return DEFAULT_SORT
 }
