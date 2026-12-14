@@ -28,7 +28,6 @@ export const badge = styleVariants({
     {
       backgroundColor: colors.gray50,
       color: colors.text3,
-      boxShadow: `inset 0 0 0 1px ${colors.border}`, // 흰 줄 위에서도 배지 테두리가 보이게
     },
   ],
   // 파랑 단계: 같은 계열에서 종류만 나눌 때 (연한 면은 진한 파랑 글자, 진한 면은 흰 글자)
