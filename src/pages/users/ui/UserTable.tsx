@@ -1,10 +1,9 @@
 // 칸 순서와 폭
 import { useState } from 'react'
-import { useAtomValue } from 'jotai'
 import { getNextSort, parseSort, type SortableField } from '@/pages/users/model/sort.ts'
 import type { AdminUserSummary } from '@/pages/users/model/types.ts'
 import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '@/pages/users/model/constants.ts'
-import { ROLE_LABEL, userAtom } from '@/entities/session'
+import { ROLE_LABEL } from '@/entities/session'
 import { formatDate } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { Checkbox } from '@/shared/ui/checkbox'
@@ -51,7 +50,6 @@ export default function UserTable({
   onSortChange,
   onAction,
 }: Props) {
-  const me = useAtomValue(userAtom)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const current = parseSort(sort)
 
@@ -107,11 +105,7 @@ export default function UserTable({
         </TableCell>
         <TableCell>{formatDate(user.createdAt)}</TableCell>
         <TableCell style={{ padding: 0, textAlign: 'center' }}>
-          <UserRowMenu
-            user={user}
-            isMe={user.employeeNumber === me?.employeeNumber}
-            onAction={onAction}
-          />
+          <UserRowMenu user={user} onAction={onAction} />
         </TableCell>
       </TableRow>
     ))

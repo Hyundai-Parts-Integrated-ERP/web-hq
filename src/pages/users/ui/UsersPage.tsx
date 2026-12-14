@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import ResetPasswordModal, { type ResetPasswordTarget } from './ResetPasswordModal'
+import UserStatusModal, { type StatusAction } from './UserStatusModal'
 import { useQuery } from '@tanstack/react-query'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
@@ -10,6 +13,8 @@ import type { UserRowAction } from './UserRowMenu'
 import type { AdminUserSummary } from '../model/types'
 import * as styles from './UsersPage.css'
 
+type StatusChange = { action: StatusAction; employeeNumber: string }
+
 const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
   value: String(size),
   label: `${size}개씩`,
@@ -20,10 +25,22 @@ export default function UsersPage() {
   const { data, isPending, isError, isFetching, refetch } = useQuery(userQueryOptions(params))
   const totalElements = data?.totalElements ?? 0
 
+  const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
+  // 모달에 보여줄 사용자는 지금 목록에서 찾음 => 목록이 새로 고쳐지면 최신 정보가 보임
+  const statusChangeUser = data?.content.find(
+    (user) => user.employeeNumber === statusChange?.employeeNumber,
+  )
+
   // 행 메뉴에서 고른 동작
-  // TODO: detail => 상세 Drawer, suspend/activate/resetPassword => 확인 모달 + API (다음 단계)
+  const [resetTarget, setResetTarget] = useState<ResetPasswordTarget | null>(null)
+
   const handleRowAction = (action: UserRowAction, user: AdminUserSummary) => {
-    console.info(action, user.employeeNumber)
+    if (action === 'suspend' || action === 'activate') {
+      setStatusChange({ action, employeeNumber: user.employeeNumber })
+    }
+    if (action === 'resetPassword') {
+      setResetTarget({ employeeNumber: user.employeeNumber, name: user.name })
+    }
   }
 
   return (
@@ -74,6 +91,16 @@ export default function UsersPage() {
           />
         </footer>
       </section>
+      {statusChange && statusChangeUser && (
+        <UserStatusModal
+          action={statusChange.action}
+          user={statusChangeUser}
+          onClose={() => setStatusChange(null)}
+        />
+      )}
+      {resetTarget && (
+        <ResetPasswordModal user={resetTarget} onClose={() => setResetTarget(null)} />
+      )}
     </div>
   )
 }

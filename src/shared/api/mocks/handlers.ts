@@ -233,6 +233,23 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
 })
 
+// 서버와 같음: PENDING은 보낼 수 없음
+const changeUserStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'SUSPENDED']),
+})
+
+const TEMPORARY_PASSWORD_LENGTH = 12
+// 헷갈리는 글자(0, O, 1, l, I)를 빼서 전달할 때 잘못 읽지 않게 함
+const TEMPORARY_PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%'
+
+function createTemporaryPassword() {
+  const values = crypto.getRandomValues(new Uint32Array(TEMPORARY_PASSWORD_LENGTH))
+  return Array.from(
+    values,
+    (value) => TEMPORARY_PASSWORD_CHARS[value % TEMPORARY_PASSWORD_CHARS.length],
+  ).join('')
+}
+
 /** 서버 ErrorResponse 형식: { code, message, traceId, errors? } */
 function errorResponse(status: number, code: string, message: string) {
   return HttpResponse.json({ code, message, traceId: crypto.randomUUID() }, { status })
@@ -343,7 +360,7 @@ function findAdmin(request: Request) {
   const user = findUserByAccessToken(request)
   if (!user) return { error: unauthorized() }
   if (user.role !== 'ADMIN') {
-    return { error: errorResponse(403, 'ACCESS_DENIED', '접근 권한이 없습니다.') }
+    return { error: errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.') }
   }
   return { admin: user }
 }
@@ -516,5 +533,57 @@ export const handlers = [
     const user = findUser(String(params.employeeNumber))
     if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
     return HttpResponse.json(toAdminUserDetail(user))
+  }),
+
+  // 상태 변경: 같은 상태여도 오류 없이 처리 (서버와 같음)
+  http.patch(ENDPOINTS.adminUser.status(':employeeNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const body = changeUserStatusSchema.safeParse(await request.json())
+    if (!body.success) return errorResponse(400, 'VALIDATION_ERROR', '입력값이 올바르지 않습니다.')
+
+    const user = findUser(String(params.employeeNumber))
+    if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+    if (user.role === 'ADMIN') {
+      return errorResponse(403, 'ADMIN_NOT_MODIFIABLE', '관리자 계정은 변경할 수 없습니다.')
+    }
+
+    // 정지 해제 때 임시 비밀번호를 아직 안 바꿨으면 변경 대기로 돌아감
+    const isPasswordPending = body.data.status === 'ACTIVE' && user.passwordChangeRequired
+    user.status = isPasswordPending ? 'PENDING' : body.data.status
+    return HttpResponse.json(toAdminUserDetail(user))
+  }),
+
+  // 임시 비밀번호 재발급: 호출할 때마다 새로 발급, 이전 임시 비밀번호는 못 씀
+  http.post(ENDPOINTS.adminUser.resetPassword(':employeeNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const user = findUser(String(params.employeeNumber))
+    if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+    if (user.role === 'ADMIN') {
+      return errorResponse(403, 'ADMIN_NOT_MODIFIABLE', '관리자 계정은 변경할 수 없습니다.')
+    }
+    if (user.status === 'SUSPENDED') {
+      return errorResponse(
+        409,
+        'SUSPENDED_USER_PASSWORD_RESET',
+        '정지된 사용자는 비밀번호를 재발급할 수 없습니다.',
+      )
+    }
+
+    const temporaryPassword = createTemporaryPassword()
+    user.password = temporaryPassword
+    user.passwordChangeRequired = true
+    user.status = 'PENDING'
+
+    return HttpResponse.json(
+      { temporaryPassword },
+      // 임시 비밀번호가 담긴 응답을 브라우저, 프록시가 저장하지 않게
+      { headers: { 'Cache-Control': 'no-store' } },
+    )
   }),
 ]
