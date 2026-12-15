@@ -19,13 +19,18 @@ const isSortableField = (value: string): value is SortableField =>
 
 // 주소에 정렬할 수 없는 값이 있으면 기본 정렬로 (예전에 공유한 링크 등)
 export function toSort(value: string | null) {
-  const { field, direction } = parseSort(value ?? DEFAULT_SORT)
-  return isSortableField(field) ? `${field},${direction}` : DEFAULT_SORT
+  const sort = parseSort(value ?? DEFAULT_SORT)
+  return sort && isSortableField(sort.field) ? `${sort.field},${sort.direction}` : DEFAULT_SORT
 }
 
+const isSortDirection = (value: string): value is SortDirection =>
+  value === 'asc' || value === 'desc'
+
 // "name,desc" => { field: "name", direction: "desc" }
+// "필드,방향" 두 부분이 아니거나 방향이 asc, desc가 아니면 undefined (예: "name,sideways", "name,desc,extra")
 function parseSort(sort: string) {
-  const [field, direction] = sort.split(',')
-  const sortDirection: SortDirection = direction === 'desc' ? 'desc' : 'asc'
-  return { field, direction: sortDirection }
+  const parts = sort.split(',')
+  if (parts.length !== 2) return undefined
+  const [field, direction] = parts
+  return isSortDirection(direction) ? { field, direction } : undefined
 }
