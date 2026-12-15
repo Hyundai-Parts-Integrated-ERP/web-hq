@@ -1,4 +1,5 @@
 // 사용자 표: 칸 정의만 하고 그리기, 정렬, 체크 선택은 공통 DataTable이 담당
+import type { ReactNode } from 'react'
 import { ROLE_LABEL } from '@/entities/session'
 import { formatDate } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
@@ -51,6 +52,7 @@ type Props = {
   sort: string
   onSortChange: (sort: string | undefined) => void // undefined면 주소에서 sort를 지워 기본 정렬
   onAction: (action: UserRowAction, user: AdminUserSummary) => void
+  renderToolbar?: (selectedUsers: AdminUserSummary[]) => ReactNode // 표 위 줄 (건수, 내보내기)
 }
 
 // 체크한 줄은 부모가 key를 바꾸면(페이지, 조건 변경) 자동으로 비워짐
@@ -61,6 +63,7 @@ export default function UserTable({
   sort,
   onSortChange,
   onAction,
+  renderToolbar,
 }: Props) {
   return (
     <DataTable
@@ -75,6 +78,7 @@ export default function UserTable({
       onSortChange={onSortChange}
       enableRowSelection
       renderRowActions={(user) => <UserRowMenu user={user} onAction={onAction} />}
+      renderToolbar={renderToolbar}
     />
   )
 }

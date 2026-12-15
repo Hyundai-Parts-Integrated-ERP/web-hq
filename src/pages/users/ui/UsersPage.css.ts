@@ -87,8 +87,9 @@ export const resetButton = style({
   padding: `0 ${space.s16}`,
   color: colors.text2,
   selectors: {
-    '&:hover': { backgroundColor: colors.sheet },
+    '&:hover:not(:disabled)': { backgroundColor: colors.sheet },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
+    '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
 })
 
@@ -106,6 +107,26 @@ export const iconButton = style({
   },
 })
 
+// 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기
+export const toolbar = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: space.s12,
+})
+
+export const toolbarActions = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: space.s8,
+})
+
+export const toolbarError = style({
+  ...typography.label,
+  margin: 0,
+  color: colors.red,
+})
+
 // "사용자 12"
 export const summary = style({
   ...typography.section,
@@ -118,6 +139,13 @@ export const summary = style({
 
 export const count = style({
   color: colors.main,
+})
+
+// 체크한 사용자 수 => 이 수만큼만 내보냄
+export const selected = style({
+  ...typography.label,
+  marginLeft: space.s4,
+  color: colors.text3,
 })
 
 // 왼쪽 총 건수 | 가운데 페이지 번호 | 오른쪽 개수 선택

@@ -12,6 +12,7 @@ import { PAGE_SIZE_OPTIONS } from '../model/constants'
 import { useUserSearchParams } from '../model/useUserSearchParams'
 import UserFilters from './UserFilters'
 import UserTable from './UserTable'
+import UserTableToolbar from './UserTableToolbar'
 import type { UserRowAction } from './UserRowMenu'
 import type { AdminUserSummary } from '../model/types'
 import * as styles from './UsersPage.css'
@@ -69,11 +70,6 @@ export default function UsersPage() {
           isRefreshing={isFetching}
         />
 
-        <h2 className={styles.summary}>
-          사용자
-          <span className={styles.count}>{totalElements}</span>
-        </h2>
-
         <UserTable
           // 페이지나 조건이 바뀌면 체크한 줄을 비움
           key={JSON.stringify(params)}
@@ -83,6 +79,13 @@ export default function UsersPage() {
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
           onAction={handleRowAction}
+          renderToolbar={(selectedUsers) => (
+            <UserTableToolbar
+              totalElements={totalElements}
+              selectedUsers={selectedUsers}
+              params={params}
+            />
+          )}
         />
 
         {/* 왼쪽 총 건수 | 가운데 페이지 번호 | 오른쪽 개수 선택 */}
