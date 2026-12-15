@@ -47,8 +47,24 @@ type Props = {
 
 export default function UserFilters({ params, onChange, onReset, onRefresh, isRefreshing }: Props) {
   // 글자는 바로 보이고, 검색은 입력이 멈춘 후
-  const [keyword, setKeyword] = useState(params.keyword ?? '')
+  const urlKeyword = params.keyword ?? ''
+  const [keyword, setKeyword] = useState(urlKeyword)
   const timeRef = useRef<number | undefined>(undefined)
+
+  // 뒤로/앞으로 가기 등으로 주소의 검색어가 바뀌면 입력창도 맞춤
+  // 직접 입력해서 바뀐 경우(앞뒤 공백만 다름)는 입력 중인 글자를 그대로 둠
+  const [prevUrlKeyword, setPrevUrlKeyword] = useState(urlKeyword)
+  if (urlKeyword !== prevUrlKeyword) {
+    setPrevUrlKeyword(urlKeyword)
+    if (urlKeyword !== keyword.trim()) setKeyword(urlKeyword)
+  }
+
+  // 검색 예약이 실행될 때 쓸 최신 값
+  // => 예약한 뒤 고른 필터를 되돌리지 않고, 입력창이 바뀌었으면(뒤로 가기 등) 예약을 버림
+  const latestRef = useRef({ onChange, urlKeyword, keyword })
+  useEffect(() => {
+    latestRef.current = { onChange, urlKeyword, keyword }
+  })
 
   // 화면을 떠날 때 남은 검색 예약 취소
   useEffect(() => () => window.clearTimeout(timeRef.current), [])
@@ -57,10 +73,12 @@ export default function UserFilters({ params, onChange, onReset, onRefresh, isRe
     setKeyword(value)
     window.clearTimeout(timeRef.current)
     timeRef.current = window.setTimeout(() => {
+      const latest = latestRef.current
+      if (value !== latest.keyword) return
       const nextKeyword = value.trim()
       // 앞뒤 공백만 바뀐 경우는 검색어가 같으므로 다시 검색하지 않음 (1페이지로 돌아가는 것 방지)
-      if (nextKeyword === (params.keyword ?? '')) return
-      onChange({ keyword: nextKeyword })
+      if (nextKeyword === latest.urlKeyword) return
+      latest.onChange({ keyword: nextKeyword })
     }, SEARCH_DELAY_MS)
   }
   const handleReset = () => {
