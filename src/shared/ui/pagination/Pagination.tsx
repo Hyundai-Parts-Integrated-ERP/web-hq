@@ -11,6 +11,7 @@ type Props = {
   page: number
   totalPages: number
   onPageChange: (page: number) => void
+  disabled?: boolean // 새 목록을 받는 중 => 이전 목록의 페이지 수로 이동하지 않게
   className?: string
 }
 
@@ -21,7 +22,13 @@ function getVisiblePages(page: number, totalPages: number) {
   return Array.from({ length: count }, (_, index) => start + index)
 }
 
-export default function Pagination({ page, totalPages, onPageChange, className }: Props) {
+export default function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+  disabled = false,
+  className,
+}: Props) {
   // 결과가 없거나 한 페이지뿐이어도 1페이지를 보여주고 화살표만 비활성화
   const pageCount = Math.max(totalPages, 1)
   const isFirst = page === 0
@@ -36,7 +43,7 @@ export default function Pagination({ page, totalPages, onPageChange, className }
         type="button"
         className={styles.arrow}
         onClick={() => onPageChange(page - 1)}
-        disabled={isFirst}
+        disabled={isFirst || disabled}
         aria-label="이전 페이지"
       >
         <img src={leftIcon} alt="" width={ARROW_ICON_SIZE_PX} height={ARROW_ICON_SIZE_PX} />
@@ -48,6 +55,7 @@ export default function Pagination({ page, totalPages, onPageChange, className }
           type="button"
           className={styles.pageNumber}
           onClick={() => onPageChange(pageIndex)}
+          disabled={disabled}
           aria-current={pageIndex === page ? 'page' : undefined}
         >
           {pageIndex + 1}
@@ -58,7 +66,7 @@ export default function Pagination({ page, totalPages, onPageChange, className }
         type="button"
         className={styles.arrow}
         onClick={() => onPageChange(page + 1)}
-        disabled={isLast}
+        disabled={isLast || disabled}
         aria-label="다음 페이지"
       >
         <img src={rightIcon} alt="" width={ARROW_ICON_SIZE_PX} height={ARROW_ICON_SIZE_PX} />

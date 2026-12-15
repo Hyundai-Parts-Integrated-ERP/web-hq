@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import plusIcon from '@/shared/assets/icons/line/plus.svg'
 import { Button } from '@/shared/ui/button'
 import AddUserModal from '../AddUserModal/AddUserModal'
@@ -28,14 +28,27 @@ const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
 
 export default function UsersPage() {
   const { params, updateParams, resetParams } = useUserSearchParams()
-  const { data, isPending, isError, isFetching, refetch } = useQuery(userQueryOptions(params))
+  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useQuery(
+    userQueryOptions(params),
+  )
   const totalElements = data?.totalElements ?? 0
+  // 조건을 바꾼 뒤 새 목록이 오기 전까지는 이전 목록이 보임 => 그동안 선택, 작업, 내보내기, 페이지 이동을 막음
+  const isUpdating = isPlaceholderData
+
+  // 지금 페이지가 결과 범위를 벗어나면 (마지막 페이지의 마지막 사용자를 정지한 경우 등) 마지막 페이지로
+  const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
+  const isPageOutOfRange = !!data && !isPlaceholderData && params.page > lastPage
+  useEffect(() => {
+    if (isPageOutOfRange) updateParams({ page: lastPage })
+  }, [isPageOutOfRange, lastPage, updateParams])
 
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
   // 모달에 보여줄 사용자는 지금 목록에서 찾음 => 목록이 새로 고쳐지면 최신 정보가 보임
   const statusChangeUser = data?.content.find(
     (user) => user.employeeNumber === statusChange?.employeeNumber,
   )
+  // 대상 사용자가 새 목록에서 빠지면 작업도 끝냄 => 나중에 다시 목록에 나타나도 모달이 저절로 열리지 않게
+  if (statusChange && data && !isPlaceholderData && !statusChangeUser) setStatusChange(null)
 
   const [isAddOpen, setIsAddOpen] = useState(false)
 
@@ -76,6 +89,7 @@ export default function UsersPage() {
           users={data?.content}
           isPending={isPending}
           isError={isError}
+          isUpdating={isUpdating}
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
           onAction={handleRowAction}
@@ -84,6 +98,7 @@ export default function UsersPage() {
               totalElements={totalElements}
               selectedUsers={selectedUsers}
               params={params}
+              isUpdating={isUpdating}
             />
           )}
         />
@@ -95,6 +110,7 @@ export default function UsersPage() {
             page={params.page}
             totalPages={data?.totalPages ?? 0}
             onPageChange={(page) => updateParams({ page })}
+            disabled={isUpdating}
           />
           <Select
             className={styles.sizeSelect}

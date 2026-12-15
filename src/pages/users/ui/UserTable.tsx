@@ -49,6 +49,7 @@ type Props = {
   users: AdminUserSummary[] | undefined
   isPending: boolean
   isError: boolean
+  isUpdating: boolean // 새 목록을 받는 중 => 선택, 행 메뉴 막음
   sort: string
   onSortChange: (sort: string | undefined) => void // undefined면 주소에서 sort를 지워 기본 정렬
   onAction: (action: UserRowAction, user: AdminUserSummary) => void
@@ -60,6 +61,7 @@ export default function UserTable({
   users,
   isPending,
   isError,
+  isUpdating,
   sort,
   onSortChange,
   onAction,
@@ -73,11 +75,14 @@ export default function UserTable({
       getRowLabel={(user) => user.name}
       isPending={isPending}
       isError={isError}
+      isUpdating={isUpdating}
       emptyMessage="조건에 맞는 사용자가 없습니다."
       sort={sort}
       onSortChange={onSortChange}
       enableRowSelection
-      renderRowActions={(user) => <UserRowMenu user={user} onAction={onAction} />}
+      renderRowActions={(user) => (
+        <UserRowMenu user={user} onAction={onAction} disabled={isUpdating} />
+      )}
       renderToolbar={renderToolbar}
     />
   )

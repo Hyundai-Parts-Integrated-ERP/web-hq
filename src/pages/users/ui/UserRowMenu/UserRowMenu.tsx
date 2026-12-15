@@ -3,7 +3,6 @@ import { DropdownMenu } from 'radix-ui'
 import lockIcon from '@/shared/assets/icons/line/lock.svg'
 import moreIcon from '@/shared/assets/icons/line/more.svg'
 import resetIcon from '@/shared/assets/icons/line/reset.svg'
-import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { useMenuCloseFocus } from '@/shared/lib'
 import { STATUS_LABEL } from '../../model/constants'
 import type { AdminUserSummary } from '../../model/types'
@@ -13,11 +12,13 @@ const ICON_SIZE_PX = 18
 const MENU_ICON_SIZE_PX = 16
 const MENU_OFFSET_PX = 4
 
-export type UserRowAction = 'detail' | 'suspend' | 'activate' | 'resetPassword'
+// 상세는 상세 서랍을 만들 때 추가 (지금 넣으면 눌러도 아무 일이 없음)
+export type UserRowAction = 'suspend' | 'activate' | 'resetPassword'
 
 type Props = {
   user: AdminUserSummary
   onAction: (action: UserRowAction, user: AdminUserSummary) => void
+  disabled?: boolean // 새 목록을 받는 중 => 이전 목록의 사용자에게 작업하지 않게
 }
 
 // 서버가 막는 경우를 메뉴에서도 미리 비활성화 => 눌러 보고 오류를 받지 않게
@@ -35,9 +36,9 @@ function getResetBlockedReason(isAdmin: boolean, isSuspended: boolean) {
   return undefined
 }
 
-// 줄 끝 ⋯ 버튼 => 상세, 정지, 정지 해제, 비밀번호 초기화
+// 줄 끝 ⋯ 버튼 => 정지, 정지 해제, 비밀번호 초기화
 // 키보드 이동, ESC·바깥 클릭 닫기, 포커스 처리는 Radix DropdownMenu가 담당
-export default function UserRowMenu({ user, onAction }: Props) {
+export default function UserRowMenu({ user, onAction, disabled = false }: Props) {
   const isAdmin = user.role === 'ADMIN'
   const isSuspended = user.status === 'SUSPENDED'
   // 마우스로 열고 닫으면 ⋯ 버튼에 포커스 테두리가 남지 않게 (키보드로 열었을 때는 남김)
@@ -68,6 +69,7 @@ export default function UserRowMenu({ user, onAction }: Props) {
       <DropdownMenu.Trigger
         className={styles.trigger}
         aria-label={`${user.name} 메뉴`}
+        disabled={disabled}
         {...triggerProps}
       >
         <img src={moreIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
@@ -80,13 +82,6 @@ export default function UserRowMenu({ user, onAction }: Props) {
           sideOffset={MENU_OFFSET_PX}
           onCloseAutoFocus={handleCloseAutoFocus}
         >
-          <DropdownMenu.Item className={styles.item} onSelect={selectAction('detail')}>
-            <span className={styles.label}>
-              <img src={rightIcon} alt="" width={MENU_ICON_SIZE_PX} height={MENU_ICON_SIZE_PX} />
-              상세
-            </span>
-          </DropdownMenu.Item>
-
           <DropdownMenu.Item
             className={suspendBlockedReason ? styles.item : `${styles.item} ${styles.dangerItem}`}
             disabled={!!suspendBlockedReason}

@@ -22,6 +22,8 @@ type Props<TData extends RowData> = {
   getRowLabel?: (row: TData) => string // 체크박스를 화면 읽기 프로그램이 읽을 이름 (없으면 id)
   isPending: boolean
   isError: boolean
+  // 조건을 바꾼 뒤 새 목록을 받는 중 (이전 목록을 보여주는 동안) => 체크 선택을 막음
+  isUpdating?: boolean
   emptyMessage: string
   // 정렬: 서버 형식 문자열 "name,asc" => 없으면 정렬 버튼 없음
   sort?: string
@@ -61,6 +63,7 @@ export default function DataTable<TData extends RowData>({
   getRowLabel,
   isPending,
   isError,
+  isUpdating = false,
   emptyMessage,
   sort,
   onSortChange,
@@ -120,6 +123,7 @@ export default function DataTable<TData extends RowData>({
             <Checkbox
               checked={row.getIsSelected()}
               onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+              disabled={isUpdating}
               aria-label={`${getRowLabel?.(row.original) ?? row.id} 선택`}
             />
           </TableCell>
@@ -141,7 +145,7 @@ export default function DataTable<TData extends RowData>({
   return (
     <>
       {renderToolbar?.(table.getSelectedRowModel().rows.map((row) => row.original))}
-      <Table style={{ minWidth: tableMinWidth }}>
+      <Table style={{ minWidth: tableMinWidth }} aria-busy={isUpdating}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
@@ -153,7 +157,7 @@ export default function DataTable<TData extends RowData>({
                       table.getIsSomeRowsSelected(),
                     )}
                     onCheckedChange={(checked) => table.toggleAllRowsSelected(checked === true)}
-                    disabled={rows.length === 0}
+                    disabled={rows.length === 0 || isUpdating}
                     aria-label="전체 선택"
                   />
                 </TableHeaderCell>

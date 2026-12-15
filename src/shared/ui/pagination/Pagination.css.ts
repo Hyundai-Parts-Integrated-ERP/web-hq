@@ -50,7 +50,8 @@ export const pageNumber = style({
   color: colors.text3,
   selectors: {
     // 배경 사각형 없이 글자만: 마우스를 올리면 진하게, 현재 페이지는 파란 굵은 글자
-    '&:hover:not([aria-current])': { color: colors.text1 },
+    '&:hover:not([aria-current]):not(:disabled)': { color: colors.text1 },
+    '&:disabled': { cursor: 'not-allowed' },
     '&[aria-current="page"]': {
       ...typography.bodyBold,
       color: colors.main,
