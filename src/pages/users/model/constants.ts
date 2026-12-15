@@ -1,5 +1,6 @@
 import type { Role, TenancyType, UserStatus, WorkContext } from '@/entities/session'
 import type { BadgeTone } from '@/shared/ui/badge'
+import type { CreatableRole } from '../api/createUser'
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50]
 export const DEFAULT_PAGE_SIZE = 20
@@ -42,4 +43,11 @@ export const POSITION_OPTIONS = ['사원', '주임', '대리', '과장', '차장
 export const WORK_CONTEXT_BY_TENANCY: Record<TenancyType, WorkContext> = {
   HQ: 'DESK',
   BRANCH: 'MOBILE',
+}
+
+// 소속 구분별로 고를 수 있는 역할 (서버 규칙: 본사 역할은 본사만, 지점 역할은 지점만)
+// ADMIN은 등록할 수 없어서 뺌
+export const CREATABLE_ROLES_BY_TENANCY: Record<TenancyType, CreatableRole[]> = {
+  HQ: ['HQ_MANAGER', 'HQ_STAFF'],
+  BRANCH: ['BRANCH_MANAGER', 'BRANCH_STAFF'],
 }

@@ -12,6 +12,7 @@ export const ENDPOINTS = {
   },
   adminUser: {
     list: ADMIN_USER_BASE,
+    create: ADMIN_USER_BASE,
     detail: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}`,
     status: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}/status`,
     resetPassword: (employeeNumber: string) =>

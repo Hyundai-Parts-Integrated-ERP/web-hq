@@ -20,7 +20,14 @@ export const page = style({
 export const header = style({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between', // 오른쪽에 나중에 "사용자 추가", "내보내기" 버튼
+  justifyContent: 'space-between', // 오른쪽에 "사용자 추가" (나중에 "내보내기" 추가)
+})
+
+// 아이콘 + 글자
+export const addButton = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: space.s4,
 })
 
 export const title = style({

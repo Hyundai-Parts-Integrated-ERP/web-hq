@@ -234,6 +234,23 @@ const changePasswordSchema = z.object({
 })
 
 // 서버와 같음: PENDING은 보낼 수 없음
+// 서버 CreateUserRequest와 같은 검사
+const createUserSchema = z.object({
+  employeeNumber: z
+    .string()
+    .trim()
+    .min(1)
+    .max(10)
+    .regex(/^[A-Z0-9]+$/),
+  name: z.string().trim().min(1).max(10),
+  email: z.string().trim().max(50).pipe(z.email()),
+  role: z.enum(['ADMIN', 'HQ_MANAGER', 'HQ_STAFF', 'BRANCH_MANAGER', 'BRANCH_STAFF']),
+  tenancyCode: z.string().min(1).max(30),
+  tenancyName: z.string().max(50).optional(),
+  position: z.string().max(20).optional(),
+  workContext: z.enum(['DESK', 'MOBILE']),
+})
+
 const changeUserStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED']),
 })
@@ -523,6 +540,66 @@ export const handlers = [
       totalElements: filtered.length,
       totalPages: Math.ceil(filtered.length / size),
     })
+  }),
+
+  // 사용자 등록: 변경 대기 상태로 만들고 임시 비밀번호를 한 번만 돌려줌
+  http.post(ENDPOINTS.adminUser.create, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const body = createUserSchema.safeParse(await request.json())
+    if (!body.success) return validationError()
+    const { role, tenancyCode, tenancyName, position, ...rest } = body.data
+
+    // 서버 규칙: ADMIN 등록 불가, 본사 역할은 본사만, 지점 역할은 지점만
+    if (role === 'ADMIN') return errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.')
+    const isHqRole = role === 'HQ_MANAGER' || role === 'HQ_STAFF'
+    if (isHqRole !== (tenancyCode === 'HQ')) {
+      return errorResponse(400, 'ROLE_TENANCY_MISMATCH', '역할과 소속이 일치하지 않습니다.')
+    }
+    if (!isHqRole && !tenancyName) return validationError()
+
+    // 이메일은 소문자로 저장하고 대소문자 구분 없이 중복 확인
+    const email = rest.email.toLowerCase()
+    if (findUser(rest.employeeNumber)) {
+      return errorResponse(409, 'DUPLICATE_EMPLOYEE_NUMBER', '이미 사용중인 사번입니다.')
+    }
+    if (users.some((user) => user.email.toLowerCase() === email)) {
+      return errorResponse(409, 'DUPLICATE_EMAIL', '이미 존재하는 이메일입니다.')
+    }
+
+    const temporaryPassword = createTemporaryPassword()
+    const user: MockUser = {
+      ...rest,
+      email,
+      role,
+      status: 'PENDING',
+      ...(isHqRole ? HQ : { tenancyType: 'BRANCH', tenancyCode, tenancyName: tenancyName ?? '' }),
+      password: temporaryPassword,
+      passwordChangeRequired: true,
+      position: position ?? null,
+      createdAt: now(),
+      lastLoginAt: null,
+      passwordChangedAt: null,
+      profileImageUrl: null,
+    }
+    users.push(user)
+
+    return HttpResponse.json(
+      {
+        employeeNumber: user.employeeNumber,
+        name: user.name,
+        role: user.role,
+        tenancyType: user.tenancyType,
+        tenancyCode: user.tenancyCode,
+        tenancyName: user.tenancyName,
+        status: user.status,
+        temporaryPassword,
+      },
+      // 임시 비밀번호가 담긴 응답을 브라우저, 프록시가 저장하지 않게
+      { status: 201, headers: { 'Cache-Control': 'no-store' } },
+    )
   }),
 
   // 사용자 상세

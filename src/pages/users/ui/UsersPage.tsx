@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import plusIcon from '@/shared/assets/icons/line/plus.svg'
+import { Button } from '@/shared/ui/button'
+import AddUserModal from './AddUserModal'
 import ResetPasswordModal, { type ResetPasswordTarget } from './ResetPasswordModal'
 import UserStatusModal, { type StatusAction } from './UserStatusModal'
 import { useQuery } from '@tanstack/react-query'
@@ -12,6 +15,8 @@ import UserTable from './UserTable'
 import type { UserRowAction } from './UserRowMenu'
 import type { AdminUserSummary } from '../model/types'
 import * as styles from './UsersPage.css'
+
+const ADD_ICON_SIZE_PX = 16
 
 type StatusChange = { action: StatusAction; employeeNumber: string }
 
@@ -31,6 +36,8 @@ export default function UsersPage() {
     (user) => user.employeeNumber === statusChange?.employeeNumber,
   )
 
+  const [isAddOpen, setIsAddOpen] = useState(false)
+
   // 행 메뉴에서 고른 동작
   const [resetTarget, setResetTarget] = useState<ResetPasswordTarget | null>(null)
 
@@ -47,6 +54,10 @@ export default function UsersPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>사용자 관리</h1>
+        <Button size="medium" className={styles.addButton} onClick={() => setIsAddOpen(true)}>
+          <img src={plusIcon} alt="" width={ADD_ICON_SIZE_PX} height={ADD_ICON_SIZE_PX} />
+          사용자 추가
+        </Button>
       </header>
 
       <section className={styles.card}>
@@ -98,6 +109,7 @@ export default function UsersPage() {
           onClose={() => setStatusChange(null)}
         />
       )}
+      {isAddOpen && <AddUserModal onClose={() => setIsAddOpen(false)} />}
       {resetTarget && (
         <ResetPasswordModal user={resetTarget} onClose={() => setResetTarget(null)} />
       )}
