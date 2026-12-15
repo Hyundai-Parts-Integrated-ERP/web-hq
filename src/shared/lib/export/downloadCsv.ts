@@ -4,10 +4,14 @@ import type { ExportColumn } from './types'
 // 엑셀이 UTF-8로 읽게 하는 표시 => 없으면 한글이 깨짐
 const UTF8_BOM = '﻿'
 const NEEDS_QUOTES = /[",\r\n]/
+// 엑셀이 수식으로 읽는 첫 글자 => 이름에 "=HYPERLINK(...)" 같은 값을 넣으면 파일을 열 때 실행됨 (CSV Injection)
+const FORMULA_START = /^[=+\-@\t\r]/
 
 // 쉼표, 따옴표, 줄바꿈이 들어간 값은 따옴표로 감싸고 안의 따옴표는 두 번 씀 (CSV 규칙)
 function toCsvCell(value: string | number | null | undefined) {
-  const text = value == null ? '' : String(value)
+  const raw = value == null ? '' : String(value)
+  // 수식 첫 글자로 시작하면 앞에 '를 붙여 글자로 읽게 함 (빈 값 표시 "-" 한 글자는 수식이 아니라 그대로)
+  const text = raw.length > 1 && FORMULA_START.test(raw) ? `'${raw}` : raw
   return NEEDS_QUOTES.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
