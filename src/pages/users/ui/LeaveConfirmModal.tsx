@@ -1,7 +1,6 @@
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Modal, ModalClose } from '@/shared/ui/modal'
 import { Button } from '@/shared/ui/button'
-// 확인 모달 공통 모양(X 버튼, 가운데 정렬) => 정지 확인 모달과 같은 모양
 import * as modalStyles from './UserStatusModal/UserStatusModal.css'
 
 const CLOSE_ICON_SIZE = 18
