@@ -142,7 +142,10 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
     formState: { errors },
   } = useForm<CreateUserFormValue>({
     resolver: zodResolver(createUserSchema),
-    mode: 'onTouched',
+    // 처음에는 등록을 누를 때만 검사 => 칸을 눌렀다 비운 채 나가도 빨간 오류가 뜨지 않음
+    // 한 번 등록을 누른 뒤에는 입력할 때마다 다시 검사 => 고치는 즉시 오류가 사라짐
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues: { employeeNumber: '', name: '', email: '', tenancyCode: '' },
   })
 
@@ -212,7 +215,6 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
                   // 소속이 바뀌면 고를 수 있는 역할도 바뀌어서 역할을 비움
                   resetField('role')
                 }}
-                onOpenChange={(open) => !open && field.onBlur()}
                 options={TENANCY_SELECT_OPTIONS}
                 placeholder="소속 선택"
                 aria-invalid={!!fieldState.error}
@@ -239,7 +241,6 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
                 id={FIELD_ID.role}
                 value={field.value ?? ''}
                 onValueChange={field.onChange}
-                onOpenChange={(open) => !open && field.onBlur()}
                 options={roleOptions}
                 placeholder="역할 선택"
                 disabled={roleOptions.length === 0}
