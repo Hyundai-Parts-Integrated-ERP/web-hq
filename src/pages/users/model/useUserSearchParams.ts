@@ -42,7 +42,8 @@ export function useUserSearchParams() {
     sort: toSort(searchParams.get('sort')),
   }
 
-  const updateParams = (changes: UserSearchChanges) => {
+  // replace: 기록을 새로 쌓지 않고 지금 기록을 바꿈 (자동 보정처럼 사용자가 직접 바꾸지 않은 경우)
+  const updateParams = (changes: UserSearchChanges, options?: { replace?: boolean }) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       for (const [key, value] of Object.entries(changes)) {
@@ -52,7 +53,7 @@ export function useUserSearchParams() {
       // 조건이 바뀌면 결과가 달라지므로 1페지로
       if (!('page' in changes)) next.delete('page')
       return next
-    })
+    }, options)
   }
 
   // 초기화 : 필터, 정렬, 페이지를 지우고 20개 씩만 유지

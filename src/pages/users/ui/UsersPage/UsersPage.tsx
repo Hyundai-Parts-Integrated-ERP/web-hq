@@ -39,7 +39,8 @@ export default function UsersPage() {
   const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
   const isPageOutOfRange = !!data && !isPlaceholderData && params.page > lastPage
   useEffect(() => {
-    if (isPageOutOfRange) updateParams({ page: lastPage })
+    // replace => 뒤로 가기를 눌렀을 때 범위 밖 페이지로 돌아가 다시 보정되는 반복을 막음
+    if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
   }, [isPageOutOfRange, lastPage, updateParams])
 
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
