@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { FocusEvent } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { type FocusEvent, useState } from 'react'
+import { Controller, type UseFormReturn, useForm, useWatch } from 'react-hook-form'
 import { ROLE_LABEL } from '@/entities/session'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
@@ -23,6 +23,7 @@ import { getCreateUserErrorMessage, getCreateUserFieldError } from '../../model/
 import { useCreateUser } from '../../model/useCreateUser'
 import * as styles from './AddUserModal.css'
 import TemporaryPassword from '../TemporaryPassword/TemporaryPassword'
+import LeaveConfirmModal from '../LeaveConfirmModal'
 // 확인 모달 공통 모양(X 버튼, 오류 문구, 가운데 정렬)
 import * as modalStyles from '../UserStatusModal/UserStatusModal.css'
 
@@ -63,9 +64,36 @@ type Props = {
 export default function AddUserModal({ onClose }: Props) {
   const { mutate, data, isPending, error } = useCreateUser()
 
+  // 폼은 이 모달이 가짐 => X, ESC, 바깥 클릭 때 작성 중인지(isDirty) 알 수 있음
+  // (AddUserForm 안에 두면 닫기를 처리하는 이 모달은 입력 여부를 모름)
+  const form = useForm<CreateUserFormValue>({
+    resolver: zodResolver(createUserSchema),
+    // 빈 칸은 등록을 누를 때 검사 (값이 있는 칸은 AddUserForm의 registerText가 칸을 떠날 때 검사)
+    // 한 번 등록을 누른 뒤에는 입력할 때마다 다시 검사 => 고치는 즉시 오류가 사라짐
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+    // 선택 칸(역할, 직급)도 키를 넣어 둠 => 빠져 있으면 칸이 생기는 순간 처음 값과 달라져 isDirty가 늘 true
+    defaultValues: {
+      employeeNumber: '',
+      name: '',
+      email: '',
+      tenancyCode: '',
+      role: undefined,
+      position: undefined,
+    },
+  })
+  // 처음 값과 다르면 true => 입력했다가 모두 지우면 다시 false
+  const { isDirty } = form.formState
+  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false)
+
   const handleOpenChange = (open: boolean) => {
     // 등록 중에는 닫지 않음
     if (open || isPending) return
+    // 작성 중이면 바로 닫지 않고 한 번 더 확인 (등록이 끝난 뒤에는 묻지 않음)
+    if (!data && isDirty) {
+      setIsLeaveConfirmOpen(true)
+      return
+    }
     onClose()
   }
 
@@ -86,21 +114,29 @@ export default function AddUserModal({ onClose }: Props) {
   }
 
   return (
-    <Modal
-      open
-      onOpenChange={handleOpenChange}
-      title="사용자 추가"
-      description="임시 비밀번호는 자동으로 발급되며, 첫 로그인 때 비밀번호를 변경해야 합니다."
-      className={styles.content}
-    >
-      <CloseButton disabled={isPending} />
-      <AddUserForm
-        onSubmit={(value, onFieldError) => mutate(toRequest(value), { onError: onFieldError })}
-        onCancel={onClose}
-        isPending={isPending}
-        error={error}
-      />
-    </Modal>
+    <>
+      <Modal
+        open
+        onOpenChange={handleOpenChange}
+        title="사용자 추가"
+        description="임시 비밀번호는 자동으로 발급되며, 첫 로그인 때 비밀번호를 변경해야 합니다."
+        className={styles.content}
+      >
+        <CloseButton disabled={isPending} />
+        <AddUserForm
+          form={form}
+          onSubmit={(value, onFieldError) => mutate(toRequest(value), { onError: onFieldError })}
+          // 취소 버튼도 X, ESC와 같은 길로 => 작성 중이면 확인 모달
+          onCancel={() => handleOpenChange(false)}
+          isPending={isPending}
+          error={error}
+        />
+      </Modal>
+      {/* 작성 중 닫기 확인: 사용자 추가 모달 위에 겹쳐 띄움 */}
+      {isLeaveConfirmOpen && (
+        <LeaveConfirmModal onStay={() => setIsLeaveConfirmOpen(false)} onLeave={onClose} />
+      )}
+    </>
   )
 }
 
@@ -134,13 +170,14 @@ function toRequest({ position, ...value }: CreateUserFormValue) {
 type TextFieldName = 'employeeNumber' | 'name' | 'email'
 
 type AddUserFormProps = {
+  form: UseFormReturn<CreateUserFormValue> // AddUserModal이 만든 폼
   onSubmit: (value: CreateUserFormValue, onError: (error: Error) => void) => void
   onCancel: () => void
   isPending: boolean
   error: Error | null
 }
 
-function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps) {
+function AddUserForm({ form, onSubmit, onCancel, isPending, error }: AddUserFormProps) {
   const {
     register,
     control,
@@ -150,14 +187,7 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
     trigger,
     getFieldState,
     formState: { errors },
-  } = useForm<CreateUserFormValue>({
-    resolver: zodResolver(createUserSchema),
-    // 빈 칸은 등록을 누를 때 검사 (값이 있는 칸은 아래 registerText가 칸을 떠날 때 검사)
-    // 한 번 등록을 누른 뒤에는 입력할 때마다 다시 검사 => 고치는 즉시 오류가 사라짐
-    mode: 'onSubmit',
-    reValidateMode: 'onChange',
-    defaultValues: { employeeNumber: '', name: '', email: '', tenancyCode: '' },
-  })
+  } = form // 폼 설정(검사 시점, 처음 값)은 AddUserModal에서
 
   // 글자 입력 칸 연결
   // - 값을 넣고 칸을 떠나면 바로 검사 => 잘못 넣은 값은 바로 알려 줌
