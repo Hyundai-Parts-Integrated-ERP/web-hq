@@ -4,9 +4,9 @@ import type { Activity } from './types'
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
 export type ActivityGroup = {
-  /** 묶음 기준 날짜 (YYYY-MM-DD) */
+  // 묶음 기준 날짜 (YYYY-MM-DD)
   date: string
-  /** 화면에 보일 날짜 제목. 예: 12월 10일 (수) */
+  // 화면에 보일 날짜 제목. 예: 12월 10일 (수)
   label: string
   activities: Activity[]
 }

@@ -2,7 +2,7 @@ import lockIcon from '@/shared/assets/icons/line/lock.svg'
 import { formatDate } from '@/shared/lib'
 import { Button } from '@/shared/ui/button'
 import ChangePasswordModal from './ChangePasswordModal'
-import * as styles from './MyPage.css'
+import * as styles from './MyPage/MyPage.css'
 
 const LOCK_ICON_SIZE_PX = 20
 

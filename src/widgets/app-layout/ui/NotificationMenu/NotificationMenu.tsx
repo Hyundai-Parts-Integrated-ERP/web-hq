@@ -1,7 +1,7 @@
 import { DropdownMenu } from 'radix-ui'
 import bellIcon from '@/shared/assets/icons/tone/bell-gray.svg'
-import { useMenuCloseFocus } from '../model/useMenuCloseFocus'
-import * as profileStyles from './ProfileMenu.css'
+import { useMenuCloseFocus } from '@/shared/lib'
+import * as profileStyles from '../ProfileMenu/ProfileMenu.css'
 import * as styles from './NotificationMenu.css'
 
 const BELL_ICON_SIZE_PX = 24

@@ -2,7 +2,17 @@ import type { ReactNode } from 'react'
 import * as styles from './Badge.css'
 
 export type BadgeTone =
-  'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'blue50' | 'blue100' | 'blue700'
+  | 'primary'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'coral'
+  | 'orange'
+  | 'neutral'
+  | 'muted'
+  | 'blue50'
+  | 'blue100'
+  | 'blue700'
 
 type Props = {
   tone?: BadgeTone

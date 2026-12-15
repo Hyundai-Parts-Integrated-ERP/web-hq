@@ -1,7 +1,7 @@
 import { useAtomValue } from 'jotai'
 import { userAtom } from '@/entities/session'
-import NotificationMenu from './NotificationMenu'
-import ProfileMenu from './ProfileMenu'
+import NotificationMenu from '../NotificationMenu/NotificationMenu'
+import ProfileMenu from '../ProfileMenu/ProfileMenu'
 import * as styles from './Header.css'
 
 export default function Header() {

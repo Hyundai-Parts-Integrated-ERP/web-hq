@@ -4,7 +4,7 @@ import { Avatar } from '@/shared/ui/avatar'
 import { Badge } from '@/shared/ui/badge'
 import infoIcon from '@/shared/assets/icons/line/info.svg'
 import { formatDate, formatDateTime } from '@/shared/lib'
-import * as styles from './MyPage.css'
+import * as styles from './MyPage/MyPage.css'
 
 const NOTICE_ICON_SIZE_PX = 14
 const EMPTY_TEXT = '-'

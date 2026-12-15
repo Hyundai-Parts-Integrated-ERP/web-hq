@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { getLoginErrorMessage } from '../model/errorMessage'
-import { loginFormSchema, type LoginFormValues } from '../model/schema'
-import { useLogin } from '../model/useLogin'
+import { getLoginErrorMessage } from '../../model/errorMessage'
+import { loginFormSchema, type LoginFormValues } from '../../model/schema'
+import { useLogin } from '../../model/useLogin'
 import * as styles from './LoginForm.css'
 
 export default function LoginForm() {

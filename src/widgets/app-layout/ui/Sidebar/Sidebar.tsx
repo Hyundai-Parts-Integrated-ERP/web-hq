@@ -2,8 +2,8 @@ import { useAtomValue } from 'jotai'
 import { userAtom } from '@/entities/session'
 import officeIcon from '@/shared/assets/icons/menu/office-blue.svg'
 import { Logo } from '@/shared/ui/logo'
-import { getVisibleMenuGroups } from '../model/menu'
-import SidebarGroup from './SidebarGroup'
+import { getVisibleMenuGroups } from '../../model/menu'
+import SidebarGroup from '../SidebarGroup'
 import * as styles from './Sidebar.css'
 
 const MENU_ICON_SIZE_PX = 20

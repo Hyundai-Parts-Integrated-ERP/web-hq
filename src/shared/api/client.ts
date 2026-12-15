@@ -21,7 +21,7 @@ export const api = axios.create({
 let accessToken: string | null = null
 
 export function setAccessToken(token: string | null) {
-  // 로그인에 성공하면 setAccessToken(string
+  // 로그인에 성공하면 setAccessToken(string)
   accessToken = token // 로그인에 실패하면 null
 }
 

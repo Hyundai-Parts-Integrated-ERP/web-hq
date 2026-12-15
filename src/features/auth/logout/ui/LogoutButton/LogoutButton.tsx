@@ -1,5 +1,5 @@
 import logoutIcon from '@/shared/assets/icons/line/logout.svg'
-import { useLogout } from '../model/useLogout'
+import { useLogout } from '../../model/useLogout'
 import * as styles from './LogoutButton.css'
 
 type Props = {

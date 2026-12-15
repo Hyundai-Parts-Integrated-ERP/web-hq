@@ -5,11 +5,11 @@ export type ButtonVariant = keyof typeof styles.button
 export type ButtonSize = keyof typeof styles.size
 
 type Props = ComponentProps<'button'> & {
-  /** 버튼 종류. 기본은 파란 주 행동 버튼 */
+  // 버튼 종류. 기본은 파란 주 행동 버튼
   variant?: ButtonVariant
-  /** 버튼 크기. 기본은 폭을 꽉 채우는 large */
+  // 버튼 크기. 기본은 폭을 꽉 채우는 large
   size?: ButtonSize
-  /** true면 버튼을 비활성화하고 "처리 중..."을 표시 (중복 요청 방지) */
+  // true면 버튼을 비활성화하고 "처리 중..."을 표시 (중복 요청 방지)
   isLoading?: boolean
 }
 

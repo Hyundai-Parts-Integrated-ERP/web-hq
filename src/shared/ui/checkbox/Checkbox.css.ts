@@ -1,16 +1,18 @@
 import { style } from '@vanilla-extract/css'
 import { colors, space, typography } from '@/shared/styles/tokens.css'
 
-const BOX_SIZE_PX = 20
-const BOX_RADIUS_PX = 4
+const BOX_SIZE_PX = 16
+const BOX_RADIUS_PX = 3
 const FOCUS_OUTLINE_OFFSET_PX = 2
-const DASH_WIDTH_PX = 10
+const DASH_WIDTH_PX = 8
 const DASH_HEIGHT_PX = 2
 
 export const field = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: space.s8,
+  // inline 요소라 기본은 글자 기준선(baseline)에 맞춰져 표 칸 안에서 위로 떠 보임 => 가운데로
+  verticalAlign: 'middle',
 })
 
 export const box = style({
