@@ -1,17 +1,14 @@
-import { useState } from 'react'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
 import { Modal, ModalClose } from '@/shared/ui/modal'
-import type { ResetUserPasswordResponse } from '../api/resetUserPassword'
 import { getResetPasswordErrorMessage } from '../model/errorMessage'
 import type { AdminUserSummary } from '../model/types'
 import { useResetUserPassword } from '../model/useResetUserPassword'
-import * as styles from './ResetPasswordModal.css'
+import TemporaryPassword from './TemporaryPassword'
 // 확인 모달 공통 모양(가운데 정렬, X 버튼, 버튼 줄)은 정지 모달과 같이 씀
 import * as modalStyles from './UserStatusModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
-const COPIED_FEEDBACK_MS = 2000
 // 초기화할 사용자 : 목록에서 찾지 않고 이름, 사번을 따로 기억
 export type ResetPasswordTarget = Pick<AdminUserSummary, 'employeeNumber' | 'name'>
 
@@ -57,7 +54,7 @@ export default function ResetPasswordModal({ user, onClose }: Props) {
         </button>
       </ModalClose>
       {data ? (
-        <TemporaryPassword result={data} onClose={onClose} />
+        <TemporaryPassword password={data.temporaryPassword} onClose={onClose} />
       ) : (
         <ResetConfirm
           onConfirm={() => mutate(user.employeeNumber)}
@@ -87,51 +84,6 @@ function ResetConfirm({ onConfirm, isPending, error }: ResetConfirmProps) {
       <div className={modalStyles.actions}>
         <Button size="medium" onClick={onConfirm} isLoading={isPending}>
           초기화
-        </Button>
-      </div>
-    </>
-  )
-}
-
-type TemporaryPasswordProps = {
-  result: ResetUserPasswordResponse
-  onClose: () => void
-}
-
-// 2단계: 임시 비밀번호 표시 + 복사
-function TemporaryPassword({ result, onClose }: TemporaryPasswordProps) {
-  const [isCopied, setIsCopied] = useState(false)
-  const [isCopyFailed, setIsCopyFailed] = useState(false)
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(result.temporaryPassword)
-      setIsCopyFailed(false)
-      setIsCopied(true)
-      window.setTimeout(() => setIsCopied(false), COPIED_FEEDBACK_MS)
-    } catch {
-      // 브라우저가 클립보드 접근을 막은 경우(권한 거부, https가 아닌 주소 등)
-      setIsCopyFailed(true)
-    }
-  }
-
-  return (
-    <>
-      <div className={styles.passwordBox}>
-        <span className={styles.password}>{result.temporaryPassword}</span>
-        <button type="button" className={styles.copyButton} onClick={handleCopy}>
-          {isCopied ? '복사됨' : '복사'}
-        </button>
-      </div>
-      {isCopyFailed && (
-        <p role="alert" className={modalStyles.error}>
-          복사하지 못했습니다. 비밀번호를 눌러 전체 선택한 뒤 직접 복사해 주세요.
-        </p>
-      )}
-      <p className={styles.notice}>첫 로그인시, 새 비밀번호로 변경해주세요.</p>
-      <div className={modalStyles.actions}>
-        <Button size="medium" onClick={onClose}>
-          확인
         </Button>
       </div>
     </>
