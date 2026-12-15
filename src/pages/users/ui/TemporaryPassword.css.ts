@@ -13,9 +13,8 @@ export const passwordBox = style({
   gap: space.s8,
   height: PASSWORD_BOX_HEIGHT_PX,
   padding: `0 ${space.s8} 0 ${space.s16}`,
-  border: `1px solid ${colors.border}`,
   borderRadius: radius.r8,
-  background: colors.sheet,
+  background: colors.sheet, // 테두리 없이 연한 면으로만 구분
 })
 
 export const password = style({
