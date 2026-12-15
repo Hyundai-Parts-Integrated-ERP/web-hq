@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import downIcon from '@/shared/assets/icons/line/down.svg'
 import { isExactMatchMenu, isMenuActive, type MenuGroup } from '../model/menu'
-import * as styles from './Sidebar.css'
+import * as styles from './Sidebar/Sidebar.css'
 
 const MENU_ICON_SIZE_PX = 20
 const CHEVRON_SIZE_PX = 16

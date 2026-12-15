@@ -4,7 +4,7 @@ import { ChangePasswordForm, useIsChangingPassword } from '@/features/auth/chang
 import { LogoutButton } from '@/features/auth/logout'
 import { ROUTES } from '@/shared/config'
 import { Logo } from '@/shared/ui/logo'
-import ReloginNotice from './ReloginNotice'
+import ReloginNotice from '../ReloginNotice'
 import * as styles from './ChangePasswordPage.css'
 
 export default function ChangePasswordPage() {

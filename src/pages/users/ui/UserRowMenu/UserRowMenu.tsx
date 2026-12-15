@@ -5,8 +5,8 @@ import moreIcon from '@/shared/assets/icons/line/more.svg'
 import resetIcon from '@/shared/assets/icons/line/reset.svg'
 import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { useMenuCloseFocus } from '@/shared/lib'
-import { STATUS_LABEL } from '../model/constants'
-import type { AdminUserSummary } from '../model/types'
+import { STATUS_LABEL } from '../../model/constants'
+import type { AdminUserSummary } from '../../model/types'
 import * as styles from './UserRowMenu.css'
 
 const ICON_SIZE_PX = 18

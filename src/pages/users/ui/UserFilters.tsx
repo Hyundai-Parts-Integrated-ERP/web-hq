@@ -6,7 +6,7 @@ import { Select } from '@/shared/ui/select'
 import { STATUS_LABEL, TENANCY_OPTIONS } from '../model/constants'
 import type { UserSearchParams } from '../model/types'
 import type { UserSearchChanges } from '../model/useUserSearchParams'
-import * as styles from './UsersPage.css'
+import * as styles from './UsersPage/UsersPage.css'
 
 const SEARCH_DELAY_MS = 300
 const ICON_SIZE_PX = 18

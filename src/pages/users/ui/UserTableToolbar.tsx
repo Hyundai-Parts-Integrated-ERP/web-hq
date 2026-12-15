@@ -1,6 +1,6 @@
 import type { AdminUserSummary, UserSearchParams } from '../model/types'
 import { type ExportFormat, useExportUsers } from '../model/useExportUsers'
-import * as styles from './UsersPage.css'
+import * as styles from './UsersPage/UsersPage.css'
 
 type Props = {
   totalElements: number

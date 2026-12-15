@@ -13,14 +13,18 @@ import {
   POSITION_OPTIONS,
   TENANCY_OPTIONS,
   WORK_CONTEXT_BY_TENANCY,
-} from '../model/constants'
-import { createUserSchema, findTenancy, type CreateUserFormValue } from '../model/createUserSchema'
-import { getCreateUserErrorMessage, getCreateUserFieldError } from '../model/errorMessage'
-import { useCreateUser } from '../model/useCreateUser'
+} from '../../model/constants'
+import {
+  createUserSchema,
+  findTenancy,
+  type CreateUserFormValue,
+} from '../../model/createUserSchema'
+import { getCreateUserErrorMessage, getCreateUserFieldError } from '../../model/errorMessage'
+import { useCreateUser } from '../../model/useCreateUser'
 import * as styles from './AddUserModal.css'
-import TemporaryPassword from './TemporaryPassword'
+import TemporaryPassword from '../TemporaryPassword/TemporaryPassword'
 // 확인 모달 공통 모양(X 버튼, 오류 문구, 가운데 정렬)
-import * as modalStyles from './UserStatusModal.css'
+import * as modalStyles from '../UserStatusModal/UserStatusModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
 

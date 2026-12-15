@@ -1,7 +1,7 @@
 import { useLogout } from '@/features/auth/logout'
 import { Button } from '@/shared/ui/button'
 import { Logo } from '@/shared/ui/logo'
-import * as styles from './ChangePasswordPage.css'
+import * as styles from './ChangePasswordPage/ChangePasswordPage.css'
 
 // 비밀번호는 바뀌었지만 자동 로그인에 실패했을 때 보여주는 화면
 export default function ReloginNotice() {

@@ -6,7 +6,7 @@ import { Badge } from '@/shared/ui/badge'
 import { createDataTableColumnHelper, DataTable } from '@/shared/ui/data-table'
 import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '../model/constants'
 import type { AdminUserSummary } from '../model/types'
-import UserRowMenu, { type UserRowAction } from './UserRowMenu'
+import UserRowMenu, { type UserRowAction } from './UserRowMenu/UserRowMenu'
 
 const EMPTY_TEXT = '-'
 

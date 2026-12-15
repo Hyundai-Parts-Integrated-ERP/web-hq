@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router'
-import Header from './Header'
-import Sidebar from './Sidebar'
+import Header from '../Header/Header'
+import Sidebar from '../Sidebar/Sidebar'
 import * as styles from './AppLayout.css'
 
 export default function AppLayout() {

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { type MyInfo, myInfoQueryOptions } from '@/entities/session'
-import ProfileCard from './ProfileCard'
-import RecentActivityCard from './RecentActivityCard'
-import SecurityCard from './SecurityCard'
+import ProfileCard from '../ProfileCard'
+import RecentActivityCard from '../RecentActivityCard'
+import SecurityCard from '../SecurityCard'
 import * as styles from './MyPage.css'
 
 export default function MyPage() {

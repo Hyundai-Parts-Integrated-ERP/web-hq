@@ -5,7 +5,7 @@ import { Badge, type BadgeTone } from '@/shared/ui/badge'
 import { myActivitiesQueryOptions, RECENT_ACTIVITY_COUNT } from '../api/myActivities'
 import { groupByDate } from '../model/groupByDate'
 import type { Activity, ActivityType } from '../model/types'
-import * as styles from './MyPage.css'
+import * as styles from './MyPage/MyPage.css'
 
 const ACTIVITY_LABEL: Record<ActivityType, string> = {
   LOGIN: '로그인',
