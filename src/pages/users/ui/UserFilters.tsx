@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigationType } from 'react-router'
 import { ROLE_LABEL } from '@/entities/session'
 import refreshIcon from '@/shared/assets/icons/line/refresh.svg'
 import { SearchInput } from '@/shared/ui/search-input'
@@ -51,12 +52,21 @@ export default function UserFilters({ params, onChange, onReset, onRefresh, isRe
   const [keyword, setKeyword] = useState(urlKeyword)
   const timeRef = useRef<number | undefined>(undefined)
 
-  // 뒤로/앞으로 가기 등으로 주소의 검색어가 바뀌면 입력창도 맞춤
+  // 뒤로 앞으로 가기(POP)를 하면 검색어가 같은 기록끼리 이동해도 입력창을 주소에 맞춤
+  // => 입력창 값이 바뀌므로 남아 있던 검색 예약도 아래 검사에서 버려짐
+  const { key: locationKey } = useLocation()
+  const navigationType = useNavigationType()
+  const [prevLocationKey, setPrevLocationKey] = useState(locationKey)
+  const isHistoryMove = locationKey !== prevLocationKey && navigationType === 'POP'
+  if (locationKey !== prevLocationKey) setPrevLocationKey(locationKey)
+
+  // 그 밖의 방법으로 주소의 검색어가 바뀌어도 입력창을 맞춤 (메뉴 다시 누르기 등)
   // 직접 입력해서 바뀐 경우(앞뒤 공백만 다름)는 입력 중인 글자를 그대로 둠
   const [prevUrlKeyword, setPrevUrlKeyword] = useState(urlKeyword)
-  if (urlKeyword !== prevUrlKeyword) {
-    setPrevUrlKeyword(urlKeyword)
-    if (urlKeyword !== keyword.trim()) setKeyword(urlKeyword)
+  const isUrlKeywordChanged = urlKeyword !== prevUrlKeyword
+  if (isUrlKeywordChanged) setPrevUrlKeyword(urlKeyword)
+  if ((isHistoryMove || isUrlKeywordChanged) && urlKeyword !== keyword.trim()) {
+    setKeyword(urlKeyword)
   }
 
   // 검색 예약이 실행될 때 쓸 최신 값
@@ -68,6 +78,11 @@ export default function UserFilters({ params, onChange, onReset, onRefresh, isRe
 
   // 화면을 떠날 때 남은 검색 예약 취소
   useEffect(() => () => window.clearTimeout(timeRef.current), [])
+
+  // 뒤로/앞으로 가기를 하면 남은 검색 예약 취소 => 돌아간 주소를 덮어쓰거나 앞으로 가기 기록을 지우지 않게
+  useEffect(() => {
+    if (navigationType === 'POP') window.clearTimeout(timeRef.current)
+  }, [locationKey, navigationType])
 
   const handleKeywordChange = (value: string) => {
     setKeyword(value)
