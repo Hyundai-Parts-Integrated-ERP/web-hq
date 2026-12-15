@@ -5,7 +5,9 @@ import type { ExportColumn } from './types'
 const UTF8_BOM = '﻿'
 const NEEDS_QUOTES = /[",\r\n]/
 // 엑셀이 수식으로 읽는 첫 글자 => 이름에 "=HYPERLINK(...)" 같은 값을 넣으면 파일을 열 때 실행됨 (CSV Injection)
-const FORMULA_START = /^[=+\-@\t\r]/
+// - 전각 ＝＋－＠도 일부 환경(일본어 입력기 등)에서 수식으로 바뀜
+// - 앞에 공백을 두고 쓴 " =1+1"도 수식으로 읽힘
+const FORMULA_START = /^(\s*[=+\-@＝＋－＠]|[\t\r])/
 
 // 쉼표, 따옴표, 줄바꿈이 들어간 값은 따옴표로 감싸고 안의 따옴표는 두 번 씀 (CSV 규칙)
 function toCsvCell(value: string | number | null | undefined) {
