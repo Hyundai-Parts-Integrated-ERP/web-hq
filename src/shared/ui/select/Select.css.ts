@@ -5,7 +5,7 @@ const TRIGGER_HEIGHT_PX = 40
 const TRIGGER_MIN_WIDTH_PX = 160
 const ITEM_HEIGHT_PX = 40
 const MENU_MAX_HEIGHT_PX = 280
-const MENU_Z_INDEX = 50
+const MENU_Z_INDEX = 200 // 모달(배경 100, 상자 101) 안에서 열어도 위에 보이게
 
 export const trigger = style({
   ...typography.body,
@@ -24,6 +24,7 @@ export const trigger = style({
     '&:hover:not(:disabled)': { borderColor: colors.divider },
     '&[data-state="open"], &:focus-visible': { outline: 'none', borderColor: colors.main },
     '&[data-placeholder]': { color: colors.text3 },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { background: colors.tile, color: colors.textDisabled, cursor: 'not-allowed' },
   },
 })

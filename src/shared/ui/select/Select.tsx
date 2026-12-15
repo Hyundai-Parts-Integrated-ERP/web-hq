@@ -24,6 +24,10 @@ type Props = Omit<ComponentProps<typeof RadixSelect.Root>, 'children'> & {
   'aria-label'?: string
   /** 화면에 보이는 다른 글자를 이름으로 읽게 할 때 그 요소의 id */
   'aria-labelledby'?: string
+  /** 오류가 있으면 빨간 테두리 + 화면 읽기 프로그램에 알림 */
+  'aria-invalid'?: boolean
+  /** 안내, 오류 문구의 id (Field의 getFieldMessageId) */
+  'aria-describedby'?: string
   className?: string
 }
 
@@ -35,6 +39,8 @@ export default function Select({
   id,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedby,
   className,
   ...props
 }: Props) {
@@ -45,6 +51,8 @@ export default function Select({
         id={id}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedby}
       >
         {icon && <img src={icon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />}
         <span className={styles.value}>

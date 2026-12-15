@@ -1,16 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
-
-export const field = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s8,
-})
-
-export const label = style({
-  ...typography.labelMedium,
-  color: colors.text2,
-})
+import { colors, radius, space } from '@/shared/styles/tokens.css'
 
 export const inputWrapper = style({
   position: 'relative',
@@ -54,10 +43,4 @@ export const toggle = style({
       borderRadius: 4,
     },
   },
-})
-
-export const error = style({
-  ...typography.caption,
-  margin: 0,
-  color: colors.red,
 })

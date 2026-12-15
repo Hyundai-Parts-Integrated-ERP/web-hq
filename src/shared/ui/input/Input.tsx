@@ -1,33 +1,30 @@
 import { type ComponentProps, useId, useState } from 'react'
 import eyeIcon from '../../assets/icons/line/eye.svg'
+import { Field, getFieldMessageId } from '../field'
 import * as styles from './Input.css'
 
 type Props = ComponentProps<'input'> & {
   label: string
+  hint?: string
   error?: string
 }
 
-export default function Input({ label, error, id, type = 'text', ...props }: Props) {
+export default function Input({ label, hint, error, id, type = 'text', ...props }: Props) {
   const autoId = useId()
   const inputId = id ?? autoId
-  const errorId = `${inputId}-error`
 
   const isPassword = type === 'password'
   const [isVisible, setIsVisible] = useState(false)
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={inputId} className={styles.label}>
-        {label}
-      </label>
-
+    <Field label={label} htmlFor={inputId} hint={hint} error={error} isRequired={props.required}>
       <div className={styles.inputWrapper}>
         <input
           id={inputId}
           type={isPassword && isVisible ? 'text' : type}
           className={styles.input}
           aria-invalid={!!error}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error || hint ? getFieldMessageId(inputId) : undefined}
           {...props}
         />
         {isPassword && (
@@ -42,11 +39,6 @@ export default function Input({ label, error, id, type = 'text', ...props }: Pro
           </button>
         )}
       </div>
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }
