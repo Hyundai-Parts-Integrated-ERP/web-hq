@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { FocusEvent } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { ROLE_LABEL } from '@/entities/session'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
@@ -125,6 +126,9 @@ function toRequest({ position, ...value }: CreateUserFormValue) {
   }
 }
 
+// 글자로 입력하는 칸 (소속, 역할, 직급은 선택 칸)
+type TextFieldName = 'employeeNumber' | 'name' | 'email'
+
 type AddUserFormProps = {
   onSubmit: (value: CreateUserFormValue, onError: (error: Error) => void) => void
   onCancel: () => void
@@ -139,15 +143,31 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
     handleSubmit,
     resetField,
     setError,
+    trigger,
+    getFieldState,
     formState: { errors },
   } = useForm<CreateUserFormValue>({
     resolver: zodResolver(createUserSchema),
-    // 처음에는 등록을 누를 때만 검사 => 칸을 눌렀다 비운 채 나가도 빨간 오류가 뜨지 않음
+    // 빈 칸은 등록을 누를 때 검사 (값이 있는 칸은 아래 registerText가 칸을 떠날 때 검사)
     // 한 번 등록을 누른 뒤에는 입력할 때마다 다시 검사 => 고치는 즉시 오류가 사라짐
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     defaultValues: { employeeNumber: '', name: '', email: '', tenancyCode: '' },
   })
+
+  // 글자 입력 칸 연결
+  // - 값을 넣고 칸을 떠나면 바로 검사 => 잘못 넣은 값은 바로 알려 줌
+  // - 빈 채로 떠나면 검사하지 않음 => 눌렀다 지나가기만 해도 오류가 뜨지 않음 (빈 칸은 등록할 때 검사)
+  // - 오류가 난 칸은 입력할 때마다 다시 검사 => 고치는 즉시 오류가 사라짐
+  const registerText = (name: TextFieldName) =>
+    register(name, {
+      onBlur: (event: FocusEvent<HTMLInputElement>) => {
+        if (event.target.value.trim()) void trigger(name)
+      },
+      onChange: () => {
+        if (getFieldState(name).error) void trigger(name)
+      },
+    })
 
   // 소속 칸만 지켜봄 => 다른 칸을 입력할 때는 역할 목록을 다시 계산하지 않음
   const tenancyCode = useWatch({ control, name: 'tenancyCode' })
@@ -174,7 +194,7 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
           hint="영문 대문자와 숫자, 10자 이내"
           autoComplete="off"
           error={errors.employeeNumber?.message}
-          {...register('employeeNumber')}
+          {...registerText('employeeNumber')}
         />
         <Input
           label="이름"
@@ -182,7 +202,7 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
           placeholder="오지훈"
           autoComplete="off"
           error={errors.name?.message}
-          {...register('name')}
+          {...registerText('name')}
         />
       </div>
 
@@ -193,7 +213,7 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
         placeholder="name@allright.com"
         autoComplete="off"
         error={errors.email?.message}
-        {...register('email')}
+        {...registerText('email')}
       />
 
       <div className={styles.row}>
@@ -261,18 +281,13 @@ function AddUserForm({ onSubmit, onCancel, isPending, error }: AddUserFormProps)
         name="position"
         control={control}
         render={({ field }) => (
-          <Field
-            label="직급"
-            htmlFor={FIELD_ID.position}
-            hint="화면 표시용이며 권한과는 관계없습니다."
-          >
+          <Field label="직급" htmlFor={FIELD_ID.position}>
             <Select
               id={FIELD_ID.position}
               value={field.value ?? ''}
               onValueChange={field.onChange}
               options={POSITION_SELECT_OPTIONS}
               placeholder="직급 선택"
-              aria-describedby={getFieldMessageId(FIELD_ID.position)}
               className={styles.select}
             />
           </Field>
