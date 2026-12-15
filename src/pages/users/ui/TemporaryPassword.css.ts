@@ -30,9 +30,9 @@ export const copyButton = style({
   ...typography.labelMedium,
   flexShrink: 0,
   height: COPY_BUTTON_HEIGHT_PX,
-  border: `1px solid ${colors.border}`,
+  border: 'none',
   borderRadius: radius.r8,
-  background: colors.surface,
+  background: colors.surface, // 연한 칸 위의 흰 면으로 버튼임을 구분
   color: colors.text2,
   cursor: 'default',
   selectors: {
