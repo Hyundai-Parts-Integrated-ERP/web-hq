@@ -7,10 +7,9 @@ import { Field, getFieldMessageId } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Modal, ModalClose } from '@/shared/ui/modal'
 import { Select } from '@/shared/ui/select'
-import { WORK_CONTEXT_BY_TENANCY } from '../../model/constants'
 import {
   createUserSchema,
-  findTenancy,
+  toTenancyRequest,
   type CreateUserFormValue,
 } from '../../model/createUserSchema'
 import { getCreateUserErrorMessage, getCreateUserFieldError } from '../../model/errorMessage'
@@ -136,12 +135,10 @@ function CloseButton({ disabled }: { disabled?: boolean }) {
 
 // 폼 값 => 서버 요청 (소속 이름, 근무 형태는 고른 소속으로 채움)
 function toRequest({ position, ...value }: CreateUserFormValue) {
-  const tenancy = findTenancy(value.tenancyCode)
   return {
     ...value,
+    ...toTenancyRequest(value.tenancyCode),
     position: position || undefined,
-    tenancyName: tenancy?.name ?? '',
-    workContext: WORK_CONTEXT_BY_TENANCY[tenancy?.type ?? 'BRANCH'],
   }
 }
 

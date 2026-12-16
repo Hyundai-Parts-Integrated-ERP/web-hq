@@ -13,13 +13,8 @@ import { Field, getFieldMessageId } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
 import { userDetailQueryOptions } from '../../api/usersQuery'
-import {
-  POSITION_OPTIONS,
-  STATUS_LABEL,
-  STATUS_TONE,
-  WORK_CONTEXT_BY_TENANCY,
-} from '../../model/constants'
-import { findTenancy } from '../../model/createUserSchema'
+import { POSITION_OPTIONS, STATUS_LABEL, STATUS_TONE } from '../../model/constants'
+import { toTenancyRequest } from '../../model/createUserSchema'
 import { getUpdateUserErrorMessage, getUpdateUserFieldError } from '../../model/errorMessage'
 import {
   getRoleOptions,
@@ -86,13 +81,11 @@ function toFormValue(user: AdminUserDetail): DefaultValues<UpdateUserFormValue> 
 
 // 폼 값 => 서버 요청 (소속 이름, 근무 형태는 고른 소속으로 채움)
 function toRequest(employeeNumber: string, { position, ...value }: UpdateUserFormValue) {
-  const tenancy = findTenancy(value.tenancyCode)
   return {
     ...value,
+    ...toTenancyRequest(value.tenancyCode),
     employeeNumber,
     position: position || undefined,
-    tenancyName: tenancy?.name ?? '',
-    workContext: WORK_CONTEXT_BY_TENANCY[tenancy?.type ?? 'BRANCH'],
   }
 }
 

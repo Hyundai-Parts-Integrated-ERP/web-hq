@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CREATABLE_ROLES_BY_TENANCY, TENANCY_OPTIONS } from './constants'
+import { CREATABLE_ROLES_BY_TENANCY, TENANCY_OPTIONS, WORK_CONTEXT_BY_TENANCY } from './constants'
 
 // 서버 CreateUserRequest와 같은 길이 제한 (개발 서버 Swagger 기준)
 const EMPLOYEE_NUMBER_MAX_LENGTH = 10
@@ -11,6 +11,14 @@ const CREATABLE_ROLES = ['HQ_MANAGER', 'HQ_STAFF', 'BRANCH_MANAGER', 'BRANCH_STA
 
 export const findTenancy = (code: string) =>
   TENANCY_OPTIONS.find((tenancy) => tenancy.code === code)
+
+// 고른 소속 => 서버 요청에 넣을 소속 이름, 근무 형태
+// 소속은 선택 목록에서만 고를 수 있어서 못 찾으면 코드 오류 => 빈 값으로 보내지 않고 오류를 던짐
+export function toTenancyRequest(tenancyCode: string) {
+  const tenancy = findTenancy(tenancyCode)
+  if (!tenancy) throw new Error(`알 수 없는 소속 코드: ${tenancyCode}`)
+  return { tenancyName: tenancy.name, workContext: WORK_CONTEXT_BY_TENANCY[tenancy.type] }
+}
 
 // 등록, 수정에서 같이 쓰는 칸 (사번은 등록 때만)
 export const userInfoSchema = z.object({
