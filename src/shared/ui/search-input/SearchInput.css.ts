@@ -23,16 +23,18 @@ export const input = style({
   width: '100%',
   height: INPUT_HEIGHT_PX,
   padding: `0 ${space.s12} 0 ${INPUT_PADDING_LEFT_PX}px`,
-  border: `1px solid ${colors.border}`,
+  // 채움형: 테두리 없이 연한 회색 면 => 입력하면 흰 면 + 파란 테두리
+  border: '1px solid transparent',
   borderRadius: radius.r8,
-  background: colors.surface,
+  background: colors.tile,
   color: colors.text1,
   selectors: {
     '&::placeholder': { color: colors.text3 },
-    '&:hover:not(:focus)': { borderColor: colors.divider },
+    '&:hover:not(:focus)': { background: colors.secondary },
     '&:focus': {
       outline: 'none',
       borderColor: colors.main,
+      background: colors.surface,
     },
     //브라우저 기본 X 버튼 가리기
     '&::-webkit-search-cancel-button': { appearance: 'none' },

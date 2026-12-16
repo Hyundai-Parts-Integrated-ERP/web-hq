@@ -1,7 +1,8 @@
-import closeIcon from '@/shared/assets/icons/line/close.svg'
-import { Modal, ModalClose } from '@/shared/ui/modal'
-import { Button } from '@/shared/ui/button'
-import * as modalStyles from './UserStatusModal/UserStatusModal.css'
+import closeIcon from '../../assets/icons/line/close.svg'
+import { Button } from '../button'
+import * as modalStyles from './ConfirmModal.css'
+import Modal from './Modal'
+import ModalClose from './ModalClose'
 
 const CLOSE_ICON_SIZE = 18
 
@@ -10,7 +11,7 @@ type Props = {
   onLeave: () => void // 나가기: 작성 중인 모달까지 닫음
 }
 
-// 작성 중인 폼을 저장하지 않고 닫으려 할 때 확인
+// 작성 중인 폼을 저장하지 않고 닫으려 할 때 확인 (사용자, 부품 추가·상세)
 // X, ESC, 바깥 클릭은 모두 "계속 작성"으로 처리 => 실수로 입력값을 잃지 않게
 export default function LeaveConfirmModal({ onStay, onLeave }: Props) {
   const handleOpenChange = (open: boolean) => {

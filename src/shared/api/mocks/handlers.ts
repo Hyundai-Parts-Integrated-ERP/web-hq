@@ -10,7 +10,7 @@ import woman2Avatar from './avatars/woman2.webp'
 
 // 실제 서버(server-user)와 같은 요청·응답 형식으로 흉내 냄
 
-const MOCK_DELAY_MS = 500
+export const MOCK_DELAY_MS = 500
 const ACCESS_TOKEN_EXPIRES_IN_SEC = 1800
 const REFRESH_TOKEN_EXPIRES_IN_SEC = 1_209_600
 const PASSWORD_MIN_LENGTH = 8
@@ -271,25 +271,26 @@ function createTemporaryPassword() {
 }
 
 /** 서버 ErrorResponse 형식: { code, message, traceId, errors? } */
-function errorResponse(status: number, code: string, message: string) {
+export function errorResponse(status: number, code: string, message: string) {
   return HttpResponse.json({ code, message, traceId: crypto.randomUUID() }, { status })
 }
 
-const validationError = () => errorResponse(400, 'VALIDATION_ERROR', '입력값을 확인해 주세요.')
+export const validationError = () =>
+  errorResponse(400, 'VALIDATION_ERROR', '입력값을 확인해 주세요.')
 
 function findUser(employeeNumber: string) {
   return users.find((user) => user.employeeNumber === employeeNumber)
 }
 
 /** Authorization: Bearer 토큰으로 사용자 찾기 (게이트웨이 인증 흉내) */
-function findUserByAccessToken(request: Request) {
+export function findUserByAccessToken(request: Request) {
   const header = request.headers.get('Authorization') ?? ''
   const employeeNumber = header.replace(`Bearer ${ACCESS_TOKEN_PREFIX}`, '')
   return findUser(employeeNumber)
 }
 
 // 게이트웨이 인증 실패: 본문 없는 401
-const unauthorized = () => new HttpResponse(null, { status: 401 })
+export const unauthorized = () => new HttpResponse(null, { status: 401 })
 
 // 웹은 refresh token을 본문이 아니라 쿠키로 받음 (실제 서버는 HttpOnly 쿠키)
 // MSW는 브라우저 안에서 동작해서 HttpOnly를 흉내 낼 수 없으므로 일반 쿠키로 대체

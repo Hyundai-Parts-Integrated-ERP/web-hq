@@ -1,12 +1,11 @@
-import type { UserRowAction } from '../UserRowMenu/UserRowMenu'
-import type { AdminUserSummary } from '../../model/types'
-import type { ChangeUserStatusRequest } from '../../api/changeUserStatus'
-import { useChangeUserStatus } from '../../model/useChangeUserStatus'
-import { Modal, ModalClose } from '@/shared/ui/modal'
-import { getChangeStatusErrorMessage } from '../../model/errorMessage'
+import type { UserRowAction } from './UserRowMenu/UserRowMenu'
+import type { AdminUserSummary } from '../model/types'
+import type { ChangeUserStatusRequest } from '../api/changeUserStatus'
+import { useChangeUserStatus } from '../model/useChangeUserStatus'
+import { confirmModalStyles as styles, Modal, ModalClose } from '@/shared/ui/modal'
+import { getChangeStatusErrorMessage } from '../model/errorMessage'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
-import * as styles from './UserStatusModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
 

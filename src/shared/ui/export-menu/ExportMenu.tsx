@@ -1,10 +1,10 @@
 import { DropdownMenu } from 'radix-ui'
-import csvIcon from '@/shared/assets/icons/file/csv.svg'
-import excelIcon from '@/shared/assets/icons/file/excel.svg'
-import downIcon from '@/shared/assets/icons/line/down.svg'
-import downloadIcon from '@/shared/assets/icons/line/download.svg'
-import { useMenuCloseFocus } from '@/shared/lib'
-import type { ExportFormat } from '../../model/useExportUsers'
+import csvIcon from '../../assets/icons/file/csv.svg'
+import excelIcon from '../../assets/icons/file/excel.svg'
+import downIcon from '../../assets/icons/line/down.svg'
+import downloadIcon from '../../assets/icons/line/download.svg'
+import { useMenuCloseFocus } from '../../lib'
+import type { ExportFormat } from '../../lib/export'
 import * as styles from './ExportMenu.css'
 
 const TRIGGER_ICON_SIZE_PX = 16
@@ -18,19 +18,21 @@ const EXPORT_OPTIONS: { format: ExportFormat; label: string; extension: string; 
 ]
 
 type Props = {
-  totalCount: number // 검색 조건에 맞는 전체 사용자 수
-  selectedCount: number // 표에서 체크한 사용자 수
+  totalCount: number // 검색 조건에 맞는 전체 개수
+  selectedCount: number // 표에서 체크한 개수
+  unit: string // 개수 뒤에 붙는 단위 (사용자: 명, 부품: 개)
   isExporting: boolean // 파일을 만드는 중 => 버튼 글자를 바꾸고 다시 누르지 못하게
-  disabled: boolean // 새 목록을 받는 중이거나 내보낼 사용자가 없음
+  disabled: boolean // 새 목록을 받는 중이거나 내보낼 항목이 없음
   onExport: (format: ExportFormat) => void
 }
 
-// 사용자 목록 내보내기 버튼 + 형식 선택 메뉴
-// 체크한 사용자가 있으면 선택한 사용자만, 없으면 검색 조건에 맞는 전체를 내보냄
+// 목록 내보내기 버튼 + 형식 선택 메뉴 (사용자, 부품 목록)
+// 체크한 줄이 있으면 선택한 줄만, 없으면 검색 조건에 맞는 전체를 내보냄
 // => 어떤 범위로 내보내는지 메뉴 맨 위에 표시
 export default function ExportMenu({
   totalCount,
   selectedCount,
+  unit,
   isExporting,
   disabled,
   onExport,
@@ -39,7 +41,7 @@ export default function ExportMenu({
   const { triggerProps, onCloseAutoFocus } = useMenuCloseFocus()
 
   const isSelectedOnly = selectedCount > 0
-  const scopeText = isSelectedOnly ? `선택한 ${selectedCount}명` : `전체 ${totalCount}명`
+  const scopeText = isSelectedOnly ? `선택한 ${selectedCount}${unit}` : `전체 ${totalCount}${unit}`
 
   return (
     <DropdownMenu.Root>

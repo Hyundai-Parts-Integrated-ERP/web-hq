@@ -16,6 +16,8 @@ export type MenuItem = {
   icon: string
   // 없으면 모든 역할에 보임
   allowedRoles?: Role[]
+  // 지점 직원에게 다르게 보일 이름 (같은 화면을 조회만 할 때)
+  branchLabel?: string
 }
 
 export type MenuGroup = {
@@ -32,7 +34,8 @@ const MENU_GROUPS: MenuGroup[] = [
       { label: '재고 현황', path: ROUTES.inventory, icon: boxIcon },
       { label: '재고 변동 이력', path: ROUTES.inventoryHistory, icon: clockIcon },
       { label: '창고·지점 관리', path: ROUTES.warehouses, icon: factoryIcon },
-      { label: '부품 마스터', path: ROUTES.parts, icon: partIcon },
+      // 기획: 지점 직원은 조회만 => 메뉴 이름도 "부품 조회"
+      { label: '부품 마스터', branchLabel: '부품 조회', path: ROUTES.parts, icon: partIcon },
     ],
   },
   {
@@ -54,11 +57,20 @@ const MENU_GROUPS: MenuGroup[] = [
   },
 ]
 
+const BRANCH_ROLES: Role[] = ['BRANCH_MANAGER', 'BRANCH_STAFF']
+
+// 역할에 맞는 메뉴 이름 (지점 직원은 branchLabel이 있으면 그 이름)
+function getMenuLabel(item: MenuItem, role: Role) {
+  return BRANCH_ROLES.includes(role) && item.branchLabel ? item.branchLabel : item.label
+}
+
 // 역할에 맞게 화면을 보이게 구성
 export function getVisibleMenuGroups(role: Role) {
   return MENU_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.allowedRoles || item.allowedRoles.includes(role)),
+    items: group.items
+      .filter((item) => !item.allowedRoles || item.allowedRoles.includes(role))
+      .map((item) => ({ ...item, label: getMenuLabel(item, role) })),
   })).filter((group) => group.items.length > 0)
 }
 

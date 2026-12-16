@@ -3,7 +3,7 @@ import plusIcon from '@/shared/assets/icons/line/plus.svg'
 import { Button } from '@/shared/ui/button'
 import AddUserModal from '../AddUserModal/AddUserModal'
 import ResetPasswordModal, { type ResetPasswordTarget } from '../ResetPasswordModal'
-import UserStatusModal, { type StatusAction } from '../UserStatusModal/UserStatusModal'
+import UserStatusModal, { type StatusAction } from '../UserStatusModal'
 import { useQuery } from '@tanstack/react-query'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
@@ -88,6 +88,11 @@ export default function UsersPage() {
       </header>
 
       <section className={styles.card}>
+        <h2 className={styles.summary}>
+          사용자
+          <span className={styles.count}>{totalElements}</span>
+        </h2>
+
         <UserFilters
           params={params}
           onChange={updateParams}

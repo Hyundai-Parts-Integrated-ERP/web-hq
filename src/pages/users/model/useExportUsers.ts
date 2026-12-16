@@ -1,11 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { downloadCsv, downloadExcel } from '@/shared/lib/export'
+import { downloadCsv, downloadExcel, type ExportFormat } from '@/shared/lib/export'
 import { getAllUsers } from '../api/usersQuery'
 import { USER_EXPORT_COLUMNS } from './exportColumns'
 import type { AdminUserSummary, UserSearchParams } from './types'
-
-export type ExportFormat = 'csv' | 'excel'
 
 type ExportUsersRequest = {
   format: ExportFormat

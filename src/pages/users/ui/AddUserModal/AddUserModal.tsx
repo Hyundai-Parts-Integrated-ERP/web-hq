@@ -5,7 +5,12 @@ import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
-import { Modal, ModalClose } from '@/shared/ui/modal'
+import {
+  confirmModalStyles as modalStyles,
+  LeaveConfirmModal,
+  Modal,
+  ModalClose,
+} from '@/shared/ui/modal'
 import { Select } from '@/shared/ui/select'
 import {
   createUserSchema,
@@ -21,9 +26,6 @@ import {
 } from '../../model/selectOptions'
 import * as styles from './AddUserModal.css'
 import TemporaryPassword from '../TemporaryPassword/TemporaryPassword'
-import LeaveConfirmModal from '../LeaveConfirmModal'
-// 확인 모달 공통 모양(X 버튼, 오류 문구, 가운데 정렬)
-import * as modalStyles from '../UserStatusModal/UserStatusModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import * as styles from './TemporaryPassword.css'
 // 확인 모달 공통 모양(오류 문구, 버튼 줄)
-import * as modalStyles from '../UserStatusModal/UserStatusModal.css'
+import { confirmModalStyles as modalStyles } from '@/shared/ui/modal'
 
 const COPIED_FEEDBACK_MS = 2000
 

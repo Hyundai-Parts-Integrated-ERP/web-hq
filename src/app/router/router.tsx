@@ -8,6 +8,7 @@ import { ROUTES } from '@/shared/config'
 import { AppLayout } from '@/widgets/app-layout'
 import GuestGuard from './guards/GuestGuard'
 import AuthGuard from './guards/AuthGuard'
+import { PartsPage } from '@/pages/parts'
 import { UsersPage } from '@/pages/users'
 import RoleGuard from './guards/RoleGuard'
 
@@ -16,7 +17,6 @@ const PREPARING_PATHS = [
   ROUTES.inventory,
   ROUTES.inventoryHistory,
   ROUTES.warehouses,
-  ROUTES.parts,
   ROUTES.branchOrders,
   ROUTES.purchaseOrders,
   ROUTES.suppliers,
@@ -37,6 +37,8 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.home, element: <DashboardPage /> },
           { path: ROUTES.myPage, element: <MyPage /> },
+          // 전원 조회 가능, 등록·수정·비활성은 화면 안에서 역할별로 막음
+          { path: ROUTES.parts, element: <PartsPage /> },
           // 관리자 전용
           {
             element: <RoleGuard allowedRoles={['ADMIN']} />,
