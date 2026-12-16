@@ -177,17 +177,15 @@ export const skuCell = style({
   color: colors.main,
 })
 
-// 부품명: 한 줄 말줄임 (기획)
-export const nameCell = style({
+// 부품코드, 부품명: 한 줄 말줄임 (기획: 부품명 한 줄 말줄임)
+export const ellipsis = style({
   display: 'block',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 })
 
-// 단가, 안전재고: 자릿수를 맞추기 쉽게 오른쪽 정렬
+// 단가, 안전재고: 머리글과 같은 왼쪽 정렬, 숫자 폭을 같게 해서 자릿수를 비교하기 쉽게
 export const numberCell = style({
-  display: 'block',
-  textAlign: 'right',
   fontVariantNumeric: 'tabular-nums',
 })

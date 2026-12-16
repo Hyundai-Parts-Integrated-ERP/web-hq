@@ -9,11 +9,6 @@ import type { Part } from '../model/types'
 import PartRowMenu, { type PartRowAction } from './PartRowMenu/PartRowMenu'
 import * as styles from './PartsPage/PartsPage.css'
 
-const SKU_COLUMN_WIDTH_PX = 176 // 가장 긴 부품코드(GEAR-OIL-75W90-1L)가 한 줄에 들어가는 폭
-const NAME_COLUMN_WIDTH_PX = 200
-const SHORT_COLUMN_WIDTH_PX = 72 // 단위, 상태
-const DATE_COLUMN_WIDTH_PX = 112 // 날짜(2026-11-01)가 잘리지 않는 폭
-
 const column = createDataTableColumnHelper<Part>()
 
 // 칸 정의는 컴포넌트 밖에서 한 번만 만듦 (렌더링마다 새로 만들면 표가 칸을 다시 계산)
@@ -21,21 +16,28 @@ const column = createDataTableColumnHelper<Part>()
 const COLUMNS = column.columns([
   column.accessor('sku', {
     header: '부품코드',
-    meta: { width: SKU_COLUMN_WIDTH_PX },
-    cell: ({ getValue }) => <span className={styles.skuCell}>{getValue()}</span>,
-  }),
-  column.accessor('name', {
-    header: '부품명',
-    meta: { width: NAME_COLUMN_WIDTH_PX },
-    // 긴 이름은 ...으로 줄이고 마우스를 올리면 전체 이름
+    // 칸 폭이 모두 같아서 긴 부품코드는 ...으로 줄이고 마우스를 올리면 전체 코드
     cell: ({ getValue }) => (
-      <span className={styles.nameCell} title={getValue()}>
+      <span className={`${styles.skuCell} ${styles.ellipsis}`} title={getValue()}>
         {getValue()}
       </span>
     ),
   }),
-  column.accessor('category', { header: '분류' }),
-  column.accessor('unit', { header: '단위', meta: { width: SHORT_COLUMN_WIDTH_PX } }),
+  column.accessor('name', {
+    header: '부품명',
+    // 긴 이름은 ...으로 줄이고 마우스를 올리면 전체 이름
+    cell: ({ getValue }) => (
+      <span className={styles.ellipsis} title={getValue()}>
+        {getValue()}
+      </span>
+    ),
+  }),
+  column.accessor('category', {
+    header: '분류',
+  }),
+  column.accessor('unit', {
+    header: '단위',
+  }),
   column.accessor('unitPrice', {
     header: '단가',
     cell: ({ getValue }) => <span className={styles.numberCell}>{formatPrice(getValue())}</span>,
@@ -46,14 +48,12 @@ const COLUMNS = column.columns([
   }),
   column.accessor('active', {
     header: '상태',
-    meta: { width: SHORT_COLUMN_WIDTH_PX },
     cell: ({ getValue }) => (
       <Badge tone={ACTIVE_TONE[`${getValue()}`]}>{ACTIVE_LABEL[`${getValue()}`]}</Badge>
     ),
   }),
   column.accessor('createdAt', {
     header: '등록일',
-    meta: { width: DATE_COLUMN_WIDTH_PX },
     cell: ({ getValue }) => formatDate(getValue()),
   }),
 ])
