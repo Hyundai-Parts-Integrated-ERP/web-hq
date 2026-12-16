@@ -23,8 +23,9 @@ export const summaryTitle = style({
   color: colors.text1,
 })
 
+// 가입일, 마지막 로그인: 사번 · 직급보다 작은 글자로 보조 정보임을 표시
 export const summaryMeta = style({
-  ...typography.label,
+  ...typography.caption,
   margin: 0,
   color: colors.text3,
 })

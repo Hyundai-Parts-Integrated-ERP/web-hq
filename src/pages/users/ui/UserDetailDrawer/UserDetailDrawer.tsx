@@ -215,9 +215,9 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
               {user.employeeNumber}
               {user.position && ` · ${user.position}`}
             </p>
-            <p className={styles.summaryMeta}>
-              가입일 {formatDate(user.createdAt)} · 마지막 로그인 {formatDateTime(user.lastLoginAt)}
-            </p>
+            {/* 가입일, 마지막 로그인을 한 줄씩 나눠서 표시 */}
+            <p className={styles.summaryMeta}>가입일 {formatDate(user.createdAt)}</p>
+            <p className={styles.summaryMeta}>마지막 로그인 {formatDateTime(user.lastLoginAt)}</p>
           </div>
         </div>
 
