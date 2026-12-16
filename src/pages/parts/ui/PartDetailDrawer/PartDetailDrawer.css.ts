@@ -5,8 +5,21 @@ const FIELD_HEIGHT_PX = 48 // 공통 Input 높이에 Select를 맞춤
 
 // 제목 아래 "부품코드 · 분류 · 등록일"
 export const summaryMeta = style({
-  ...typography.label,
+  ...typography.body,
   margin: 0,
+  color: colors.text2,
+})
+
+// 부품코드는 이 부품을 찾는 기준이라 굵게, 분류는 보조 정보 (재고 서랍과 같음)
+export const summarySku = style({
+  fontWeight: 700,
+  color: colors.text1,
+})
+
+// 등록일: 부품코드 줄 아래, 작고 연한 글자
+export const summaryDate = style({
+  ...typography.caption,
+  margin: `${space.s4} 0 0`,
   color: colors.text3,
 })
 
@@ -46,20 +59,6 @@ export const select = style({
   selectors: {
     '&&': { width: '100%', minWidth: 0, height: FIELD_HEIGHT_PX },
   },
-})
-
-// 상태 구역: 왼쪽 안내 | 오른쪽 활성 변경 버튼
-export const statusRow = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.s16,
-})
-
-export const statusText = style({
-  ...typography.label,
-  margin: 0,
-  color: colors.text3,
 })
 
 export const message = style({
