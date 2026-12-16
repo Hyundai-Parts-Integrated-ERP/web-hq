@@ -14,9 +14,15 @@ export async function downloadExcel<TRow>(
     value: column.header,
     fontWeight: 'bold' as const,
   }))
-  // 모든 값을 글자로 넣음 => 사번 "0012"가 숫자 12로 바뀌거나 날짜 모양이 바뀌지 않음
+  // 글자는 글자 칸으로 => 사번 "0012"가 숫자 12로 바뀌거나 날짜 모양이 바뀌지 않음
+  // 숫자(단가, 안전재고)는 숫자 칸으로 => 엑셀에서 합계 등 계산 가능
   const dataRows = rows.map((row) =>
-    columns.map((column) => ({ type: String, value: String(column.value(row) ?? '') })),
+    columns.map((column) => {
+      const value = column.value(row)
+      return typeof value === 'number'
+        ? { type: Number, value }
+        : { type: String, value: String(value ?? '') }
+    }),
   )
 
   await writeExcelFile([headerRow, ...dataRows], {

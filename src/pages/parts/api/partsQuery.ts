@@ -25,7 +25,18 @@ export async function getAllParts(query: PartListQuery) {
       getParts({ ...query, page: index + 1, size: EXPORT_PAGE_SIZE }),
     ),
   )
-  return [firstPage, ...restPages].flatMap((page) => page.content)
+  const pages = [firstPage, ...restPages]
+  const parts = pages.flatMap((page) => page.content)
+
+  // 나눠 받는 사이 목록이 바뀌면(등록, 비활성 등) 페이지 경계에서 빠지거나 겹치는 부품이 생김
+  // => 빠진 채로 파일을 만들지 않고 실패로 처리 (다시 누르면 새로 받음)
+  const isChanged =
+    pages.some((page) => page.totalElements !== firstPage.totalElements) ||
+    parts.length !== firstPage.totalElements ||
+    new Set(parts.map((part) => part.sku)).size !== parts.length
+  if (isChanged) throw new Error('내보내는 동안 부품 목록이 바뀌었습니다.')
+
+  return parts
 }
 
 async function getPart(sku: string) {
