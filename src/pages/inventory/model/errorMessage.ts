@@ -34,3 +34,15 @@ export function getAdjustErrorMessage(error: unknown) {
 export function getThresholdErrorMessage(error: unknown) {
   return COMMON_ERROR_MESSAGE[getErrorCode(error)] ?? DEFAULT_ERROR_MESSAGE
 }
+
+// 변동 이력 CSV 내보내기
+const EXPORT_ERROR_MESSAGE: Record<string, string> = {
+  ...COMMON_ERROR_MESSAGE,
+  EXPORT_TOO_LARGE: '10,000건이 넘어 내보낼 수 없습니다. 기간이나 조건을 좁혀 주세요.',
+}
+
+export function getMovementExportErrorMessage(error: unknown) {
+  return (
+    EXPORT_ERROR_MESSAGE[getErrorCode(error)] ?? '내보내지 못했습니다. 잠시 후 다시 시도해 주세요.'
+  )
+}
