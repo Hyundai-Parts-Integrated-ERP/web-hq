@@ -1,0 +1,83 @@
+import { keyframes, style } from '@vanilla-extract/css'
+import { colors, radius, shadow, space, typography } from '@/shared/styles/tokens.css'
+
+const TOAST_WIDTH_PX = 400
+const VIEWPORT_TOP_PX = 80 // 머리줄(64px) 바로 아래
+const CHECK_CIRCLE_SIZE_PX = 18
+const SLIDE_OFFSET_PX = 16
+// 공통 Modal(100, 101)보다 위 => 모달이 떠 있어도 알림이 가려지지 않음
+const VIEWPORT_Z_INDEX = 110
+
+// 오른쪽 위에 세로로 쌓임
+export const viewport = style({
+  position: 'fixed',
+  top: VIEWPORT_TOP_PX,
+  right: space.s24,
+  zIndex: VIEWPORT_Z_INDEX,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s8,
+  width: TOAST_WIDTH_PX,
+  maxWidth: `calc(100vw - ${space.s24} * 2)`,
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  outline: 'none',
+})
+
+const slideIn = keyframes({
+  from: { opacity: 0, transform: `translateX(${SLIDE_OFFSET_PX}px)` },
+  to: { opacity: 1, transform: 'translateX(0)' },
+})
+
+const fadeOut = keyframes({
+  from: { opacity: 1 },
+  to: { opacity: 0 },
+})
+
+// 흰 카드 + 메뉴와 같은 그림자
+export const root = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s4,
+  padding: `${space.s12} ${space.s16}`,
+  border: `1px solid ${colors.border}`,
+  borderRadius: radius.r12,
+  backgroundColor: colors.surface,
+  boxShadow: shadow.menu,
+  selectors: {
+    '&[data-state="open"]': { animation: `${slideIn} 150ms ease-out` },
+    '&[data-state="closed"]': { animation: `${fadeOut} 100ms ease-in` },
+  },
+  '@media': {
+    '(prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
+})
+
+// 체크 + 결과 한 줄
+export const title = style({
+  ...typography.bodyBold,
+  display: 'flex',
+  alignItems: 'center',
+  gap: space.s8,
+  color: colors.text1,
+})
+
+// 성공 표시: 초록 원 안의 흰 체크
+export const checkCircle = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: CHECK_CIRCLE_SIZE_PX,
+  height: CHECK_CIRCLE_SIZE_PX,
+  borderRadius: '50%',
+  backgroundColor: colors.green,
+})
+
+// 대상 (부품코드 등): 체크 아이콘 뒤 글자와 시작 위치를 맞춤
+export const description = style({
+  ...typography.label,
+  paddingLeft: `calc(${CHECK_CIRCLE_SIZE_PX}px + ${space.s8})`,
+  color: colors.text3,
+})
