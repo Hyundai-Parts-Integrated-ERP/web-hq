@@ -14,6 +14,13 @@ export default function Input({ label, hint, error, suffix, id, type = 'text', .
   const autoId = useId()
   const inputId = id ?? autoId
 
+  // 단위(원, EA)는 화면 읽기 프로그램에서 입력 칸 설명으로 읽음 => 라벨 "단가"만 읽히지 않게
+  const suffixId = `${inputId}-suffix`
+  const describedBy =
+    [error || hint ? getFieldMessageId(inputId) : undefined, suffix ? suffixId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined
+
   const isPassword = type === 'password'
   const [isVisible, setIsVisible] = useState(false)
 
@@ -25,11 +32,11 @@ export default function Input({ label, hint, error, suffix, id, type = 'text', .
           type={isPassword && isVisible ? 'text' : type}
           className={styles.input}
           aria-invalid={!!error}
-          aria-describedby={error || hint ? getFieldMessageId(inputId) : undefined}
+          aria-describedby={describedBy}
           {...props}
         />
         {suffix && (
-          <span className={styles.suffix} aria-hidden>
+          <span id={suffixId} className={styles.suffix}>
             {suffix}
           </span>
         )}

@@ -50,7 +50,12 @@ export const root = style({
     '&[data-state="closed"]': { animation: `${fadeOut} 100ms ease-in` },
   },
   '@media': {
-    '(prefers-reduced-motion: reduce)': { animation: 'none' },
+    // 위 data-state 선택자가 더 구체적이라 같은 선택자로 덮어써야 꺼짐
+    '(prefers-reduced-motion: reduce)': {
+      selectors: {
+        '&[data-state="open"], &[data-state="closed"]': { animation: 'none' },
+      },
+    },
   },
 })
 
