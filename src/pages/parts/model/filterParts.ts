@@ -33,7 +33,7 @@ export function filterParts(parts: Part[], params: PartSearchParams) {
 
   const sort = parseSort(params.sort)
   const sorted = sort
-    ? [...filtered].sort((a, b) => {
+    ? filtered.toSorted((a, b) => {
         const sign = sort.direction === 'desc' ? -1 : 1
         // 값이 같으면 부품코드 순 => 페이지를 넘겨도 순서가 흔들리지 않음
         return sign * compareBy(sort.field, a, b) || a.sku.localeCompare(b.sku)

@@ -20,7 +20,7 @@ async function getPartsPage(page: number) {
 }
 
 // 첫 페이지로 전체 페이지 수를 알고, 나머지 페이지는 한 번만 요청
-export async function getAllParts() {
+async function getAllParts() {
   const firstPage = await getPartsPage(0)
   const restPages = await Promise.all(
     Array.from({ length: firstPage.totalPages - 1 }, (_, index) => getPartsPage(index + 1)),

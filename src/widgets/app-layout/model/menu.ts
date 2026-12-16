@@ -60,7 +60,7 @@ const MENU_GROUPS: MenuGroup[] = [
 const BRANCH_ROLES: Role[] = ['BRANCH_MANAGER', 'BRANCH_STAFF']
 
 // 역할에 맞는 메뉴 이름 (지점 직원은 branchLabel이 있으면 그 이름)
-export function getMenuLabel(item: MenuItem, role: Role) {
+function getMenuLabel(item: MenuItem, role: Role) {
   return BRANCH_ROLES.includes(role) && item.branchLabel ? item.branchLabel : item.label
 }
 

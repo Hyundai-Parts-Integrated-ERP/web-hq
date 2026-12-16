@@ -191,7 +191,7 @@ export const itemHandlers = [
     if (!isSortableField(field)) return validationError()
     const sign = direction?.toLowerCase() === 'desc' ? -1 : 1
 
-    const sorted = [...items].sort(
+    const sorted = items.toSorted(
       (a, b) => sign * String(a[field]).localeCompare(String(b[field]), 'ko', { numeric: true }),
     )
 
