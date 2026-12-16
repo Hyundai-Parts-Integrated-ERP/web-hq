@@ -1,0 +1,515 @@
+import dayjs from 'dayjs'
+import { delay, http, HttpResponse } from 'msw'
+import { z } from 'zod'
+import { ENDPOINTS } from '../endpoints'
+import {
+  errorResponse,
+  findUserByAccessToken,
+  MOCK_DELAY_MS,
+  unauthorized,
+  validationError,
+} from './handlers'
+import { findItem } from './itemHandlers'
+
+// 실제 서버(server-inventory)와 같은 요청·응답 형식으로 흉내 냄 (개발 서버 Swagger 기준)
+
+const DEFAULT_PAGE_SIZE = 20
+const MAX_PAGE_SIZE = 100 // 서버는 1~100이 아니면 400
+const KEYWORD_MAX_LENGTH = 50
+const RECENT_MOVEMENT_COUNT = 5
+const ADJUSTMENT_DAYS = 7 // 요약 카드 "최근 7일 조정"
+const QUANTITY_MAX = 1_000_000
+const MEMO_MAX_LENGTH = 500
+const REASON_CODE_PATTERN = /^[A-Z_]+$/
+const REASON_CODE_MAX_LENGTH = 30
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const SORTABLE_FIELDS = ['sku', 'currentQuantity', 'safetyStock', 'lastMovedAt'] as const
+type SortableField = (typeof SORTABLE_FIELDS)[number]
+
+const isSortableField = (value: string): value is SortableField =>
+  (SORTABLE_FIELDS as readonly string[]).includes(value)
+
+// 재고 조정, 안전재고 설정은 ADMIN, HQ_MANAGER만 (서버와 같음)
+const STOCK_MANAGER_ROLES = ['ADMIN', 'HQ_MANAGER']
+
+type StockStatus = 'NORMAL' | 'LOW' | 'OUT'
+type MovementType = 'INBOUND' | 'OUTBOUND' | 'ADJUST' | 'TRANSFER'
+
+type MockWarehouse = {
+  code: string
+  name: string
+  type: 'HQ' | 'BRANCH'
+  address: string | null
+  supplyWarehouseCode: string | null
+  active: boolean
+  version: number
+}
+
+// 재고 행: 부품 정보, 상태, 가용 재고는 응답할 때 붙임
+type MockStock = {
+  sku: string
+  warehouseCode: string
+  currentQuantity: number
+  reservedQuantity: number
+  safetyStockOverride: number | null
+  lastMovedAt: string | null
+  version: number
+}
+
+type MockMovement = {
+  id: number
+  occurredAt: string
+  sku: string
+  warehouseCode: string
+  type: MovementType
+  quantity: number // 증가는 양수, 감소는 음수
+  balanceAfter: number
+  reasonCode: string | null
+  memo: string | null
+  performedBy: string
+}
+
+// 권역 창고 5곳 + 지점 (사용자 mock의 지점 소속 코드와 같음), 비활성 지점 1곳
+const warehouses: MockWarehouse[] = [
+  ['WH-HQ-001', '서울 창고', 'HQ', '서울특별시 영등포구', null, true],
+  ['WH-HQ-002', '부산 창고', 'HQ', '부산광역시 강서구 미음동', null, true],
+  ['WH-HQ-003', '광주 창고', 'HQ', '광주광역시 광산구 평동', null, true],
+  ['WH-HQ-004', '대전 창고', 'HQ', '대전광역시 대덕구 대화동', null, true],
+  ['WH-HQ-005', '대구 창고', 'HQ', '대구광역시 달성군 논공읍', null, true],
+  ['WH-BR-001', '서울 강남지점', 'BRANCH', '서울특별시 강남구 테헤란로', 'WH-HQ-001', true],
+  ['WH-BR-002', '부산 광안리지점', 'BRANCH', '부산광역시 수영구 광안동', 'WH-HQ-002', true],
+  ['WH-BR-003', '광주 상무지점', 'BRANCH', '광주광역시 서구 치평동', 'WH-HQ-003', true],
+  ['WH-BR-016', '서울 중랑지점', 'BRANCH', '서울특별시 중랑구 면목동', 'WH-HQ-001', false],
+].map(([code, name, type, address, supplyWarehouseCode, active]) => ({
+  code: code as string,
+  name: name as string,
+  type: type as 'HQ' | 'BRANCH',
+  address: address as string,
+  supplyWarehouseCode: supplyWarehouseCode as string | null,
+  active: active as boolean,
+  version: 0,
+}))
+
+// 재고가 있는 부품: 부품 mock 앞쪽 부품들 (나머지 부품은 재고 행 없음 => 조정하면 새로 생김)
+const STOCKED_SKUS = [
+  'RLY-12V-30A-01',
+  'BAT-12V-60',
+  'BAT-12V-80',
+  'BRK-PAD-FR-001',
+  'BRK-PAD-RR-001',
+  'BRK-FLU-DOT4-1L',
+  'SPK-PLG-IRD-04',
+  'AIR-FLT-001',
+  'AIR-FLT-002',
+  'ENG-OIL-5W30-1L',
+  'ENG-OIL-5W30-4L',
+  'OIL-FLT-001',
+  'WPR-BLD-24',
+  'WSH-FLU-2L',
+  'CLT-DSC-01',
+  'ENG-OIL-15W40-4L', // 비활성 부품: 재고는 남아 있음
+]
+
+const SEED_WAREHOUSE_CODES = warehouses.map((warehouse) => warehouse.code)
+const SEED_BASE_TIME = dayjs().subtract(20, 'day').startOf('day').add(9, 'hour')
+
+// 정해진 규칙으로 수량을 만듦 => 새로고침해도 같은 화면 (0, 안전재고 미만, 정상이 섞이게)
+const stocks: MockStock[] = STOCKED_SKUS.flatMap((sku, skuIndex) =>
+  SEED_WAREHOUSE_CODES.filter((_, warehouseIndex) => (skuIndex + warehouseIndex) % 3 !== 0).map(
+    (warehouseCode, warehouseIndex) => {
+      const seed = skuIndex * 7 + warehouseIndex * 13
+      const currentQuantity = seed % 9 === 0 ? 0 : seed % 60
+      return {
+        sku,
+        warehouseCode,
+        currentQuantity,
+        reservedQuantity: Math.min(currentQuantity, seed % 4),
+        // 몇 곳만 창고별 안전재고
+        safetyStockOverride: seed % 11 === 0 ? 10 : null,
+        lastMovedAt: seed % 6 === 0 ? null : SEED_BASE_TIME.add(seed % 19, 'day').format(),
+        version: 0,
+      }
+    },
+  ),
+)
+
+// 이동 이력: 최근 이동 시각이 있는 재고마다 한 건 (입고, 출고, 조정이 섞이게)
+const SEED_MOVEMENT_TYPES: MovementType[] = ['INBOUND', 'OUTBOUND', 'ADJUST']
+// 처리자: 본사 창고는 본사 직원, 지점 창고는 그 지점 직원 (사용자 mock 사번)
+const BRANCH_PERFORMER: Record<string, string> = {
+  'WH-BR-001': 'BR001',
+  'WH-BR-002': 'BR005',
+  'WH-BR-003': 'BR006',
+}
+
+const movements: MockMovement[] = stocks
+  .filter((stock) => stock.lastMovedAt !== null)
+  .map((stock, index) => {
+    const type = SEED_MOVEMENT_TYPES[index % SEED_MOVEMENT_TYPES.length]
+    const quantity = type === 'OUTBOUND' ? -((index % 3) + 1) : (index % 5) + 1
+    return {
+      id: index + 1,
+      occurredAt: stock.lastMovedAt ?? '',
+      sku: stock.sku,
+      warehouseCode: stock.warehouseCode,
+      type,
+      quantity,
+      balanceAfter: stock.currentQuantity,
+      reasonCode: type === 'ADJUST' ? 'DAMAGED' : null,
+      memo: null,
+      performedBy: BRANCH_PERFORMER[stock.warehouseCode] ?? 'HQ001',
+    }
+  })
+
+let nextMovementId = movements.length + 1
+
+// 같은 Idempotency-Key로 다시 온 요청: 처음 본문과 응답을 기억
+const idempotencyRecords = new Map<string, { body: string; movement: MockMovement }>()
+
+const now = () => dayjs().format()
+
+const findWarehouse = (code: string) => warehouses.find((warehouse) => warehouse.code === code)
+const findStock = (sku: string, warehouseCode: string) =>
+  stocks.find((stock) => stock.sku === sku && stock.warehouseCode === warehouseCode)
+
+// 로그인한 사용자가 볼 수 있는 창고: 본사는 전부, 지점은 소속 지점 창고만
+type Viewer = { tenancyType: 'HQ' | 'BRANCH'; tenancyCode: string }
+const canView = (viewer: Viewer, warehouseCode: string) =>
+  viewer.tenancyType === 'HQ' || viewer.tenancyCode === warehouseCode
+
+function getSafetyStock(stock: MockStock) {
+  return stock.safetyStockOverride ?? findItem(stock.sku)?.safetyStock ?? null
+}
+
+// 재고 상태: 현재고 기준 (0이면 OUT, 안전재고 미만이면 LOW)
+function getStatus(stock: MockStock): StockStatus {
+  const safetyStock = getSafetyStock(stock)
+  if (stock.currentQuantity === 0) return 'OUT'
+  if (safetyStock !== null && stock.currentQuantity < safetyStock) return 'LOW'
+  return 'NORMAL'
+}
+
+// 서버 StockResponse 형식
+function toStockResponse(stock: MockStock) {
+  const item = findItem(stock.sku)
+  const warehouse = findWarehouse(stock.warehouseCode)
+  return {
+    sku: stock.sku,
+    itemName: item?.name ?? null,
+    unit: item?.unit ?? null,
+    itemActive: item?.active ?? null,
+    warehouseCode: stock.warehouseCode,
+    warehouseName: warehouse?.name ?? stock.warehouseCode,
+    currentQuantity: stock.currentQuantity,
+    reservedQuantity: stock.reservedQuantity,
+    availableQuantity: stock.currentQuantity - stock.reservedQuantity,
+    safetyStock: getSafetyStock(stock),
+    safetyStockOverride: stock.safetyStockOverride,
+    status: getStatus(stock),
+    lastMovedAt: stock.lastMovedAt,
+    version: stock.version,
+  }
+}
+
+// 재고 행이 없는 부품, 창고 조합: 수량 0, version 0 (행을 만들지는 않음)
+const emptyStock = (sku: string, warehouseCode: string): MockStock => ({
+  sku,
+  warehouseCode,
+  currentQuantity: 0,
+  reservedQuantity: 0,
+  safetyStockOverride: null,
+  lastMovedAt: null,
+  version: 0,
+})
+
+// 정렬: 값이 없는 안전재고, 최근 이동일은 방향과 관계없이 뒤로 (서버와 같음)
+function compareStocks(field: SortableField, sign: number) {
+  return (a: MockStock, b: MockStock) => {
+    const valueOf = (stock: MockStock) => {
+      if (field === 'safetyStock') return getSafetyStock(stock)
+      if (field === 'lastMovedAt') return stock.lastMovedAt
+      return stock[field]
+    }
+    const left = valueOf(a)
+    const right = valueOf(b)
+    if (left === null || right === null) return Number(left === null) - Number(right === null)
+    if (typeof left === 'number' && typeof right === 'number') return sign * (left - right)
+    return sign * String(left).localeCompare(String(right))
+  }
+}
+
+const itemNotFound = () => errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
+const warehouseNotFound = () =>
+  errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다.')
+const forbidden = () => errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.')
+
+// 재고 조정 요청 (Swagger StockAdjustmentRequest)
+const adjustmentSchema = z.object({
+  sku: z.string().min(1),
+  warehouseCode: z.string().min(1),
+  adjustmentType: z.enum(['INCREASE', 'DECREASE', 'PHYSICAL_COUNT']),
+  quantity: z.number().int().min(0).max(QUANTITY_MAX),
+  reasonCode: z.string().max(REASON_CODE_MAX_LENGTH).regex(REASON_CODE_PATTERN),
+  memo: z.string().max(MEMO_MAX_LENGTH).optional().nullable(),
+  expectedVersion: z.number().int().optional().nullable(),
+})
+
+// 안전재고 설정: 값은 필수, null이면 창고별 값 해제
+const thresholdSchema = z.object({
+  safetyStockOverride: z.number().int().min(0).nullable(),
+})
+
+export const inventoryHandlers = [
+  // 창고 목록: 코드순 전체 (type, active로 거름)
+  http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    if (!findUserByAccessToken(request)) return unauthorized()
+
+    const params = new URL(request.url).searchParams
+    const type = params.get('type')
+    const active = params.get('active')
+    const result = warehouses.filter(
+      (warehouse) =>
+        (!type || warehouse.type === type) &&
+        (active === null || String(warehouse.active) === active),
+    )
+    return HttpResponse.json(result.toSorted((a, b) => a.code.localeCompare(b.code)))
+  }),
+
+  // 재고 목록: 부품코드 검색, 창고(콤마로 여러 개), 상태로 거른 뒤 정렬 + 페이지
+  http.get(ENDPOINTS.inventory.stocks, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const params = new URL(request.url).searchParams
+    const keyword = params.get('keyword')?.trim() ?? ''
+    if (keyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    const warehouseCodes = params.get('warehouseCodes')?.split(',').filter(Boolean) ?? []
+    const status = params.get('status')
+    if (status && !['NORMAL', 'LOW', 'OUT'].includes(status)) return validationError()
+    const page = Number(params.get('page') ?? 0)
+    const size = Number(params.get('size') ?? DEFAULT_PAGE_SIZE)
+    if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) return validationError()
+    const [field, direction] = (params.get('sort') ?? 'sku,asc').split(',')
+    if (!isSortableField(field)) return validationError()
+    const sign = direction?.toLowerCase() === 'desc' ? -1 : 1
+
+    const lowerKeyword = keyword.toLowerCase()
+    const filtered = stocks.filter(
+      (stock) =>
+        canView(user, stock.warehouseCode) &&
+        (!lowerKeyword || stock.sku.toLowerCase().includes(lowerKeyword)) &&
+        (warehouseCodes.length === 0 || warehouseCodes.includes(stock.warehouseCode)) &&
+        (!status || getStatus(stock) === status),
+    )
+    // 값이 같으면 부품코드, 창고 코드순 (페이지 사이에 줄이 겹치지 않게)
+    const sorted = filtered
+      .toSorted(
+        (a, b) => a.sku.localeCompare(b.sku) || a.warehouseCode.localeCompare(b.warehouseCode),
+      )
+      .toSorted(compareStocks(field, sign))
+
+    return HttpResponse.json({
+      content: sorted.slice(page * size, (page + 1) * size).map(toStockResponse),
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages: Math.ceil(filtered.length / size),
+    })
+  }),
+
+  // 요약: 행 수가 아니라 고유 부품 수
+  http.get(ENDPOINTS.inventory.summary, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const visible = stocks.filter((stock) => canView(user, stock.warehouseCode))
+    const countSku = (list: MockStock[]) => new Set(list.map((stock) => stock.sku)).size
+    const since = dayjs().subtract(ADJUSTMENT_DAYS, 'day')
+
+    return HttpResponse.json({
+      totalSku: countSku(visible),
+      lowStockCount: countSku(visible.filter((stock) => getStatus(stock) === 'LOW')),
+      outOfStockCount: countSku(visible.filter((stock) => getStatus(stock) === 'OUT')),
+      adjustmentCountLast7Days: movements.filter(
+        (movement) =>
+          movement.type === 'ADJUST' &&
+          canView(user, movement.warehouseCode) &&
+          dayjs(movement.occurredAt).isAfter(since),
+      ).length,
+    })
+  }),
+
+  // 부품별 창고 재고 + 최근 이동 5건 (아래 재고 한 건보다 먼저 둠 => items가 부품코드로 잡히지 않게)
+  http.get(ENDPOINTS.inventory.item(':sku'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const sku = String(params.sku)
+    const item = findItem(sku)
+    if (!item) return itemNotFound()
+
+    const visible = stocks
+      .filter((stock) => stock.sku === sku && canView(user, stock.warehouseCode))
+      .toSorted((a, b) => a.warehouseCode.localeCompare(b.warehouseCode))
+
+    return HttpResponse.json({
+      sku,
+      itemName: item.name,
+      category: item.category,
+      unit: item.unit,
+      itemActive: item.active,
+      warehouses: visible.map((stock) => {
+        const response = toStockResponse(stock)
+        return {
+          warehouseCode: response.warehouseCode,
+          warehouseName: response.warehouseName,
+          currentQuantity: response.currentQuantity,
+          availableQuantity: response.availableQuantity,
+          safetyStock: response.safetyStock,
+        }
+      }),
+      recentMovements: movements
+        .filter((movement) => movement.sku === sku && canView(user, movement.warehouseCode))
+        .toSorted((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+        .slice(0, RECENT_MOVEMENT_COUNT)
+        .map((movement) => ({
+          id: movement.id,
+          occurredAt: movement.occurredAt,
+          type: movement.type,
+          quantity: movement.quantity,
+          warehouseCode: movement.warehouseCode,
+          performedBy: movement.performedBy,
+          performedByName: null, // 서버도 User 서비스 연동 전까지 null
+        })),
+    })
+  }),
+
+  // 재고 한 건: 재고 행이 없으면 수량 0, version 0
+  http.get(ENDPOINTS.inventory.stock(':sku', ':warehouseCode'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const sku = String(params.sku)
+    const warehouseCode = String(params.warehouseCode)
+    // 지점 사용자가 다른 창고를 조회하면 창고가 없는 것과 같이 404
+    if (!findWarehouse(warehouseCode) || !canView(user, warehouseCode)) return warehouseNotFound()
+    if (!findItem(sku)) return itemNotFound()
+
+    return HttpResponse.json(
+      toStockResponse(findStock(sku, warehouseCode) ?? emptyStock(sku, warehouseCode)),
+    )
+  }),
+
+  // 창고별 안전재고: 재고 행이 없으면 수량 0 행을 만들어 기준만 저장
+  http.patch(
+    ENDPOINTS.inventory.threshold(':sku', ':warehouseCode'),
+    async ({ request, params }) => {
+      await delay(MOCK_DELAY_MS)
+      const user = findUserByAccessToken(request)
+      if (!user) return unauthorized()
+      if (!STOCK_MANAGER_ROLES.includes(user.role)) return forbidden()
+
+      const sku = String(params.sku)
+      const warehouseCode = String(params.warehouseCode)
+      if (!findWarehouse(warehouseCode)) return warehouseNotFound()
+      if (!findItem(sku)) return itemNotFound()
+
+      const parsed = thresholdSchema.safeParse(await request.json())
+      if (!parsed.success) return validationError()
+
+      let stock = findStock(sku, warehouseCode)
+      if (!stock) {
+        stock = emptyStock(sku, warehouseCode)
+        stocks.push(stock)
+      }
+      if (stock.safetyStockOverride !== parsed.data.safetyStockOverride) {
+        stock.safetyStockOverride = parsed.data.safetyStockOverride
+        stock.version += 1
+      }
+      return HttpResponse.json(toStockResponse(stock))
+    },
+  ),
+
+  // 재고 조정: Idempotency-Key 필수, 같은 키 + 같은 본문이면 처음 결과를 다시 줌
+  http.post(ENDPOINTS.inventory.adjustments, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    if (!STOCK_MANAGER_ROLES.includes(user.role)) return forbidden()
+
+    const key = request.headers.get('Idempotency-Key') ?? ''
+    if (!UUID_PATTERN.test(key)) return validationError()
+
+    const rawBody = await request.json()
+    const body = JSON.stringify(rawBody)
+    const record = idempotencyRecords.get(key)
+    if (record) {
+      if (record.body !== body) {
+        return errorResponse(409, 'IDEMPOTENCY_KEY_REUSED', '같은 키로 다른 요청을 보냈습니다.')
+      }
+      const stock = findStock(record.movement.sku, record.movement.warehouseCode)
+      return HttpResponse.json({
+        stock: stock && toStockResponse(stock),
+        movement: record.movement,
+      })
+    }
+
+    const parsed = adjustmentSchema.safeParse(rawBody)
+    if (!parsed.success) return validationError()
+    const { sku, warehouseCode, adjustmentType, quantity, reasonCode, memo, expectedVersion } =
+      parsed.data
+    if (adjustmentType !== 'PHYSICAL_COUNT' && quantity < 1) return validationError()
+
+    const warehouse = findWarehouse(warehouseCode)
+    if (!warehouse) return warehouseNotFound()
+    const item = findItem(sku)
+    if (!item) return itemNotFound()
+    if (!warehouse.active) return errorResponse(400, 'INACTIVE_WAREHOUSE', '비활성 창고입니다.')
+    if (!item.active) return errorResponse(400, 'INACTIVE_ITEM', '비활성 부품입니다.')
+
+    const stock = findStock(sku, warehouseCode) ?? emptyStock(sku, warehouseCode)
+    if (expectedVersion != null && expectedVersion !== stock.version) {
+      return errorResponse(409, 'CONCURRENT_MODIFICATION', '다른 사용자가 먼저 수정했습니다.')
+    }
+
+    const change = {
+      INCREASE: quantity,
+      DECREASE: -quantity,
+      PHYSICAL_COUNT: quantity - stock.currentQuantity,
+    }[adjustmentType]
+    const after = stock.currentQuantity + change
+    if (after < 0) return errorResponse(409, 'NEGATIVE_STOCK', '재고가 부족합니다.')
+    if (change === 0) return errorResponse(409, 'NO_STOCK_CHANGE', '변동 수량이 없습니다.')
+
+    const occurredAt = now()
+    if (!findStock(sku, warehouseCode)) stocks.push(stock)
+    Object.assign(stock, {
+      currentQuantity: after,
+      lastMovedAt: occurredAt,
+      version: stock.version + 1,
+    })
+
+    const movement: MockMovement = {
+      id: nextMovementId,
+      occurredAt,
+      sku,
+      warehouseCode,
+      type: 'ADJUST',
+      quantity: change,
+      balanceAfter: after,
+      reasonCode,
+      memo: memo?.trim() || null,
+      performedBy: user.employeeNumber,
+    }
+    nextMovementId += 1
+    movements.push(movement)
+    idempotencyRecords.set(key, { body, movement })
+
+    return HttpResponse.json({ stock: toStockResponse(stock), movement })
+  }),
+]
