@@ -1,19 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type FocusEvent, useState } from 'react'
 import { Controller, type UseFormReturn, useForm, useWatch } from 'react-hook-form'
-import { ROLE_LABEL } from '@/entities/session'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Modal, ModalClose } from '@/shared/ui/modal'
 import { Select } from '@/shared/ui/select'
-import {
-  CREATABLE_ROLES_BY_TENANCY,
-  POSITION_OPTIONS,
-  TENANCY_OPTIONS,
-  WORK_CONTEXT_BY_TENANCY,
-} from '../../model/constants'
+import { WORK_CONTEXT_BY_TENANCY } from '../../model/constants'
 import {
   createUserSchema,
   findTenancy,
@@ -21,6 +15,11 @@ import {
 } from '../../model/createUserSchema'
 import { getCreateUserErrorMessage, getCreateUserFieldError } from '../../model/errorMessage'
 import { useCreateUser } from '../../model/useCreateUser'
+import {
+  getRoleOptions,
+  POSITION_SELECT_OPTIONS,
+  TENANCY_SELECT_OPTIONS,
+} from '../../model/selectOptions'
 import * as styles from './AddUserModal.css'
 import TemporaryPassword from '../TemporaryPassword/TemporaryPassword'
 import LeaveConfirmModal from '../LeaveConfirmModal'
@@ -35,26 +34,6 @@ const FIELD_ID = {
   role: 'add-user-role',
   position: 'add-user-position',
 } as const
-
-const TENANCY_SELECT_OPTIONS = TENANCY_OPTIONS.map(({ code, name }) => ({
-  value: code,
-  label: `${name} (${code})`,
-}))
-
-const POSITION_SELECT_OPTIONS = POSITION_OPTIONS.map((position) => ({
-  value: position,
-  label: position,
-}))
-
-// 소속을 고르면 그 소속에서 가능한 역할만 보여줌 => 서버의 소속, 역할 불일치 오류를 막음
-function getRoleOptions(tenancyCode: string | undefined) {
-  const tenancy = tenancyCode ? findTenancy(tenancyCode) : undefined
-  if (!tenancy) return []
-  return CREATABLE_ROLES_BY_TENANCY[tenancy.type].map((role) => ({
-    value: role,
-    label: ROLE_LABEL[role],
-  }))
-}
 
 type Props = {
   onClose: () => void
