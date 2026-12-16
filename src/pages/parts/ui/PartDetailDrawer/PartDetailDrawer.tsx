@@ -52,7 +52,7 @@ export default function PartDetailDrawer({ sku, canManage, onClose, onActiveActi
   }
 
   // 상세를 받은 뒤에 폼을 그림 => 받은 값으로 폼의 처음 값을 정함
-  // 활성 변경 등으로 상세를 다시 받아도 폼은 새로 만들지 않아서 고치던 칸은 그대로 유지 (version만 최신 값을 씀)
+  // 상세를 다시 받아도 폼은 새로 만들지 않아서 고치던 칸은 그대로 유지 (기준 정보는 PartDetailForm이 관리)
   return (
     <PartDetailForm
       part={part}
@@ -61,6 +61,18 @@ export default function PartDetailDrawer({ sku, canManage, onClose, onActiveActi
       onActiveAction={onActiveAction}
       returnFocus={returnFocus}
     />
+  )
+}
+
+// 수정 요청에 들어가는 값이 같은지 (활성 여부, version, 수정 시각은 비교하지 않음)
+function hasSameContent(a: Part, b: Part) {
+  return (
+    a.name === b.name &&
+    a.category === b.category &&
+    a.unitPrice === b.unitPrice &&
+    a.safetyStock === b.safetyStock &&
+    (a.description ?? '') === (b.description ?? '') &&
+    (a.barcode ?? '') === (b.barcode ?? '')
   )
 }
 
@@ -74,8 +86,9 @@ function toFormValue(part: Part): UpdatePartFormValue {
   }
 }
 
-// 폼 값 => 서버 요청
+// 폼 값 => 서버 요청 (part는 폼을 채운 기준 정보)
 // 서버는 보낸 값으로 전체를 바꿈 => 화면에 없는 바코드도 받은 값 그대로 보내야 지워지지 않음
+// version도 폼을 채운 정보의 값 => 그 사이 다른 사람이 고쳤으면 서버가 409로 막음
 // 설명을 비우면 빈 문자열로 보내서 삭제
 function toRequest(part: Part, { unitPrice, safetyStock, ...value }: UpdatePartFormValue) {
   return {
@@ -89,7 +102,7 @@ function toRequest(part: Part, { unitPrice, safetyStock, ...value }: UpdatePartF
 }
 
 type PartDetailFormProps = Omit<Props, 'sku'> & {
-  part: Part // 최신 상세 (제목, 상태 배지, version은 이 값으로)
+  part: Part // 최신 상세 (제목, 상태 배지, 활성 변경은 이 값으로)
   // 닫을 때 돌아갈 곳 (불러오는 중 서랍과 같이 씀)
   returnFocus: {
     returnFocusTo: HTMLElement | null
@@ -104,7 +117,17 @@ function PartDetailForm({
   onActiveAction,
   returnFocus,
 }: PartDetailFormProps) {
-  const { mutate, isPending: isSaving, error: saveError } = useUpdatePart(onClose)
+  const { mutate, isPending: isSaving, error: saveError, reset: resetSave } = useUpdatePart(onClose)
+
+  // 폼을 채운 기준 정보: 저장 요청의 version, 바코드는 화면 값과 같은 시점의 것을 씀
+  // => 최신 version에 예전 화면 값을 붙여 보내 다른 사람의 수정을 덮어쓰지 않게
+  const [basePart, setBasePart] = useState(part)
+  // 상세를 다시 받았는데 고칠 수 있는 내용은 같음 (활성 변경 등) => 기준만 최신으로 옮김
+  if (part.version !== basePart.version && hasSameContent(part, basePart)) {
+    setBasePart(part)
+  }
+  // 다른 사람이 내용을 바꿈 => 최신 정보를 불러오기 전까지 저장을 막음
+  const hasNewerContent = part.version !== basePart.version && !hasSameContent(part, basePart)
 
   const form = useForm<UpdatePartFormValue>({
     resolver: zodResolver(updatePartSchema),
@@ -137,7 +160,14 @@ function PartDetailForm({
     ? CATEGORY_SELECT_OPTIONS
     : [...CATEGORY_SELECT_OPTIONS, { value: part.category, label: part.category }]
 
-  const handleSave = handleSubmit((value) => mutate(toRequest(part, value)))
+  const handleSave = handleSubmit((value) => mutate(toRequest(basePart, value)))
+
+  // 최신 정보로 폼을 다시 채움 (고치던 내용은 버림)
+  const handleReload = () => {
+    setBasePart(part)
+    form.reset(toFormValue(part))
+    resetSave()
+  }
 
   return (
     <>
@@ -152,10 +182,16 @@ function PartDetailForm({
         footer={
           canManage ? (
             <>
-              {saveError && (
+              {hasNewerContent ? (
                 <p role="alert" className={styles.error}>
-                  {getUpdatePartErrorMessage(saveError)}
+                  다른 사용자가 이 부품을 수정했습니다. 최신 정보를 불러온 뒤 다시 수정해 주세요.
                 </p>
+              ) : (
+                saveError && (
+                  <p role="alert" className={styles.error}>
+                    {getUpdatePartErrorMessage(saveError)}
+                  </p>
+                )
               )}
               <Button
                 variant="secondary"
@@ -165,16 +201,22 @@ function PartDetailForm({
               >
                 취소
               </Button>
-              {/* 고친 칸이 없으면 저장할 내용이 없음 => 비활성 */}
-              <Button
-                type="submit"
-                form={FORM_ID}
-                size="medium"
-                isLoading={isSaving}
-                disabled={!isDirty}
-              >
-                저장
-              </Button>
+              {hasNewerContent ? (
+                <Button size="medium" onClick={handleReload}>
+                  최신 정보 불러오기
+                </Button>
+              ) : (
+                // 고친 칸이 없으면 저장할 내용이 없음 => 비활성
+                <Button
+                  type="submit"
+                  form={FORM_ID}
+                  size="medium"
+                  isLoading={isSaving}
+                  disabled={!isDirty}
+                >
+                  저장
+                </Button>
+              )}
             </>
           ) : (
             // 지점 직원: 고칠 수 없으니 닫기만

@@ -9,9 +9,10 @@ const COMMON_ERROR_MESSAGE: Record<string, string> = {
   TIMEOUT: '응답이 늦어지고 있습니다. 잠시 후 다시 시도해 주세요.',
 }
 
-// 그 사이 다른 사람이 먼저 고친 경우 => 최신 정보를 다시 불러온 뒤 안내
+// 그 사이 다른 사람이 먼저 고친 경우 => 최신 정보를 다시 받음
+// 내용이 바뀌었으면 상세 서랍은 "최신 정보 불러오기"로 바뀜, 활성 변경 모달은 최신 상태로 다시 판단
 const CONCURRENT_MODIFICATION_MESSAGE =
-  '다른 사용자가 먼저 수정했습니다. 최신 정보를 불러왔으니 확인 후 다시 시도해 주세요.'
+  '다른 사용자가 먼저 수정했습니다. 최신 정보를 확인한 뒤 다시 시도해 주세요.'
 
 const DEFAULT_ERROR_MESSAGE = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
 
@@ -23,8 +24,10 @@ const CREATE_PART_FIELD_ERROR: Record<string, { field: 'sku'; message: string }>
   DUPLICATE_SKU: { field: 'sku', message: '이미 등록된 부품코드입니다.' },
 }
 
+// 등록 화면에는 바코드 칸이 없어 보내지 않지만, 서버 응답 목록에 있어서 문구를 둠
 const CREATE_PART_ERROR_MESSAGE: Record<string, string> = {
   ...COMMON_ERROR_MESSAGE,
+  DUPLICATE_BARCODE: '이미 등록된 바코드입니다. 시스템 관리자에게 문의해 주세요.',
 }
 
 export function getCreatePartFieldError(error: unknown) {
