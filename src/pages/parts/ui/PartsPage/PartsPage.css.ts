@@ -185,8 +185,21 @@ export const sizeSelect = style({
 })
 
 // 부품코드: 사이드바와 같은 진한 남색 (기획: 부품코드 클릭 시 상세)
-export const skuCell = style({
+// 부품코드: 상세를 여는 버튼 (사이드바 색 글자, 마우스를 올리면 밑줄)
+export const skuButton = style({
+  maxWidth: '100%',
+  margin: '0 auto', // 칸 가운데
+  padding: 0,
+  border: 'none',
+  background: 'none',
   color: colors.sidebar,
+  font: 'inherit',
+  cursor: 'default', // 프로젝트 공통: 기본 커서
+  selectors: {
+    '&:hover:not(:disabled)': { textDecoration: 'underline' },
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+    '&:disabled': { color: colors.textDisabled },
+  },
 })
 
 // 부품코드, 부품명: 한 줄 말줄임 (기획: 부품명 한 줄 말줄임)
