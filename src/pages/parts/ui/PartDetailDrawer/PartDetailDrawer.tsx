@@ -226,9 +226,11 @@ function PartDetailForm({
           )
         }
       >
+        {/* 첫 줄 부품코드 · 분류, 아래 줄 등록일 (보조 정보라 작고 연하게) */}
         <p className={styles.summaryMeta}>
-          {part.sku} · {part.category} · 등록일 {formatDate(part.createdAt)}
+          <span className={styles.summarySku}>{part.sku}</span> · {part.category}
         </p>
+        <p className={styles.summaryDate}>등록일 {formatDate(part.createdAt)}</p>
 
         <form id={FORM_ID} onSubmit={handleSave} noValidate>
           {/* 지점 직원은 조회만, 저장 중에도 막음 => fieldset disabled로 안의 칸, 버튼을 한 번에 막음 */}
@@ -278,7 +280,6 @@ function PartDetailForm({
                   label="단가"
                   required
                   suffix="원"
-                  hint="이미 만든 거래의 단가는 바뀌지 않습니다."
                   autoComplete="off"
                   error={errors.unitPrice?.message}
                   {...registerTextField(form, 'unitPrice', { isNumber: true })}
@@ -303,12 +304,8 @@ function PartDetailForm({
             {canManage && (
               <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>상태</h3>
-                <div className={styles.statusRow}>
-                  <p className={styles.statusText}>
-                    {part.active
-                      ? '비활성으로 바꾸면 새 구매 주문, 발주에서 빠집니다.'
-                      : '다시 활성으로 바꾸면 새 구매 주문, 발주에 쓸 수 있습니다.'}
-                  </p>
+                {/* 버튼만 둠: 바뀌는 영향은 확인 모달에서 안내 */}
+                <div>
                   {part.active ? (
                     <Button
                       variant="dangerWeak"

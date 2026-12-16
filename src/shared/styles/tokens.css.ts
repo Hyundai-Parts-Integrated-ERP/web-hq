@@ -54,6 +54,8 @@ const vars = createGlobalTheme(':root', {
 
     green: '#256A4D', // 정상, 활성 글자
     greenTint: '#EEF5F1', // 정상, 활성 배지
+    lime: '#1F4A17', // 연두 배지 글자 (진한 초록)
+    limeTint: '#DBF2D9', // 연두 배지 면 (#88D480을 30%로 흰색에 섞음)
 
     // 사이드바 (스플래시와 같은 짙은 남색)
     sidebar: '#060B1C', // 배경

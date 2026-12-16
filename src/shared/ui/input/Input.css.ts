@@ -12,16 +12,16 @@ export const input = style({
   width: '100%',
   height: 48,
   padding: `0 ${space.s16}`,
-  border: `1px solid ${colors.border}`,
+  // 채움형: 테두리 없이 연한 회색 면 => 마우스를 올리거나 누르면 면만 한 단계 진하게, 오류일 때만 빨강 테두리
+  border: '1px solid transparent',
   borderRadius: radius.r8,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.tile,
   color: colors.text1,
   selectors: {
-    '&::placeholder': { color: colors.textDisabled },
-    '&:hover:not(:focus):not(:disabled)': { backgroundColor: colors.tile },
-    '&:focus': { outline: 'none', borderColor: colors.main },
+    '&::placeholder': { color: colors.text3 },
+    '&:hover:not(:disabled), &:focus': { outline: 'none', backgroundColor: colors.secondary },
     '&[aria-invalid="true"]': { borderColor: colors.red },
-    '&:disabled': { background: colors.tile, color: colors.textDisabled },
+    '&:disabled': { color: colors.textDisabled },
 
     //비밀번호 보기 버튼과 글자가 겹치지 않도록 설정
     [`${inputWrapper}:has(button) &`]: { paddingRight: TOGGLE_SPACE_PX },

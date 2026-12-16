@@ -3,6 +3,7 @@ const AUTH_BASE = '/api/v1/user/auth/web'
 const USER_BASE = '/api/v1/user/users'
 const ADMIN_USER_BASE = '/api/v1/user/admin/users'
 const ITEM_BASE = '/api/v1/item/items'
+const INVENTORY_BASE = '/api/v1/inventory'
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -32,5 +33,16 @@ export const ENDPOINTS = {
     detail: (sku: string) => `${ITEM_BASE}/${sku}`,
     update: (sku: string) => `${ITEM_BASE}/${sku}`,
     active: (sku: string) => `${ITEM_BASE}/${sku}/active`,
+  },
+  inventory: {
+    stocks: `${INVENTORY_BASE}/stocks`,
+    summary: `${INVENTORY_BASE}/stocks/summary`, // 화면 위 요약 수치 (최근 7일 조정 건수만 씀)
+    item: (sku: string) => `${INVENTORY_BASE}/stocks/items/${sku}`, // 부품별 창고 재고 + 최근 이동 5건
+    stock: (sku: string, warehouseCode: string) =>
+      `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}`, // 재고 한 건
+    threshold: (sku: string, warehouseCode: string) =>
+      `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}/thresholds`, // 창고별 안전재고, PATCH
+    adjustments: `${INVENTORY_BASE}/stock-adjustments`,
+    warehouses: `${INVENTORY_BASE}/warehouses`,
   },
 } as const

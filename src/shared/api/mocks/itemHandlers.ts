@@ -161,7 +161,8 @@ const now = () => dayjs().format()
 // 빈 문자열, 공백은 미입력 => null (서버 설명 그대로)
 const toNullable = (value: string | null | undefined) => value?.trim() || null
 
-const findItem = (sku: string) => items.find((item) => item.sku === sku)
+// 재고 mock도 부품 이름, 단위, 활성 여부를 여기서 찾음 (서버도 재고 응답에 부품 정보를 붙임)
+export const findItem = (sku: string) => items.find((item) => item.sku === sku)
 
 const notFound = () => errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
 const concurrentModification = () =>
