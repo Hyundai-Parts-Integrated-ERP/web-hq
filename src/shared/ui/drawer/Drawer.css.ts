@@ -69,10 +69,11 @@ export const closeButton = style({
 })
 
 // 내용이 길면 본문만 스크롤 => 머리와 아래 버튼 줄은 항상 보임
+// 위 여백은 작게 => 머리(64) 바로 아래 첫 줄(부품코드, 사번 등)이 제목과 떨어져 보이지 않게
 export const body = style({
   flex: 1,
   overflowY: 'auto',
-  padding: space.s24,
+  padding: `${space.s8} ${space.s24} ${space.s24}`,
 })
 
 export const footer = style({

@@ -15,17 +15,20 @@ export const trigger = style({
   minWidth: TRIGGER_MIN_WIDTH_PX,
   height: TRIGGER_HEIGHT_PX,
   padding: `0 ${space.s12}`,
-  border: `1px solid ${colors.border}`,
+  // 채움형 (Input과 같음): 테두리 없이 회색 면, 오류일 때만 빨강 테두리
+  border: '1px solid transparent',
   borderRadius: radius.r8,
-  background: colors.surface,
+  background: colors.tile,
   color: colors.text1,
   cursor: 'default',
   selectors: {
-    '&:hover:not(:disabled)': { borderColor: colors.divider },
-    '&[data-state="open"], &:focus-visible': { outline: 'none', borderColor: colors.main },
+    '&:hover:not(:disabled), &[data-state="open"], &:focus-visible': {
+      outline: 'none',
+      background: colors.secondary,
+    },
     '&[data-placeholder]': { color: colors.text3 },
     '&[aria-invalid="true"]': { borderColor: colors.red },
-    '&:disabled': { background: colors.tile, color: colors.textDisabled, cursor: 'not-allowed' },
+    '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
 })
 
