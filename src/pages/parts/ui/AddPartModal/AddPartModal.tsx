@@ -117,103 +117,110 @@ export default function AddPartModal({ onClose }: Props) {
         </ModalClose>
 
         <form className={styles.form} onSubmit={handleCreate} noValidate>
-          <Input
-            label="부품코드 (SKU)"
-            required
-            placeholder="BRK-PAD-FR-002"
-            autoComplete="off"
-            error={errors.sku?.message}
-            {...registerTextField(form, 'sku')}
-          />
-          <Input
-            label="부품명"
-            required
-            placeholder="브레이크 패드 (전륜, 대형)"
-            autoComplete="off"
-            error={errors.name?.message}
-            {...registerTextField(form, 'name')}
-          />
-
-          <div className={styles.row}>
-            <Controller
-              name="category"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field
-                  label="분류"
-                  htmlFor={FIELD_ID.category}
-                  error={fieldState.error?.message}
-                  isRequired
-                >
-                  <Select
-                    id={FIELD_ID.category}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={CATEGORY_SELECT_OPTIONS}
-                    placeholder="분류 선택"
-                    aria-invalid={!!fieldState.error}
-                    aria-describedby={
-                      fieldState.error ? getFieldMessageId(FIELD_ID.category) : undefined
-                    }
-                    className={styles.select}
-                  />
-                </Field>
-              )}
-            />
-            <Controller
-              name="unit"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field
-                  label="단위"
-                  htmlFor={FIELD_ID.unit}
-                  error={fieldState.error?.message}
-                  isRequired
-                >
-                  <Select
-                    id={FIELD_ID.unit}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={UNIT_SELECT_OPTIONS}
-                    placeholder="단위 선택"
-                    aria-invalid={!!fieldState.error}
-                    aria-describedby={
-                      fieldState.error ? getFieldMessageId(FIELD_ID.unit) : undefined
-                    }
-                    className={styles.select}
-                  />
-                </Field>
-              )}
-            />
-          </div>
-
-          <div className={styles.row}>
+          {/* 등록 중에는 칸을 막음 => 보낸 값과 화면 값이 달라지지 않게 (실패하면 다시 고칠 수 있음) */}
+          <fieldset className={styles.fields} disabled={isPending}>
             <Input
-              label="단가"
+              label="부품코드 (SKU)"
               required
-              placeholder="42,000"
-              suffix="원"
+              placeholder="BRK-PAD-FR-002"
               autoComplete="off"
-              error={errors.unitPrice?.message}
-              {...registerTextField(form, 'unitPrice', { isNumber: true })}
+              error={errors.sku?.message}
+              {...registerTextField(form, 'sku')}
             />
             <Input
-              label="안전재고 기본"
+              label="부품명"
               required
-              placeholder="20"
-              suffix={unit || undefined}
+              placeholder="브레이크 패드 (전륜, 대형)"
               autoComplete="off"
-              error={errors.safetyStock?.message}
-              {...registerTextField(form, 'safetyStock', { isNumber: true })}
+              error={errors.name?.message}
+              {...registerTextField(form, 'name')}
             />
-          </div>
 
-          <Textarea
-            label="설명 · 메모"
-            placeholder="규격, 호환 차종 등"
-            error={errors.description?.message}
-            {...form.register('description')}
-          />
+            <div className={styles.row}>
+              <Controller
+                name="category"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field
+                    label="분류"
+                    htmlFor={FIELD_ID.category}
+                    error={fieldState.error?.message}
+                    isRequired
+                  >
+                    <Select
+                      id={FIELD_ID.category}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      options={CATEGORY_SELECT_OPTIONS}
+                      placeholder="분류 선택"
+                      required
+                      disabled={isPending}
+                      aria-invalid={!!fieldState.error}
+                      aria-describedby={
+                        fieldState.error ? getFieldMessageId(FIELD_ID.category) : undefined
+                      }
+                      className={styles.select}
+                    />
+                  </Field>
+                )}
+              />
+              <Controller
+                name="unit"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field
+                    label="단위"
+                    htmlFor={FIELD_ID.unit}
+                    error={fieldState.error?.message}
+                    isRequired
+                  >
+                    <Select
+                      id={FIELD_ID.unit}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      options={UNIT_SELECT_OPTIONS}
+                      placeholder="단위 선택"
+                      required
+                      disabled={isPending}
+                      aria-invalid={!!fieldState.error}
+                      aria-describedby={
+                        fieldState.error ? getFieldMessageId(FIELD_ID.unit) : undefined
+                      }
+                      className={styles.select}
+                    />
+                  </Field>
+                )}
+              />
+            </div>
+
+            <div className={styles.row}>
+              <Input
+                label="단가"
+                required
+                placeholder="42,000"
+                suffix="원"
+                autoComplete="off"
+                error={errors.unitPrice?.message}
+                {...registerTextField(form, 'unitPrice', { isNumber: true })}
+              />
+              <Input
+                label="안전재고 기본"
+                required
+                placeholder="20"
+                suffix={unit || undefined}
+                autoComplete="off"
+                error={errors.safetyStock?.message}
+                {...registerTextField(form, 'safetyStock', { isNumber: true })}
+              />
+            </div>
+
+            <Textarea
+              label="설명 · 메모"
+              placeholder="규격, 호환 차종 등"
+              error={errors.description?.message}
+              {...form.register('description')}
+            />
+          </fieldset>
 
           {error && !fieldError && (
             <p role="alert" className={modalStyles.error}>

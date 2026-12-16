@@ -22,6 +22,15 @@ export const form = style({
   marginTop: space.s8, // 설명과 첫 줄 사이
 })
 
+// 입력 칸 묶음: 등록 중 한 번에 막는 용도라 모양은 없음 (폼의 세로 배치를 그대로 따름)
+export const fields = style({
+  display: 'contents',
+  minWidth: 0,
+  margin: 0,
+  padding: 0,
+  border: 'none',
+})
+
 // 한 줄에 두 칸 (분류 + 단위, 단가 + 안전재고)
 export const row = style({
   display: 'grid',
