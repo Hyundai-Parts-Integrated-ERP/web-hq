@@ -6,6 +6,7 @@ const LARGE_SIZE_PX = 64
 const XLARGE_SIZE_PX = 112 // 마이페이지 프로필 카드
 const XLARGE_FONT_SIZE_PX = 40
 const CIRCLE_RADIUS_PERCENT = '50%' // 크기와 상관없이 원형
+const ICON_SIZE_PERCENT = '60%' // 사람 아이콘은 동그라미의 60% 크기
 
 const base = style({
   display: 'inline-flex',
@@ -37,4 +38,10 @@ export const image = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+})
+
+// 동그라미 크기에 비례 => 크기가 달라져도 같은 비율로 보임
+export const icon = style({
+  width: ICON_SIZE_PERCENT,
+  height: ICON_SIZE_PERCENT,
 })

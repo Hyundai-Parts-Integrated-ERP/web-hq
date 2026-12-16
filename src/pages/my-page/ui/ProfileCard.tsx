@@ -23,7 +23,7 @@ export default function ProfileCard({ myInfo }: Props) {
       <div className={styles.card}>
         <div className={styles.profileBody}>
           <div className={styles.profileSide}>
-            <Avatar name={myInfo.name} src={myInfo.profileImageUrl} size="xlarge" />
+            <Avatar src={myInfo.profileImageUrl} size="xlarge" />
             <p className={styles.profileName}>{myInfo.name}</p>
             <p className={styles.profileNumber}>{myInfo.employeeNumber}</p>
             <Badge tone="neutral">{ROLE_LABEL[myInfo.role]}</Badge>

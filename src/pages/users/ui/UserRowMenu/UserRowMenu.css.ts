@@ -70,9 +70,3 @@ globalStyle(`${item}[data-disabled] img`, {
 export const dangerItem = style({
   color: colors.coral,
 })
-
-// 비활성 항목 옆 이유 (예: "본인", "활성 상태")
-export const hint = style({
-  ...typography.label,
-  color: colors.textDisabled,
-})

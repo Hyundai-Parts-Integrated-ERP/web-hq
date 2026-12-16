@@ -7,12 +7,13 @@ import UserStatusModal, { type StatusAction } from '../UserStatusModal/UserStatu
 import { useQuery } from '@tanstack/react-query'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { userQueryOptions } from '../../api/usersQuery'
+import { userDetailQueryOptions, userQueryOptions } from '../../api/usersQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { useUserSearchParams } from '../../model/useUserSearchParams'
 import UserFilters from '../UserFilters'
 import UserTable from '../UserTable'
 import UserTableToolbar from '../UserTableToolbar'
+import UserDetailDrawer from '../UserDetailDrawer/UserDetailDrawer'
 import type { UserRowAction } from '../UserRowMenu/UserRowMenu'
 import type { AdminUserSummary } from '../../model/types'
 import * as styles from './UsersPage.css'
@@ -44,19 +45,30 @@ export default function UsersPage() {
   }, [isPageOutOfRange, lastPage, updateParams])
 
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
-  // 모달에 보여줄 사용자는 지금 목록에서 찾음 => 목록이 새로 고쳐지면 최신 정보가 보임
-  const statusChangeUser = data?.content.find(
+  // 모달에 보여줄 사용자는 지금 목록에서 먼저 찾음 => 목록이 새로 고쳐지면 최신 정보가 보임
+  const listStatusChangeUser = data?.content.find(
     (user) => user.employeeNumber === statusChange?.employeeNumber,
   )
-  // 대상 사용자가 새 목록에서 빠지면 작업도 끝냄 => 나중에 다시 목록에 나타나도 모달이 저절로 열리지 않게
-  if (statusChange && data && !isPlaceholderData && !statusChangeUser) setStatusChange(null)
+  // 목록에 없으면 상세에서 찾음 => 서랍에서 정지한 뒤 필터 때문에 목록에서 빠져도 정지 해제 모달이 열림
+  // 서랍이 이미 상세를 받아 둬서 보통은 다시 요청하지 않음
+  const { data: detailStatusChangeUser } = useQuery({
+    ...userDetailQueryOptions(statusChange?.employeeNumber ?? ''),
+    enabled: !!statusChange && !listStatusChangeUser,
+  })
+  const statusChangeUser = listStatusChangeUser ?? detailStatusChangeUser
 
   const [isAddOpen, setIsAddOpen] = useState(false)
 
   // 행 메뉴에서 고른 동작
   const [resetTarget, setResetTarget] = useState<ResetPasswordTarget | null>(null)
 
+  // 상세 서랍을 열어 둔 사용자
+  const [detailEmployeeNumber, setDetailEmployeeNumber] = useState<string | null>(null)
+
   const handleRowAction = (action: UserRowAction, user: AdminUserSummary) => {
+    if (action === 'detail') {
+      setDetailEmployeeNumber(user.employeeNumber)
+    }
     if (action === 'suspend' || action === 'activate') {
       setStatusChange({ action, employeeNumber: user.employeeNumber })
     }
@@ -94,6 +106,7 @@ export default function UsersPage() {
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
           onAction={handleRowAction}
+          activeEmployeeNumber={detailEmployeeNumber ?? undefined}
           renderToolbar={(selectedUsers) => (
             <UserTableToolbar
               totalElements={totalElements}
@@ -130,6 +143,14 @@ export default function UsersPage() {
         />
       )}
       {isAddOpen && <AddUserModal onClose={() => setIsAddOpen(false)} />}
+      {/* 서랍의 계정 관리 버튼도 행 메뉴와 같은 모달을 사용 => 모달이 서랍 위에 뜸 */}
+      {detailEmployeeNumber && (
+        <UserDetailDrawer
+          employeeNumber={detailEmployeeNumber}
+          onClose={() => setDetailEmployeeNumber(null)}
+          onAccountAction={handleRowAction}
+        />
+      )}
       {resetTarget && (
         <ResetPasswordModal user={resetTarget} onClose={() => setResetTarget(null)} />
       )}

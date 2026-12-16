@@ -5,7 +5,7 @@ import {
   type Updater,
   useTable,
 } from '@tanstack/react-table'
-import { type ReactNode, useState } from 'react'
+import { type MouseEvent, type ReactNode, useState } from 'react'
 import { Checkbox } from '../checkbox'
 import { Table, TableCell, TableHeaderCell, TableMessageRow, TableRow } from '../table'
 import { type DataTableColumns, dataTableFeatures } from './columns'
@@ -31,6 +31,23 @@ type Props<TData extends RowData> = {
   enableRowSelection?: boolean // 왼쪽 체크박스 칸
   renderRowActions?: (row: TData) => ReactNode // 오른쪽 끝 칸(행 메뉴 등)
   renderToolbar?: (selectedRows: TData[]) => ReactNode // 표 위의 줄(건수, 내보내기 등)
+  onRowClick?: (row: TData) => void // 줄 클릭 시 호출 (상세 열기 등)
+  activeRowId?: string // 지금 상세를 열어 둔 줄
+}
+
+// 줄 안의 버튼, 체크박스 등을 누른 경우는 줄 클릭으로 보지 않음
+const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, label, [role="checkbox"]'
+
+// 줄을 눌렀을 때 상세를 열지 판단
+// - 행 메뉴 항목처럼 줄 밖(Portal)에 그려진 요소를 누른 경우는 열지 않음
+//   => React는 Portal 안의 클릭도 컴포넌트 기준으로 줄까지 전달해서, 화면상 줄 밖이어도 줄 클릭으로 들어옴
+// - 체크박스, 행 메뉴 버튼을 누른 경우는 해당 버튼의 동작만 실행
+// - 글자를 드래그해서 선택한 경우(사번 복사 등)는 열지 않음
+function isRowClick(event: MouseEvent<HTMLTableRowElement>) {
+  const target = event.target
+  if (!(target instanceof Element) || !event.currentTarget.contains(target)) return false
+  if (target.closest(INTERACTIVE_SELECTOR)) return false
+  return !window.getSelection()?.toString()
 }
 
 // "name,desc" => [{ id: "name", desc: true }]
@@ -70,6 +87,8 @@ export default function DataTable<TData extends RowData>({
   enableRowSelection = false,
   renderRowActions,
   renderToolbar,
+  onRowClick,
+  activeRowId,
 }: Props<TData>) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const sorting = toSortingState(sort)
@@ -117,7 +136,17 @@ export default function DataTable<TData extends RowData>({
       return <TableMessageRow colSpan={columnCount}>{emptyMessage}</TableMessageRow>
 
     return rows.map((row) => (
-      <TableRow key={row.id} isSelected={row.getIsSelected()}>
+      <TableRow
+        key={row.id}
+        isSelected={row.getIsSelected()}
+        isActive={row.id === activeRowId}
+        // 새 목록을 받는 중에는 이전 목록의 줄을 열지 않음
+        onClick={
+          onRowClick && !isUpdating
+            ? (event) => isRowClick(event) && onRowClick(row.original)
+            : undefined
+        }
+      >
         {enableRowSelection && (
           <TableCell>
             <Checkbox

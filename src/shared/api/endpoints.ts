@@ -14,6 +14,7 @@ export const ENDPOINTS = {
     list: ADMIN_USER_BASE,
     create: ADMIN_USER_BASE,
     detail: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}`,
+    update: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}`, // 상세와 같은 주소, PATCH
     status: (employeeNumber: string) => `${ADMIN_USER_BASE}/${employeeNumber}/status`,
     resetPassword: (employeeNumber: string) =>
       `${ADMIN_USER_BASE}/${employeeNumber}/reset-password`,

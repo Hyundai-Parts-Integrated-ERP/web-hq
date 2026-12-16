@@ -67,11 +67,19 @@ function SortIcon({ direction }: { direction?: SortDirection }) {
 
 type RowProps = ComponentProps<'tr'> & {
   isSelected?: boolean // 체크박스로 고른 줄은 연파랑 배경
+  isActive?: boolean // 지금 상세를 열어 둔 줄 => 어떤 줄을 보고 있는지 표시
 }
 
-// 고른 줄이면 data-selected를 붙여서 CSS가 배경색을 바꿈
-export function TableRow({ isSelected = false, ...props }: RowProps) {
-  return <tr className={styles.row} data-selected={isSelected || undefined} {...props} />
+// 고른 줄, 열어 둔 줄이면 data 속성을 붙여서 CSS가 배경색을 바꿈
+export function TableRow({ isSelected = false, isActive = false, ...props }: RowProps) {
+  return (
+    <tr
+      className={styles.row}
+      data-selected={isSelected || undefined}
+      data-active={isActive || undefined}
+      {...props}
+    />
+  )
 }
 
 // 내용 칸

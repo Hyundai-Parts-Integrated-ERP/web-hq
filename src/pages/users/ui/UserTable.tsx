@@ -54,6 +54,7 @@ type Props = {
   onSortChange: (sort: string | undefined) => void // undefined면 주소에서 sort를 지워 기본 정렬
   onAction: (action: UserRowAction, user: AdminUserSummary) => void
   renderToolbar?: (selectedUsers: AdminUserSummary[]) => ReactNode // 표 위 줄 (건수, 내보내기)
+  activeEmployeeNumber?: string // 상세를 열어 둔 사용자
 }
 
 // 체크한 줄은 부모가 key를 바꾸면(페이지, 조건 변경) 자동으로 비워짐
@@ -66,6 +67,7 @@ export default function UserTable({
   onSortChange,
   onAction,
   renderToolbar,
+  activeEmployeeNumber,
 }: Props) {
   return (
     <DataTable
@@ -84,6 +86,9 @@ export default function UserTable({
         <UserRowMenu user={user} onAction={onAction} disabled={isUpdating} />
       )}
       renderToolbar={renderToolbar}
+      // 줄 클릭 시 상세 서랍을 엶 (행 메뉴의 상세와 같은 동작)
+      onRowClick={(user) => onAction('detail', user)}
+      activeRowId={activeEmployeeNumber}
     />
   )
 }
