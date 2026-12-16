@@ -38,6 +38,8 @@ export const ENDPOINTS = {
     stocks: `${INVENTORY_BASE}/stocks`,
     summary: `${INVENTORY_BASE}/stocks/summary`, // 화면 위 요약 수치 (최근 7일 조정 건수만 씀)
     item: (sku: string) => `${INVENTORY_BASE}/stocks/items/${sku}`, // 부품별 창고 재고 + 최근 이동 5건
+    movements: `${INVENTORY_BASE}/stock-movements`, // 재고 변동 이력
+    movementsExport: `${INVENTORY_BASE}/stock-movements/export`, // 변동 이력 CSV (최대 10,000행)
     stock: (sku: string, warehouseCode: string) =>
       `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}`, // 재고 한 건
     threshold: (sku: string, warehouseCode: string) =>
