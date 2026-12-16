@@ -18,11 +18,20 @@ export type Part = {
 export type PartStatusFilter = 'ACTIVE' | 'INACTIVE' | 'ALL'
 
 // 목록 검색 조건 (주소에 보관)
-// 서버 목록 API에 검색, 필터가 없어서 전체를 받은 뒤 화면에서 이 조건으로 거름
 export type PartSearchParams = {
   keyword?: string
   category?: string
   status: PartStatusFilter
+  page: number
+  size: number
+  sort: string
+}
+
+// 목록 API에 보내는 조건: 상태(활성/비활성/전체)는 서버에서 active(true/false/생략)로 받음
+export type PartListQuery = {
+  keyword?: string
+  category?: string
+  active?: boolean
   page: number
   size: number
   sort: string

@@ -1,29 +1,29 @@
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api, ENDPOINTS, type PageResponse } from '@/shared/api'
-import type { Part } from '../model/types'
-import { queryOptions } from '@tanstack/react-query'
+import type { Part, PartListQuery } from '../model/types'
 
+// 등록, 수정, 활성 변경 후 partsKeys.all 목록과 상세를 한 번에 새로 고침
 export const partsKeys = {
   all: ['parts'] as const,
-  list: () => [...partsKeys.all, 'list'] as const,
+  list: (query: PartListQuery) => [...partsKeys.all, 'list', query] as const,
   detail: (sku: string) => [...partsKeys.all, 'detail', sku] as const,
 }
 
-// 서버 최대 페이지 크기 => 검색, 필터가 없어서 일단 전체를 받아서 화면에서 거름
-// 추후에 추가 되면 반영 할 예정
-const PAGE_SIZE = 100
-
-async function getPartsPage(page: number) {
-  const { data } = await api.get<PageResponse<Part>>(ENDPOINTS.item.list, {
-    params: { page, size: PAGE_SIZE, sort: 'sku,asc' },
-  })
+async function getParts(query: PartListQuery) {
+  const { data } = await api.get<PageResponse<Part>>(ENDPOINTS.item.list, { params: query })
   return data
 }
 
-// 첫 페이지로 전체 페이지 수를 알고, 나머지 페이지는 한 번만 요청
-async function getAllParts() {
-  const firstPage = await getPartsPage(0)
+const EXPORT_PAGE_SIZE = 100 // 서버가 한 번에 주는 최대 개수
+
+// 내보내기용: 지금 조건의 모든 부품을 100개씩 나눠 받아 모음
+// 화면 캐시에는 넣지 않음 => 파일을 만들면 바로 버려짐
+export async function getAllParts(query: PartListQuery) {
+  const firstPage = await getParts({ ...query, page: 0, size: EXPORT_PAGE_SIZE })
   const restPages = await Promise.all(
-    Array.from({ length: firstPage.totalPages - 1 }, (_, index) => getPartsPage(index + 1)),
+    Array.from({ length: firstPage.totalPages - 1 }, (_, index) =>
+      getParts({ ...query, page: index + 1, size: EXPORT_PAGE_SIZE }),
+    ),
   )
   return [firstPage, ...restPages].flatMap((page) => page.content)
 }
@@ -33,10 +33,13 @@ async function getPart(sku: string) {
   return data
 }
 
-export const allPartsQueryOptions = queryOptions({
-  queryKey: partsKeys.list(),
-  queryFn: getAllParts,
-})
+// 페이지나 필터를 바꾸는 동안 이전 목록을 그대로 보여줘서 표가 깜빡거리는 것을 방지
+export const partsQueryOptions = (query: PartListQuery) =>
+  queryOptions({
+    queryKey: partsKeys.list(query),
+    queryFn: () => getParts(query),
+    placeholderData: keepPreviousData,
+  })
 
 export const partDetailQueryOptions = (sku: string) =>
   queryOptions({

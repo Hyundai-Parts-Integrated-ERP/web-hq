@@ -6,16 +6,20 @@ export const DEFAULT_PAGE_SIZE = 20
 export const DEFAULT_SORT = 'name,asc' // 기획: 부품명 오름차순
 export const DEFAULT_STATUS: PartStatusFilter = 'ACTIVE' // 기획: 활성만 먼저 보임
 
-// 분류: 서버에 분류 목록 API가 없음 => Figma 기준 고정 목록 (백엔드에 목록 제공 요청함)
+// 분류: 서버가 정한 8종, 서버가 주는 순서 그대로 (Swagger category enum과 같음)
+// 서버에 분류 목록 API(GET /items/categories)도 있지만 값이 고정이라 상수로 둠 => 화면을 열 때 요청 한 번 줄임
 export const CATEGORY_OPTIONS = [
   '엔진/오일',
-  '제동',
-  '전장',
-  '동력전달',
-  '현가·조향',
+  '엔진/필터',
   '점화',
+  '제동',
+  '현가·조향',
+  '동력전달',
+  '전장',
   '외장·기타',
 ]
+
+export const KEYWORD_MAX_LENGTH = 50 // 서버 검색어 최대 길이 (넘으면 400)
 
 // 단위: 서버는 10자 이내 자유 입력 => 자주 쓰는 단위만 고정
 export const UNIT_OPTIONS = ['EA', 'SET', 'L', 'BOX']

@@ -37,10 +37,12 @@ export const title = style({
 })
 
 // 필터 + 표 + 페이지를 담는 흰 카드
+// 첫 줄 "부품 N", 둘째 줄 왼쪽 필터 | 오른쪽 내보내기, 나머지 줄(표, 페이지)은 카드 폭을 꽉 채움
 export const card = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s16,
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  columnGap: space.s12,
+  rowGap: space.s16,
   padding: space.s24,
   borderRadius: radius.r16,
   backgroundColor: colors.surface,
@@ -70,14 +72,23 @@ export const filterSelect = style({
   width: FILTER_SELECT_WIDTH_PX,
   minWidth: FILTER_SELECT_WIDTH_PX, // Select 기본 최소 폭(160px)보다 좁게
   height: CONTROL_HEIGHT_PX,
+  // 검색창과 같은 채움형 (공통 Select는 테두리형이라 필터 줄에서만 덮어씀)
+  selectors: {
+    '&&': { borderColor: 'transparent', background: colors.tile },
+    '&&:hover:not(:disabled)': { borderColor: 'transparent', background: colors.secondary },
+    '&&[data-state="open"], &&:focus-visible': {
+      borderColor: colors.main,
+      background: colors.surface,
+    },
+  },
 })
 
-// 초기화, 새로고침 공통 모양
+// 초기화, 새로고침 공통 모양: 검색창과 같은 채움형 (테두리 없이 연한 회색 면)
 const controlButton = {
   height: CONTROL_HEIGHT_PX,
-  border: `1px solid ${colors.border}`,
+  border: 'none',
   borderRadius: radius.r8,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.tile,
   cursor: 'default', // 프로젝트 공통: 기본 커서
 } as const
 
@@ -87,7 +98,7 @@ export const resetButton = style({
   padding: `0 ${space.s16}`,
   color: colors.text2,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.sheet },
+    '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
@@ -101,13 +112,14 @@ export const iconButton = style({
   width: CONTROL_HEIGHT_PX, // 정사각형
   padding: 0,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.sheet },
+    '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&:disabled': { opacity: 0.5 }, // 불러오는 중
   },
 })
 
 // 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기
+// 필터 줄 오른쪽 (선택 개수, 내보내기)
 export const toolbar = style({
   display: 'flex',
   alignItems: 'center',
@@ -172,9 +184,9 @@ export const sizeSelect = style({
   padding: `0 ${space.s8} 0 ${space.s12}`,
 })
 
-// 부품코드: 눌러서 상세를 여는 칸이라 파란 글자 (기획: 부품코드 클릭 시 상세)
+// 부품코드: 사이드바와 같은 진한 남색 (기획: 부품코드 클릭 시 상세)
 export const skuCell = style({
-  color: colors.main,
+  color: colors.sidebar,
 })
 
 // 부품코드, 부품명: 한 줄 말줄임 (기획: 부품명 한 줄 말줄임)
@@ -188,4 +200,38 @@ export const ellipsis = style({
 // 단가, 안전재고: 머리글과 같은 왼쪽 정렬, 숫자 폭을 같게 해서 자릿수를 비교하기 쉽게
 export const numberCell = style({
   fontVariantNumeric: 'tabular-nums',
+})
+
+// 부품 표: 모든 칸의 제목과 값을 칸 가운데에 맞춤 (공통 표는 왼쪽 정렬)
+// display: contents => 감싸는 틀 없이 내보내기 줄, 표가 카드 격자에 바로 놓임 (내보내기를 필터 줄 오른쪽에 두기 위해)
+export const centeredTable = style({
+  display: 'contents',
+})
+
+globalStyle(`${centeredTable} th, ${centeredTable} td`, {
+  textAlign: 'center',
+})
+
+// 제목 뒤 정렬 화살표 자리(화살표 + 간격)만큼 왼쪽을 띄움
+// => 화살표까지 합쳐 가운데로 가면 제목 글자가 왼쪽으로 치우침 => 글자 자체가 칸 가운데에 오게 보정
+const SORT_ICON_SPACE_PX = 14
+
+// 전체 선택 체크박스는 제외 (정렬 버튼만)
+globalStyle(`${centeredTable} th button:not([role='checkbox'])`, {
+  marginLeft: SORT_ICON_SPACE_PX,
+})
+
+// 카드 격자 배치: 기본은 한 줄 전체 => 필터는 둘째 줄 왼쪽, 내보내기는 둘째 줄 오른쪽
+globalStyle(`${card} > *, ${centeredTable} > *`, {
+  gridColumn: '1 / -1',
+})
+
+globalStyle(`${card} ${filters}`, {
+  gridColumn: '1',
+  gridRow: '2',
+})
+
+globalStyle(`${card} ${toolbar}`, {
+  gridColumn: '2',
+  gridRow: '2',
 })

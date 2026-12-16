@@ -24,7 +24,7 @@ function toSize(value: string | null) {
 }
 
 // 검색 조건을 주소에 보관 => 새로고침, 뒤로 가기, 주소 공유를 해도 같은 목록이 보임
-// 나중에 서버가 검색, 필터를 지원하면 이 값을 그대로 API에 넘김
+// API에는 toPartListQuery로 바꿔서 넘김
 export function usePartSearchParams() {
   const [searchParams, setSearchParams] = useSearchParams()
 

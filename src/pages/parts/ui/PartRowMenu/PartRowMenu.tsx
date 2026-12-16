@@ -17,11 +17,12 @@ export type PartRowAction = 'detail' | 'deactivate' | 'activate'
 type Props = {
   part: Part
   onAction: (action: PartRowAction, part: Part) => void
+  disabled?: boolean // 새 목록을 받는 중 => 이전 목록의 부품에 작업하지 않게
 }
 
 // 줄 끝 ⋯ 버튼 => 상세, 비활성으로 바꾸기 / 다시 활성으로 (권한자만 보임)
 // 활성 부품에는 비활성만, 비활성 부품에는 다시 활성만 보여줌 (둘 중 하나만 할 수 있음)
-export default function PartRowMenu({ part, onAction }: Props) {
+export default function PartRowMenu({ part, onAction, disabled = false }: Props) {
   // 마우스로 열고 닫으면 ⋯ 버튼에 포커스 테두리가 남지 않게 (키보드로 열었을 때는 남김)
   const { triggerProps, onCloseAutoFocus } = useMenuCloseFocus()
 
@@ -45,6 +46,7 @@ export default function PartRowMenu({ part, onAction }: Props) {
       <DropdownMenu.Trigger
         className={styles.trigger}
         aria-label={`${part.name} 메뉴`}
+        disabled={disabled}
         {...triggerProps}
       >
         <img src={moreIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />

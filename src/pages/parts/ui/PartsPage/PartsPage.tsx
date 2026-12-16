@@ -6,11 +6,11 @@ import plusIcon from '@/shared/assets/icons/line/plus.svg'
 import { Button } from '@/shared/ui/button'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { allPartsQueryOptions } from '../../api/partsQuery'
+import { partDetailQueryOptions, partsQueryOptions } from '../../api/partsQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
-import { filterParts } from '../../model/filterParts'
 import { canManageParts } from '../../model/permission'
 import type { Part } from '../../model/types'
+import { toPartListQuery } from '../../model/toPartListQuery'
 import { usePartSearchParams } from '../../model/usePartSearchParams'
 import AddPartModal from '../AddPartModal/AddPartModal'
 import PartActiveModal, { type ActiveAction } from '../PartActiveModal'
@@ -36,13 +36,18 @@ export default function PartsPage() {
   const canManage = canManageParts(user?.role)
 
   const { params, updateParams, resetParams } = usePartSearchParams()
-  // 목록 API에 검색, 필터가 없어서 전체를 한 번 받은 뒤 조건은 화면에서 계산 => 조건을 바꿔도 다시 요청하지 않음
-  const { data: allParts, isPending, isError, isFetching, refetch } = useQuery(allPartsQueryOptions)
-  const { content, filtered, totalElements, totalPages } = filterParts(allParts ?? [], params)
+  // 검색, 필터, 정렬, 페이지는 서버가 처리
+  const query = toPartListQuery(params)
+  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useQuery(
+    partsQueryOptions(query),
+  )
+  const totalElements = data?.totalElements ?? 0
+  // 조건을 바꾼 뒤 새 목록이 오기 전까지는 이전 목록이 보임 => 그동안 선택, 작업, 내보내기, 페이지 이동을 막음
+  const isUpdating = isPlaceholderData
 
   // 지금 페이지가 결과 범위를 벗어나면 (마지막 페이지의 마지막 부품을 비활성으로 바꾼 경우 등) 마지막 페이지로
-  const lastPage = Math.max(totalPages - 1, 0)
-  const isPageOutOfRange = !!allParts && params.page > lastPage
+  const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
+  const isPageOutOfRange = !!data && !isPlaceholderData && params.page > lastPage
   useEffect(() => {
     // replace => 뒤로 가기를 눌렀을 때 범위 밖 페이지로 돌아가 다시 보정되는 반복을 막음
     if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
@@ -52,10 +57,16 @@ export default function PartsPage() {
   // 상세 서랍을 열어 둔 부품
   const [detailSku, setDetailSku] = useState<string | null>(null)
 
-  // 활성 변경 모달: 부품은 전체 목록에서 찾음 => 목록이 새로 고쳐지면 최신 정보(version)가 보임
-  // 전체를 받아 두므로 필터 때문에 화면에서 빠진 부품도 찾을 수 있음
+  // 활성 변경 모달: 부품은 지금 목록에서 먼저 찾음 => 목록이 새로 고쳐지면 최신 정보(version)가 보임
   const [activeChange, setActiveChange] = useState<ActiveChange | null>(null)
-  const activeChangePart = allParts?.find((part) => part.sku === activeChange?.sku)
+  const listActiveChangePart = data?.content.find((part) => part.sku === activeChange?.sku)
+  // 목록에 없으면 상세에서 찾음 => 서랍에서 비활성으로 바꾼 뒤 필터 때문에 목록에서 빠져도 다시 활성 모달이 열림
+  // 서랍이 이미 상세를 받아 둬서 보통은 다시 요청하지 않음
+  const { data: detailActiveChangePart } = useQuery({
+    ...partDetailQueryOptions(activeChange?.sku ?? ''),
+    enabled: !!activeChange && !listActiveChangePart,
+  })
+  const activeChangePart = listActiveChangePart ?? detailActiveChangePart
 
   const handleAction = (action: PartRowAction, part: Part) => {
     if (action === 'detail') setDetailSku(part.sku)
@@ -75,6 +86,11 @@ export default function PartsPage() {
       </header>
 
       <section className={styles.card}>
+        <h2 className={styles.summary}>
+          부품
+          <span className={styles.count}>{totalElements}</span>
+        </h2>
+
         <PartFilters
           params={params}
           onChange={updateParams}
@@ -86,16 +102,22 @@ export default function PartsPage() {
         <PartTable
           // 페이지나 조건이 바뀌면 체크한 줄을 비움
           key={JSON.stringify(params)}
-          parts={allParts ? content : undefined}
+          parts={data?.content}
           isPending={isPending}
           isError={isError}
+          isUpdating={isUpdating}
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
           onAction={handleAction}
           canManage={canManage}
           activeSku={detailSku ?? undefined}
           renderToolbar={(selectedParts) => (
-            <PartTableToolbar filteredParts={filtered} selectedParts={selectedParts} />
+            <PartTableToolbar
+              totalElements={totalElements}
+              selectedParts={selectedParts}
+              query={query}
+              isUpdating={isUpdating}
+            />
           )}
         />
 
@@ -104,8 +126,9 @@ export default function PartsPage() {
           <span className={styles.total}>총 {totalElements}건</span>
           <Pagination
             page={params.page}
-            totalPages={totalPages}
+            totalPages={data?.totalPages ?? 0}
             onPageChange={(page) => updateParams({ page })}
+            disabled={isUpdating}
           />
           <Select
             className={styles.sizeSelect}

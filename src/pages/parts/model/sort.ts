@@ -3,7 +3,7 @@ import type { SortDirection } from '@/shared/ui/table'
 import { DEFAULT_SORT } from './constants'
 import type { Part } from './types'
 
-// 기획: 액션을 뺀 모든 칸 정렬 가능 (화면에서 정렬함)
+// 기획: 액션을 뺀 모든 칸 정렬 가능 (서버 정렬 가능 필드에 모두 있음)
 const SORTABLE_FIELDS = [
   'sku',
   'name',

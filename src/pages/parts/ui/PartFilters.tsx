@@ -2,7 +2,7 @@ import refreshIcon from '@/shared/assets/icons/line/refresh.svg'
 import { useSearchKeyword } from '@/shared/lib'
 import { SearchInput } from '@/shared/ui/search-input'
 import { Select } from '@/shared/ui/select'
-import { CATEGORY_OPTIONS, STATUS_FILTER_LABEL } from '../model/constants'
+import { CATEGORY_OPTIONS, KEYWORD_MAX_LENGTH, STATUS_FILTER_LABEL } from '../model/constants'
 import type { PartSearchParams } from '../model/types'
 import type { PartSearchChanges } from '../model/usePartSearchParams'
 import * as styles from './PartsPage/PartsPage.css'
@@ -46,6 +46,7 @@ export default function PartFilters({ params, onChange, onReset, onRefresh, isRe
         className={styles.search}
         value={keyword}
         onChange={(event) => changeKeyword(event.target.value)}
+        maxLength={KEYWORD_MAX_LENGTH}
         placeholder="부품명, 부품코드 검색"
         aria-label="부품명 또는 부품코드 검색"
       />
