@@ -1,6 +1,7 @@
+import type { ExportFormat } from '@/shared/lib/export'
+import { ExportMenu } from '@/shared/ui/export-menu'
 import type { AdminUserSummary, UserSearchParams } from '../model/types'
-import { type ExportFormat, useExportUsers } from '../model/useExportUsers'
-import ExportMenu from './ExportMenu/ExportMenu'
+import { useExportUsers } from '../model/useExportUsers'
 import * as styles from './UsersPage/UsersPage.css'
 
 type Props = {
@@ -40,6 +41,7 @@ export default function UserTableToolbar({
         <ExportMenu
           totalCount={totalElements}
           selectedCount={selectedCount}
+          unit="명"
           isExporting={isPending}
           disabled={isUpdating || totalElements === 0}
           onExport={handleExport}
