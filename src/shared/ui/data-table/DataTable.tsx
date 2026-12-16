@@ -39,11 +39,14 @@ type Props<TData extends RowData> = {
 const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, label, [role="checkbox"]'
 
 // 줄을 눌렀을 때 상세를 열지 판단
+// - 행 메뉴 항목처럼 줄 밖(Portal)에 그려진 요소를 누른 경우는 열지 않음
+//   => React는 Portal 안의 클릭도 컴포넌트 기준으로 줄까지 전달해서, 화면상 줄 밖이어도 줄 클릭으로 들어옴
 // - 체크박스, 행 메뉴 버튼을 누른 경우는 해당 버튼의 동작만 실행
 // - 글자를 드래그해서 선택한 경우(사번 복사 등)는 열지 않음
 function isRowClick(event: MouseEvent<HTMLTableRowElement>) {
   const target = event.target
-  if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) return false
+  if (!(target instanceof Element) || !event.currentTarget.contains(target)) return false
+  if (target.closest(INTERACTIVE_SELECTOR)) return false
   return !window.getSelection()?.toString()
 }
 
