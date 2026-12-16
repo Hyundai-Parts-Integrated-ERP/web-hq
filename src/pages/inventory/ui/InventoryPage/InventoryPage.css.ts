@@ -245,6 +245,7 @@ export const skuButton = style({
 // 부품코드, 부품명: 한 줄 말줄임 (기획: 부품명 한 줄 말줄임)
 export const ellipsis = style({
   display: 'block',
+  maxWidth: '100%', // 가운데 정렬 칸에서도 칸 폭을 넘지 않게 => 넘으면 양쪽이 아니라 끝만 ...
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',

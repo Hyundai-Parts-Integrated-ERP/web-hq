@@ -37,6 +37,55 @@ export type StockItemWarehouse = {
   safetyStock: number | null
 }
 
+// 재고 이동의 원천: 구매 주문, 지점 주문, 재고 조정, 현장 출고, 현장 입고
+export type MovementSourceType =
+  'PURCHASE_ORDER' | 'SALES_ORDER' | 'ADJUSTMENT' | 'FIELD_OUTBOUND' | 'FIELD_INBOUND'
+
+// 재고 변동 이력 한 줄 (서버 StockMovementResponse) => 고치거나 지울 수 없는 기록
+export type StockMovement = {
+  id: number
+  occurredAt: string // 업무 발생 시각
+  recordedAt: string // 시스템 기록 시각
+  sku: string
+  itemName: string | null // 부품 정보가 없으면 null
+  unit: string | null
+  warehouseCode: string
+  warehouseName: string
+  type: MovementType
+  quantity: number // 증가는 양수, 감소는 음수
+  balanceAfter: number // 이동 후 현재고
+  sourceType: MovementSourceType
+  sourceNo: string | null // 원천 문서 번호 (PO-2026-0001 등), 조정은 없음
+  reasonCode: string | null
+  memo: string | null
+  performedBy: string // 처리자 사번
+  performedByName: string | null // User 서비스 연동 전까지 null
+}
+
+// 변동 이력 검색 조건 (주소에 보관), 날짜는 YYYY-MM-DD
+export type MovementSearchParams = {
+  keyword?: string
+  warehouseCode?: string
+  type?: MovementType // 없으면 전체
+  from: string
+  to: string
+  page: number
+  size: number
+  sort: string
+}
+
+// 변동 이력 API 조건: 창고, 유형은 콤마로 여러 개를 받음
+export type MovementListQuery = {
+  keyword?: string
+  warehouseCodes?: string
+  types?: MovementType
+  from: string
+  to: string
+  page: number
+  size: number
+  sort: string
+}
+
 type StockRecentMovement = {
   id: number
   occurredAt: string

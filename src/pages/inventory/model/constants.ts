@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/shared/ui/badge'
-import type { AdjustmentType, MovementType, StockStatus } from './types'
+import type { AdjustmentType, MovementSourceType, MovementType, StockStatus } from './types'
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50]
 export const DEFAULT_PAGE_SIZE = 20
@@ -30,6 +30,25 @@ export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {
   TRANSFER: '이동',
 }
 
+export const MOVEMENT_TYPES: MovementType[] = ['INBOUND', 'OUTBOUND', 'ADJUST', 'TRANSFER']
+
+// 유형 배지: 입고 파랑, 출고 주황, 조정 회색, 이동 연한 파랑
+export const MOVEMENT_TYPE_TONE: Record<MovementType, BadgeTone> = {
+  INBOUND: 'primary',
+  OUTBOUND: 'orange',
+  ADJUST: 'neutral',
+  TRANSFER: 'blue50',
+}
+
+// 사유·원천 칸의 원천 이름 (지점 주문은 입고, 출고에 따라 나눠 보여 줌)
+export const MOVEMENT_SOURCE_LABEL: Record<MovementSourceType, string> = {
+  PURCHASE_ORDER: '구매 입고',
+  SALES_ORDER: '지점 주문',
+  ADJUSTMENT: '재고 조정',
+  FIELD_OUTBOUND: '현장 출고',
+  FIELD_INBOUND: '현장 입고',
+}
+
 export const ADJUSTMENT_TYPE_LABEL: Record<AdjustmentType, string> = {
   INCREASE: '증가 (+)',
   DECREASE: '감소 (-)',
@@ -45,6 +64,16 @@ export const ADJUSTMENT_REASONS = [
   { value: 'DAMAGED', label: '파손' },
   { value: OTHER_REASON, label: '기타' },
 ]
+
+// 사유 코드 => 이름 (목록에 없는 코드는 코드 그대로 보여 줌)
+export const getReasonLabel = (reasonCode: string) =>
+  ADJUSTMENT_REASONS.find((reason) => reason.value === reasonCode)?.label ?? reasonCode
+
+// 재고 변동 이력 (기획 IV-03)
+export const MOVEMENT_PAGE_SIZE_OPTIONS = [20, 50, 100]
+export const MOVEMENT_DEFAULT_PAGE_SIZE = 50 // 서버 기본값과 같음
+export const MOVEMENT_DEFAULT_SORT = 'occurredAt,desc' // 서버 기본: 최신순
+export const MOVEMENT_MAX_RANGE_DAYS = 365 // 서버 조회 기간 최대
 
 export const ADJUSTMENT_QUANTITY_MAX = 1_000_000 // 서버 수량 최대값
 export const MEMO_MAX_LENGTH = 500
