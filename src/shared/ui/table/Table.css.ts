@@ -93,6 +93,8 @@ export const row = style({
     '&:hover': { background: colors.sheet }, // 마우스를 올린 줄 표시 => 긴 줄에서 눈으로 따라가기 쉬움
     // 체크한 줄 (TableRow의 isSelected) => hover보다 뒤에 둬서 선택 색이 우선
     '&[data-selected]': { background: colors.tint },
+    // 상세를 열어 둔 줄 => 체크한 줄과 같은 색 + 왼쪽 파란 선
+    '&[data-active]': { background: colors.tint, boxShadow: `inset 3px 0 0 ${colors.main}` },
   },
 })
 
