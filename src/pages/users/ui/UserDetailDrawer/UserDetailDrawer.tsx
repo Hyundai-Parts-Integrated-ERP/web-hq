@@ -340,8 +340,9 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
                   비밀번호 초기화
                 </Button>
                 {isSuspended ? (
+                  // 계정 정지와 같은 자리, 같은 모양에서 색만 바뀌도록 primaryWeak 사용
                   <Button
-                    variant="secondary"
+                    variant="primaryWeak"
                     size="medium"
                     onClick={() => onAccountAction('activate', user)}
                   >
