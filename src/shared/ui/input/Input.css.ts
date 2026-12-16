@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { colors, radius, space } from '@/shared/styles/tokens.css'
+import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 export const inputWrapper = style({
   position: 'relative',
@@ -22,7 +22,20 @@ export const input = style({
 
     //비밀번호 보기 버튼과 글자가 겹치지 않도록 설정
     [`${inputWrapper}:has(button) &`]: { paddingRight: 48 },
+    // 단위 글자와 숫자가 겹치지 않도록 설정
+    [`${inputWrapper}:has(span) &`]: { paddingRight: 56 },
   },
+})
+
+// 입력 칸 안 오른쪽 단위 (원, EA 등): 누르면 입력 칸이 눌리도록 마우스 이벤트를 넘김
+export const suffix = style({
+  ...typography.body,
+  position: 'absolute',
+  top: '50%',
+  right: space.s16,
+  transform: 'translateY(-50%)',
+  color: colors.text3,
+  pointerEvents: 'none',
 })
 
 export const toggle = style({

@@ -7,9 +7,10 @@ type Props = ComponentProps<'input'> & {
   label: string
   hint?: string
   error?: string
+  suffix?: string // 입력 칸 안 오른쪽 끝에 붙는 단위 (원, EA 등)
 }
 
-export default function Input({ label, hint, error, id, type = 'text', ...props }: Props) {
+export default function Input({ label, hint, error, suffix, id, type = 'text', ...props }: Props) {
   const autoId = useId()
   const inputId = id ?? autoId
 
@@ -27,6 +28,11 @@ export default function Input({ label, hint, error, id, type = 'text', ...props 
           aria-describedby={error || hint ? getFieldMessageId(inputId) : undefined}
           {...props}
         />
+        {suffix && (
+          <span className={styles.suffix} aria-hidden>
+            {suffix}
+          </span>
+        )}
         {isPassword && (
           <button
             type="button"
