@@ -21,12 +21,9 @@ export type Stock = {
   version: number // 재고 행이 아직 없으면 0 => 재고 조정의 expectedVersion으로 보냄
 }
 
-// 상단 요약 카드 (서버 StockSummaryResponse) => 행 수가 아니라 고유 부품 수
+// 재고 요약 (서버 StockSummaryResponse 중 화면에서 쓰는 값만)
 export type StockSummary = {
-  totalSku: number
-  lowStockCount: number
-  outOfStockCount: number
-  adjustmentCountLast7Days: number
+  adjustmentCountLast7Days: number // 최근 7일 재고 조정 건수 (본사는 전체, 지점은 자기 지점)
 }
 
 export type MovementType = 'INBOUND' | 'OUTBOUND' | 'ADJUST' | 'TRANSFER'
@@ -40,7 +37,7 @@ export type StockItemWarehouse = {
   safetyStock: number | null
 }
 
-export type StockRecentMovement = {
+type StockRecentMovement = {
   id: number
   occurredAt: string
   type: MovementType

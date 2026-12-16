@@ -36,7 +36,7 @@ export const ENDPOINTS = {
   },
   inventory: {
     stocks: `${INVENTORY_BASE}/stocks`,
-    summary: `${INVENTORY_BASE}/stocks/summary`,
+    summary: `${INVENTORY_BASE}/stocks/summary`, // 화면 위 요약 수치 (최근 7일 조정 건수만 씀)
     item: (sku: string) => `${INVENTORY_BASE}/stocks/items/${sku}`, // 부품별 창고 재고 + 최근 이동 5건
     stock: (sku: string, warehouseCode: string) =>
       `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}`, // 재고 한 건

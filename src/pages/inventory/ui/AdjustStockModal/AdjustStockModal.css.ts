@@ -1,8 +1,10 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
+import { field as fieldStyle } from '@/shared/ui/field/Field.css'
 
 const FORM_MODAL_WIDTH_PX = 560 // Figma IV-02 모달 폭
-const FIELD_HEIGHT_PX = 48 // 공통 Input 높이에 Select를 맞춤
+const FIELD_HEIGHT_PX = 48 // 공통 Input 높이에 Select, 부품 검색창을 맞춤
+const LABEL_GAP_PX = 12 // 문항 이름과 입력 칸 사이 (공통 Field는 8)
 const RESULT_MAX_HEIGHT_PX = 240 // 부품 검색 결과 목록 최대 높이
 
 // 입력 폼 모달: 왼쪽 정렬, 넓은 폭 (부품 추가 모달과 같은 방식)
@@ -17,8 +19,13 @@ export const content = style({
 export const form = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: space.s16,
+  gap: space.s20, // 문항 줄 사이
   marginTop: space.s8,
+})
+
+// 문항 이름과 입력 칸 사이를 조금 더 띄움 (부품, 조정 유형과 같은 간격)
+globalStyle(`${form} ${fieldStyle}`, {
+  gap: LABEL_GAP_PX,
 })
 
 // 입력 칸 묶음: 저장 중 한 번에 막는 용도라 모양은 없음
@@ -30,10 +37,10 @@ export const fields = style({
   border: 'none',
 })
 
-// 한 줄에 두 칸 (부품 + 창고, 수량 + 사유)
+// 한 줄에 두 칸 (부품 + 창고, 수량 + 사유): 두 칸 폭을 같게
 export const row = style({
   display: 'grid',
-  gridTemplateColumns: '3fr 2fr',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   gap: space.s12,
   alignItems: 'start',
 })
@@ -44,10 +51,11 @@ export const select = style({
   },
 })
 
-// 조정 유형: 가로로 나란히
+// 조정 유형: 모달 폭을 세 칸으로 똑같이 나눠 나란히 (칸마다 왼쪽 정렬)
 export const radioRow = style({
-  flexDirection: 'row',
-  gap: space.s20,
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  columnGap: space.s12,
 })
 
 // "현재 재고 | 값" 회색 상자
@@ -68,42 +76,6 @@ export const currentSub = style({
   ...typography.label,
   color: colors.text3,
 })
-
-// 조정 전 => 변동 => 조정 후 예상
-export const preview = style({
-  display: 'grid',
-  gridTemplateColumns: '1fr auto 1fr auto 1fr',
-  alignItems: 'center',
-  padding: space.s16,
-  borderRadius: radius.r12,
-  backgroundColor: colors.tile,
-  textAlign: 'center',
-  fontVariantNumeric: 'tabular-nums',
-})
-
-export const previewItem = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s4,
-})
-
-export const previewLabel = style({
-  ...typography.label,
-  color: colors.text3,
-})
-
-export const previewValue = style({
-  ...typography.bodyBold,
-  color: colors.text1,
-})
-
-export const previewArrow = style({
-  ...typography.body,
-  color: colors.text3,
-})
-
-export const increase = style({ color: colors.main })
-export const decrease = style({ color: colors.red })
 
 export const hint = style({
   ...typography.caption,
@@ -128,7 +100,7 @@ export const picker = style({
   position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  gap: space.s8,
+  gap: LABEL_GAP_PX,
 })
 
 export const pickerLabel = style({
@@ -136,9 +108,10 @@ export const pickerLabel = style({
   color: colors.text2,
 })
 
+// 공통 Field의 * 와 같은 모양 (간격, 코랄 빨강)
 export const required = style({
-  marginLeft: 2,
-  color: colors.red,
+  marginLeft: space.s4,
+  color: colors.coral,
 })
 
 // 고른 부품: 이름 + 코드 | 변경
@@ -149,8 +122,8 @@ export const picked = style({
   gap: space.s8,
   height: FIELD_HEIGHT_PX,
   padding: `0 ${space.s12} 0 ${space.s16}`,
-  border: `1px solid ${colors.border}`,
   borderRadius: radius.r8,
+  backgroundColor: colors.tile, // 다른 입력 칸과 같은 채움형
   minWidth: 0,
 })
 
@@ -166,6 +139,11 @@ export const pickerSearch = style({
   selectors: {
     '&&': { width: '100%' },
   },
+})
+
+// 공통 검색창(높이 40)을 옆 창고 선택과 같은 높이로
+globalStyle(`${pickerSearch} input`, {
+  height: FIELD_HEIGHT_PX,
 })
 
 // 검색 결과 목록 (검색창 바로 아래)

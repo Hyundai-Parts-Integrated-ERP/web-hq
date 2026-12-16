@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import dayjs from 'dayjs'
 import { Link } from 'react-router'
+import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { ROUTES } from '@/shared/config'
+import { formatDate, formatDateTime } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Drawer } from '@/shared/ui/drawer'
+import { Tooltip } from '@/shared/ui/tooltip'
 import { Table, TableCell, TableHeaderCell, TableMessageRow, TableRow } from '@/shared/ui/table'
 import { stockItemQueryOptions } from '../../api/inventoryQuery'
 import { MOVEMENT_TYPE_LABEL } from '../../model/constants'
@@ -12,10 +14,11 @@ import { formatChange, formatQuantity, formatSafetyStock } from '../../model/for
 import type { StockItemDetail, StockItemWarehouse } from '../../model/types'
 import type { AdjustTarget } from '../AdjustStockModal/AdjustStockModal'
 import type { ThresholdTarget } from '../ThresholdModal'
+import WarehouseRowMenu from '../WarehouseRowMenu/WarehouseRowMenu'
 import * as styles from './StockDetailDrawer.css'
 
-// 서랍 표는 좁아서 연도 없이 (Figma: 05-26 16:40), 최근 5건이라 연도가 없어도 구분됨
-const MOVEMENT_TIME_FORMAT = 'MM-DD HH:mm'
+const MORE_ICON_SIZE_PX = 14
+const MENU_COLUMN_WIDTH_PX = 48 // 줄 끝 ⋯ 메뉴 칸 (버튼 폭만큼)
 
 type Props = {
   sku: string
@@ -61,18 +64,6 @@ export default function StockDetailDrawer({
       }
       footer={
         <>
-          <div className={styles.links}>
-            {/* 기획: 부품코드로 부품 마스터, 재고 이력으로 이동 */}
-            <Link className={styles.link} to={`${ROUTES.parts}?keyword=${encodeURIComponent(sku)}`}>
-              부품 마스터에서 보기
-            </Link>
-            <Link
-              className={styles.link}
-              to={`${ROUTES.inventoryHistory}?keyword=${encodeURIComponent(sku)}`}
-            >
-              전체 이력 보기
-            </Link>
-          </div>
           <Button variant="secondary" size="medium" onClick={onClose}>
             닫기
           </Button>
@@ -86,7 +77,7 @@ export default function StockDetailDrawer({
       }
     >
       <p className={styles.summaryMeta}>
-        {detail.sku} · {detail.category} · {detail.unit}
+        <span className={styles.summarySku}>{detail.sku}</span> · {detail.category} · {detail.unit}
       </p>
 
       <WarehouseStockSection
@@ -104,6 +95,16 @@ export default function StockDetailDrawer({
       />
       <RecentMovementSection detail={detail} />
     </Drawer>
+  )
+}
+
+// 다른 화면으로 가는 작은 글자 링크 + > 아이콘
+function MoreLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link className={styles.moreLink} to={to}>
+      {children}
+      <img src={rightIcon} alt="" width={MORE_ICON_SIZE_PX} height={MORE_ICON_SIZE_PX} />
+    </Link>
   )
 }
 
@@ -136,10 +137,16 @@ function WarehouseStockSection({
 
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>
-        창고별 재고
-        <span className={styles.sectionCount}>{warehouses.length}곳</span>
-      </h3>
+      {/* 제목 오른쪽 "부품 마스터" => 이 부품의 마스터 정보 (기획: 부품코드 => 부품 마스터) */}
+      <div className={styles.sectionHeader}>
+        <h3 className={styles.sectionTitle}>
+          창고별 재고
+          <span className={styles.sectionCount}>{warehouses.length}곳</span>
+        </h3>
+        <MoreLink to={`${ROUTES.parts}?keyword=${encodeURIComponent(detail.sku)}`}>
+          부품 마스터
+        </MoreLink>
+      </div>
       <Table className={styles.table}>
         <thead>
           <tr>
@@ -147,7 +154,10 @@ function WarehouseStockSection({
             <TableHeaderCell>현재고</TableHeaderCell>
             <TableHeaderCell>가용</TableHeaderCell>
             <TableHeaderCell>안전재고</TableHeaderCell>
-            {canManage && <TableHeaderCell>작업</TableHeaderCell>}
+            {canManage && (
+              // className을 주면 공통 제목 칸 모양이 사라져서 폭은 style로
+              <TableHeaderCell style={{ width: MENU_COLUMN_WIDTH_PX }} aria-label="창고별 메뉴" />
+            )}
           </tr>
         </thead>
         <tbody>
@@ -167,27 +177,12 @@ function WarehouseStockSection({
                   <TableCell>{formatSafetyStock(warehouse.safetyStock)}</TableCell>
                   {canManage && (
                     <TableCell>
-                      <span className={styles.rowActions}>
-                        {/* 비활성 부품은 조정 불가, 안전재고는 설정 가능 (서버 기준) */}
-                        {itemActive && (
-                          <button
-                            type="button"
-                            className={styles.textButton}
-                            onClick={() => onAdjust(warehouse)}
-                            aria-label={`${warehouse.warehouseName} 재고 조정`}
-                          >
-                            조정
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className={styles.textButton}
-                          onClick={() => onEditThreshold(warehouse)}
-                          aria-label={`${warehouse.warehouseName} 안전재고 설정`}
-                        >
-                          안전재고
-                        </button>
-                      </span>
+                      <WarehouseRowMenu
+                        warehouseName={warehouse.warehouseName}
+                        canAdjust={itemActive}
+                        onAdjust={() => onAdjust(warehouse)}
+                        onEditThreshold={() => onEditThreshold(warehouse)}
+                      />
                     </TableCell>
                   )}
                 </TableRow>
@@ -210,9 +205,6 @@ function WarehouseStockSection({
           )}
         </tbody>
       </Table>
-      <p className={styles.hint}>
-        안전재고는 창고별 값이 있으면 그 값을, 없으면 부품 기본값을 씁니다.
-      </p>
     </section>
   )
 }
@@ -226,14 +218,20 @@ function RecentMovementSection({ detail }: { detail: StockItemDetail }) {
 
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>
-        최근 이동
-        <span className={styles.sectionCount}>{recentMovements.length}건</span>
-      </h3>
+      {/* 제목 오른쪽 "전체 보기" => 재고 변동 이력 (기획: 상세 => 이력) */}
+      <div className={styles.sectionHeader}>
+        <h3 className={styles.sectionTitle}>
+          최근 이동
+          <span className={styles.sectionCount}>{recentMovements.length}건</span>
+        </h3>
+        <MoreLink to={`${ROUTES.inventoryHistory}?keyword=${encodeURIComponent(detail.sku)}`}>
+          전체 이력
+        </MoreLink>
+      </div>
       <Table className={styles.table}>
         <thead>
           <tr>
-            <TableHeaderCell>일시</TableHeaderCell>
+            <TableHeaderCell>날짜</TableHeaderCell>
             <TableHeaderCell>구분</TableHeaderCell>
             <TableHeaderCell>창고</TableHeaderCell>
             <TableHeaderCell>수량</TableHeaderCell>
@@ -246,8 +244,11 @@ function RecentMovementSection({ detail }: { detail: StockItemDetail }) {
           ) : (
             recentMovements.map((movement) => (
               <TableRow key={movement.id}>
-                <TableCell title={dayjs(movement.occurredAt).format('YYYY-MM-DD HH:mm')}>
-                  {dayjs(movement.occurredAt).format(MOVEMENT_TIME_FORMAT)}
+                {/* 목록 표의 최근 이동일과 같이 날짜만, 시각은 마우스를 올리면 보임 */}
+                <TableCell>
+                  <Tooltip content={formatDateTime(movement.occurredAt)}>
+                    {formatDate(movement.occurredAt)}
+                  </Tooltip>
                 </TableCell>
                 <TableCell>{MOVEMENT_TYPE_LABEL[movement.type]}</TableCell>
                 <TableCell>{warehouseName(movement.warehouseCode)}</TableCell>

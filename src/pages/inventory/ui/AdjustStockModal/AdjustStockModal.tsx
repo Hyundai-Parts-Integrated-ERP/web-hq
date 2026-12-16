@@ -67,11 +67,17 @@ type Props = {
 
 // 저장 전에 막을 수량 문제 (기획: 음수 재고는 인라인 경고 + 저장 차단, 서버도 409로 막음)
 function getQuantityProblem(type: AdjustmentType, current: number, expected: number) {
-  if (expected < 0) return '조정 후 재고가 0보다 작아집니다. 수량을 확인해 주세요.'
+  if (expected < 0) return '조정 후 재고가 0보다 작아집니다.'
   if (type === 'PHYSICAL_COUNT' && expected === current) {
     return '현재 재고와 같습니다. 바뀌는 수량이 없으면 저장할 수 없습니다.'
   }
   return undefined
+}
+
+// 수량 칸 아래 한 줄: 입력하면 조정 후 재고와 변동량 (기획 IV-02 "조정 후 예상 재고")
+function getQuantityHint(current: number | undefined, expected: number | undefined, unit: string) {
+  if (current === undefined || expected === undefined) return undefined
+  return `조정 후 ${formatQuantity(expected)} ${unit} (${formatChange(expected - current)})`.trim()
 }
 
 // 재고 조정 모달 (기획 IV-02): ADMIN, HQ_MANAGER만 열 수 있음
@@ -181,13 +187,7 @@ export default function AdjustStockModal({ target, onClose }: Props) {
 
   return (
     <>
-      <Modal
-        open
-        onOpenChange={handleOpenChange}
-        title="재고 조정"
-        description="입출고 외 보정용입니다. 저장하면 바로 반영되고 재고 변동 이력에 남습니다."
-        className={styles.content}
-      >
+      <Modal open onOpenChange={handleOpenChange} title="재고 조정" className={styles.content}>
         <ModalClose asChild>
           <button
             type="button"
@@ -241,13 +241,15 @@ export default function AdjustStockModal({ target, onClose }: Props) {
               />
             </div>
 
-            <CurrentStock
-              stock={stock}
-              unit={unit}
-              isReady={!!sku && !!warehouseCode}
-              isFetching={isStockFetching}
-              isError={isStockError}
-            />
+            {/* 부품, 창고를 모두 고른 뒤에만 현재 재고 줄을 보여 줌 */}
+            {!!sku && !!warehouseCode && (
+              <CurrentStock
+                stock={stock}
+                unit={unit}
+                isFetching={isStockFetching}
+                isError={isStockError}
+              />
+            )}
 
             {/* 라디오 묶음은 label로 연결할 수 없어 묶음 이름(aria-labelledby)으로 연결 */}
             <div className={styles.picker}>
@@ -275,12 +277,9 @@ export default function AdjustStockModal({ target, onClose }: Props) {
                 suffix={unit || undefined}
                 inputMode="numeric"
                 autoComplete="off"
-                hint={
-                  adjustmentType === 'PHYSICAL_COUNT'
-                    ? '실사 보정은 실제로 센 수량을 입력합니다.'
-                    : undefined
-                }
-                error={errors.quantity?.message}
+                hint={getQuantityHint(stock?.currentQuantity, expected, unit)}
+                // 음수 재고, 변동 없음도 수량 칸 아래에 바로 (저장 버튼은 꺼짐)
+                error={errors.quantity?.message ?? quantityProblem}
                 {...register('quantity', {
                   // 입력하는 즉시 "1200" => "1,200"
                   onChange: (event) => {
@@ -316,13 +315,6 @@ export default function AdjustStockModal({ target, onClose }: Props) {
                 )}
               />
             </div>
-
-            <Preview
-              current={stock?.currentQuantity}
-              expected={expected}
-              unit={unit}
-              problem={quantityProblem}
-            />
 
             <Textarea
               label="메모"
@@ -373,15 +365,13 @@ export default function AdjustStockModal({ target, onClose }: Props) {
 type CurrentStockProps = {
   stock: Stock | undefined
   unit: string
-  isReady: boolean // 부품, 창고를 모두 골랐는지
   isFetching: boolean
   isError: boolean
 }
 
 // "현재 재고 | 값" (기획: 재고가 없는 조합은 0으로 보이고 신규 추가로 처리)
-function CurrentStock({ stock, unit, isReady, isFetching, isError }: CurrentStockProps) {
+function CurrentStock({ stock, unit, isFetching, isError }: CurrentStockProps) {
   const value = (() => {
-    if (!isReady) return '부품, 창고를 고르면 표시됩니다.'
     if (isError) return '현재 재고를 불러오지 못했습니다.'
     if (!stock) return isFetching ? '불러오는 중' : '-'
     return `${formatQuantity(stock.currentQuantity)} ${unit} (가용 ${formatQuantity(stock.availableQuantity)})`
@@ -392,55 +382,5 @@ function CurrentStock({ stock, unit, isReady, isFetching, isError }: CurrentStoc
       <span>현재 재고</span>
       <strong>{value}</strong>
     </div>
-  )
-}
-
-type PreviewProps = {
-  current: number | undefined
-  expected: number | undefined
-  unit: string
-  problem: string | undefined
-}
-
-// 조정 전 => 변동 => 조정 후 예상 (수량을 입력하는 즉시 계산)
-function Preview({ current, expected, unit, problem }: PreviewProps) {
-  const change = current !== undefined && expected !== undefined ? expected - current : undefined
-  // 늘면 파랑, 줄면 빨강
-  let changeClass = ''
-  if (change !== undefined && change > 0) changeClass = styles.increase
-  if (change !== undefined && change < 0) changeClass = styles.decrease
-  const show = (value: number | undefined) =>
-    value === undefined ? '-' : `${formatQuantity(value)} ${unit}`.trim()
-
-  return (
-    <>
-      <div className={styles.preview} aria-live="polite">
-        <div className={styles.previewItem}>
-          <span className={styles.previewLabel}>조정 전</span>
-          <span className={styles.previewValue}>{show(current)}</span>
-        </div>
-        <span className={styles.previewArrow} aria-hidden>
-          →
-        </span>
-        <div className={styles.previewItem}>
-          <span className={styles.previewLabel}>변동</span>
-          <span className={`${styles.previewValue} ${changeClass}`}>
-            {change === undefined ? '-' : formatChange(change)}
-          </span>
-        </div>
-        <span className={styles.previewArrow} aria-hidden>
-          →
-        </span>
-        <div className={styles.previewItem}>
-          <span className={styles.previewLabel}>조정 후 예상 재고</span>
-          <span className={styles.previewValue}>{show(expected)}</span>
-        </div>
-      </div>
-      {problem && (
-        <p role="alert" className={styles.fieldError}>
-          {problem}
-        </p>
-      )}
-    </>
   )
 }

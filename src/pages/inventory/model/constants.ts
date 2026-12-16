@@ -17,9 +17,10 @@ export const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
 }
 
 export const STOCK_STATUS_TONE: Record<StockStatus, BadgeTone> = {
-  NORMAL: 'success',
-  LOW: 'warning',
-  OUT: 'danger',
+  // 정상 연두, 부족 주황, 없음 빨강
+  NORMAL: 'lime',
+  LOW: 'orange',
+  OUT: 'coral',
 }
 
 export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {

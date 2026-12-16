@@ -17,7 +17,7 @@ const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100 // 서버는 1~100이 아니면 400
 const KEYWORD_MAX_LENGTH = 50
 const RECENT_MOVEMENT_COUNT = 5
-const ADJUSTMENT_DAYS = 7 // 요약 카드 "최근 7일 조정"
+const ADJUSTMENT_DAYS = 7 // 요약 "최근 7일 조정"
 const QUANTITY_MAX = 1_000_000
 const MEMO_MAX_LENGTH = 500
 const REASON_CODE_PATTERN = /^[A-Z_]+$/
@@ -319,7 +319,7 @@ export const inventoryHandlers = [
     })
   }),
 
-  // 요약: 행 수가 아니라 고유 부품 수
+  // 요약: 부품 수는 행 수가 아니라 고유 부품 수
   http.get(ENDPOINTS.inventory.summary, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
     const user = findUserByAccessToken(request)

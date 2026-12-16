@@ -1,8 +1,9 @@
 // 재고 표: 칸 정의만 하고 그리기, 정렬 버튼, 체크 선택은 공통 DataTable이 담당
 import { createContext, type ReactNode, use } from 'react'
-import { formatDateTime } from '@/shared/lib'
+import { formatDate, formatDateTime } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { createDataTableColumnHelper, DataTable } from '@/shared/ui/data-table'
+import { Tooltip } from '@/shared/ui/tooltip'
 import { STOCK_STATUS_LABEL, STOCK_STATUS_TONE } from '../model/constants'
 import { formatQuantity, formatSafetyStock } from '../model/format'
 import { getStockRowId } from '../model/stockRowId'
@@ -10,8 +11,6 @@ import type { Stock } from '../model/types'
 import * as styles from './InventoryPage/InventoryPage.css'
 
 const column = createDataTableColumnHelper<Stock>()
-
-const LAST_MOVED_AT_WIDTH_PX = 160
 
 // 부품코드 버튼이 쓰는 값: 칸 정의는 컴포넌트 밖에 한 번만 만들어서 props 대신 context로 넘김
 type StockTableActions = {
@@ -28,8 +27,9 @@ function SkuButton({ stock }: { stock: Stock }) {
       type="button"
       className={`${styles.skuButton} ${styles.ellipsis}`}
       title={stock.sku}
-      onClick={() => actions?.onOpenDetail(stock)}
-      disabled={actions?.isUpdating}
+      // 새 목록을 받는 동안 누르지 않게만 막음 (disabled면 글자가 회색으로 깜빡임)
+      onClick={() => !actions?.isUpdating && actions?.onOpenDetail(stock)}
+      aria-disabled={actions?.isUpdating}
     >
       {stock.sku}
     </button>
@@ -103,9 +103,12 @@ const COLUMNS = column.columns([
   }),
   column.accessor('lastMovedAt', {
     header: '최근 이동일',
-    // 날짜 + 시각이 잘리지 않는 폭 (나머지 칸은 남는 폭을 똑같이 나눔)
-    meta: { width: LAST_MOVED_AT_WIDTH_PX },
-    cell: ({ getValue }) => formatDateTime(getValue()),
+    // 목록은 날짜만, 마우스를 올리면 시각까지 (상세 서랍의 최근 이동도 같음)
+    cell: ({ getValue }) => {
+      const movedAt = getValue()
+      if (!movedAt) return '-'
+      return <Tooltip content={formatDateTime(movedAt)}>{formatDate(movedAt)}</Tooltip>
+    },
   }),
 ])
 

@@ -12,7 +12,7 @@ export function useAdjustStock(onSuccess: () => void) {
   return useMutation({
     mutationFn: adjustStock,
     // 기획: 성공하면 재고 현황으로 돌아가고 해당 재고를 갱신 + 토스트
-    // 목록, 요약, 상세를 다 받은 뒤 닫아야 닫히는 순간 바뀐 수량이 보임
+    // 목록, 상태별 개수, 요약, 상세를 다 받은 뒤 닫아야 닫히는 순간 바뀐 수량이 보임
     onSuccess: async (stock) => {
       await queryClient.invalidateQueries({ queryKey: inventoryKeys.all })
       onSuccess()

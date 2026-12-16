@@ -1,7 +1,7 @@
 import { api, ENDPOINTS } from '@/shared/api'
 import type { Stock } from '../model/types'
 
-export type UpdateThresholdRequest = {
+type UpdateThresholdRequest = {
   sku: string
   warehouseCode: string
   safetyStockOverride: number | null // null이면 창고별 값을 지우고 부품 기본값을 씀

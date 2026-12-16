@@ -3,9 +3,22 @@ import { colors, space, typography } from '@/shared/styles/tokens.css'
 
 // 제목 아래 "부품코드 · 분류 · 단위"
 export const summaryMeta = style({
-  ...typography.label,
+  ...typography.body,
   margin: 0,
-  color: colors.text3,
+  color: colors.text2,
+})
+
+// 부품코드는 이 부품을 찾는 기준이라 굵게, 분류와 단위는 보조 정보라 회색
+export const summarySku = style({
+  fontWeight: 700,
+  color: colors.text1,
+})
+
+// 섹션 제목 줄: 왼쪽 제목, 오른쪽 "부품 마스터 >", "전체 이력 >"
+export const sectionHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
 })
 
 export const section = style({
@@ -45,34 +58,9 @@ globalStyle(`${table} tr[data-total] td`, {
   fontWeight: 700,
 })
 
-export const quantityOut = style({ color: colors.red })
-export const quantityLow = style({ color: colors.amber })
-
-// 표 안 작업 버튼 (조정, 안전재고): 글자 버튼
-export const rowActions = style({
-  display: 'inline-flex',
-  gap: space.s8,
-})
-
-export const textButton = style({
-  ...typography.labelMedium,
-  padding: 0,
-  border: 'none',
-  background: 'none',
-  color: colors.main,
-  cursor: 'default', // 프로젝트 공통: 기본 커서
-  selectors: {
-    '&:hover': { textDecoration: 'underline' },
-    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
-  },
-})
-
-// 창고별 값으로 정한 안전재고 옆 표시
-export const overrideMark = style({
-  ...typography.caption,
-  marginLeft: space.s4,
-  color: colors.text3,
-})
+// 상태 배지 글자와 같은 색 (부족: 주황, 없음: 코랄)
+export const quantityOut = style({ color: colors.coral })
+export const quantityLow = style({ color: colors.orange })
 
 export const message = style({
   ...typography.body,
@@ -80,26 +68,17 @@ export const message = style({
   color: colors.text3,
 })
 
-export const hint = style({
-  ...typography.caption,
-  margin: 0,
+// "부품 마스터 >", "전체 이력 >": 작은 회색 글자 링크 (마우스를 올리면 파랑)
+export const moreLink = style({
+  ...typography.label,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: space.s4,
+  flexShrink: 0,
   color: colors.text3,
-})
-
-// 아래 버튼 줄 왼쪽: 다른 화면으로 가는 글자 링크
-export const links = style({
-  display: 'flex',
-  gap: space.s16,
-  marginRight: 'auto',
-  alignSelf: 'center',
-})
-
-export const link = style({
-  ...typography.labelMedium,
-  color: colors.main,
   textDecoration: 'none',
   selectors: {
-    '&:hover': { textDecoration: 'underline' },
+    '&:hover': { color: colors.main },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
   },
 })

@@ -9,7 +9,7 @@ import type {
   Warehouse,
 } from '../model/types'
 
-// 조정, 안전재고 설정 후 inventoryKeys.all로 목록, 요약, 상세를 한 번에 새로 고침
+// 조정, 안전재고 설정 후 inventoryKeys.all로 목록, 상태별 개수, 요약, 상세를 한 번에 새로 고침
 export const inventoryKeys = {
   all: ['inventory'] as const,
   list: (query: StockListQuery) => [...inventoryKeys.all, 'list', query] as const,

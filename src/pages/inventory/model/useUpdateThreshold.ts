@@ -9,7 +9,7 @@ export function useUpdateThreshold(onSuccess: () => void) {
 
   return useMutation({
     mutationFn: updateThreshold,
-    // 안전재고가 바뀌면 상태(정상, 부족)도 바뀔 수 있어 목록, 요약, 상세를 다시 받음
+    // 안전재고가 바뀌면 상태(정상, 부족)도 바뀔 수 있어 목록, 상태별 개수, 요약, 상세를 다시 받음
     onSuccess: async (stock) => {
       await queryClient.invalidateQueries({ queryKey: inventoryKeys.all })
       onSuccess()

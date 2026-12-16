@@ -4,18 +4,13 @@ import { useSearchKeyword } from '@/shared/lib'
 import { SearchInput } from '@/shared/ui/search-input'
 import { Select } from '@/shared/ui/select'
 import { warehousesQueryOptions } from '../api/inventoryQuery'
-import { KEYWORD_MAX_LENGTH, STOCK_STATUS_LABEL, STOCK_STATUSES } from '../model/constants'
+import { KEYWORD_MAX_LENGTH } from '../model/constants'
 import type { StockSearchParams } from '../model/types'
 import type { StockSearchChanges } from '../model/useStockSearchParams'
 import * as styles from './InventoryPage/InventoryPage.css'
 
 const ICON_SIZE_PX = 18
 const ALL = 'ALL'
-
-const STATUS_SELECT_OPTIONS = [
-  { value: ALL, label: '상태 전체' },
-  ...STOCK_STATUSES.map((status) => ({ value: status, label: STOCK_STATUS_LABEL[status] })),
-]
 
 // 지점 직원의 창고: 로그인 정보의 소속 창고 하나 (기획: 자기 지점 창고만, 다른 창고는 선택 불가)
 type BranchWarehouse = { code: string; name: string }
@@ -74,13 +69,6 @@ export default function StockFilters({
           onChange={(warehouseCode) => onChange({ warehouseCode })}
         />
       )}
-      <Select
-        value={params.status ?? ALL}
-        onValueChange={(status) => onChange({ status: status === ALL ? undefined : status })}
-        options={STATUS_SELECT_OPTIONS}
-        aria-label="상태 필터"
-        className={styles.filterSelect}
-      />
       <button type="button" className={styles.resetButton} onClick={handleReset}>
         초기화
       </button>

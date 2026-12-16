@@ -20,7 +20,15 @@ export const page = style({
 export const header = style({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between', // 오른쪽에 "재고 조정"
+  justifyContent: 'space-between', // 왼쪽 제목(+ 최근 7일 조정), 오른쪽 "재고 조정"
+})
+
+// 제목과 그 아래 최근 7일 조정 링크를 한 묶음으로
+export const titleGroup = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: space.s4,
 })
 
 export const title = style({
@@ -30,7 +38,7 @@ export const title = style({
 })
 
 // 필터 + 표 + 페이지를 담는 흰 카드
-// 첫 줄 "재고 N", 둘째 줄 왼쪽 필터 | 오른쪽 내보내기, 나머지 줄(표, 페이지)은 카드 폭을 꽉 채움
+// 첫 줄 상태 탭, 둘째 줄 왼쪽 필터 | 오른쪽 내보내기, 나머지 줄(표, 페이지)은 카드 폭을 꽉 채움
 export const card = style({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) auto',
@@ -132,18 +140,58 @@ export const toolbarError = style({
   color: colors.red,
 })
 
-// "재고 N"
-export const summary = style({
-  ...typography.section,
-  display: 'flex',
+// 상태 탭: 글자 + 숫자, 고른 탭만 글자 폭만큼 파랑 밑줄 + 파랑 글자
+// 제목 아래 작은 회색 글자 링크 => 버튼보다 눈에 덜 띄게 (재고 서랍의 "전체 이력 >"과 같은 모양)
+export const recentAdjustmentLink = style({
+  ...typography.label,
+  display: 'inline-flex',
   alignItems: 'center',
-  gap: COUNT_GAP_PX,
-  margin: 0,
-  color: colors.text1,
+  gap: space.s4,
+  flexShrink: 0,
+  color: colors.text3,
+  textDecoration: 'none',
+  selectors: {
+    '&:hover': { color: colors.main },
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+  },
 })
 
-export const count = style({
-  color: colors.main,
+export const recentAdjustmentPlaceholder = style({
+  height: typography.label.lineHeight,
+})
+
+export const recentAdjustmentCount = style({
+  fontWeight: 700,
+  color: colors.text1,
+  fontVariantNumeric: 'tabular-nums',
+})
+
+export const statusTabs = style({
+  display: 'flex',
+  gap: space.s24,
+})
+
+export const statusTab = style({
+  ...typography.bodyBold,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: COUNT_GAP_PX,
+  padding: `${space.s4} 0 ${space.s8}`,
+  border: 'none',
+  borderBottom: '2px solid transparent',
+  background: 'none',
+  color: colors.text3,
+  whiteSpace: 'nowrap',
+  cursor: 'default', // 프로젝트 공통: 기본 커서
+  selectors: {
+    '&:hover': { color: colors.text2 },
+    '&[data-state="active"]': { color: colors.main, borderBottomColor: colors.main },
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+  },
+})
+
+export const statusTabCount = style({
+  fontVariantNumeric: 'tabular-nums',
 })
 
 // 체크한 줄 수 => 이 수만큼만 내보냄
@@ -255,66 +303,6 @@ export const subText = style({
 })
 
 // 수량 강조: 없음(0)은 빨강, 안전재고 미만은 주황 글자
-export const quantityOut = style({ color: colors.red })
-export const quantityLow = style({ color: colors.amber })
-
-// 상단 요약 카드 4개 (기획 KPI 카드 4종)
-const KPI_CARD_MIN_HEIGHT_PX = 112
-
-export const kpiList = style({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  gap: space.s16,
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-})
-
-// 카드 전체가 버튼 (누르면 그 상태로 표를 거름)
-export const kpiCard = style({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: space.s8,
-  width: '100%',
-  minHeight: KPI_CARD_MIN_HEIGHT_PX,
-  padding: space.s20,
-  border: '2px solid transparent',
-  borderRadius: radius.r16,
-  backgroundColor: colors.surface,
-  font: 'inherit',
-  textAlign: 'left',
-  cursor: 'default', // 프로젝트 공통: 기본 커서
-  selectors: {
-    'button&:hover:not(:disabled)': { backgroundColor: colors.sheet },
-    'button&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
-    // 지금 표에 걸린 상태 카드
-    '&[aria-pressed="true"]': { borderColor: colors.main },
-  },
-})
-
-export const kpiLabel = style({
-  ...typography.labelMedium,
-  color: colors.text2,
-})
-
-export const kpiValue = style({
-  ...typography.title,
-  color: colors.text1,
-  fontVariantNumeric: 'tabular-nums',
-})
-
-export const kpiUnit = style({
-  ...typography.label,
-  marginLeft: space.s4,
-  color: colors.text3,
-})
-
-export const kpiHint = style({
-  ...typography.caption,
-  color: colors.text3,
-})
-
-// 부족, 없음 카드의 설명: 상태 배지와 같은 색
-export const kpiHintLow = style([kpiHint, { color: colors.amber }])
-export const kpiHintOut = style([kpiHint, { color: colors.red }])
+// 상태 배지 글자와 같은 색 (부족: 주황, 없음: 코랄)
+export const quantityOut = style({ color: colors.coral })
+export const quantityLow = style({ color: colors.orange })

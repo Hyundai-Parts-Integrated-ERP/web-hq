@@ -15,7 +15,8 @@ import { useStockSearchParams } from '../../model/useStockSearchParams'
 import AdjustStockModal, { type AdjustTarget } from '../AdjustStockModal/AdjustStockModal'
 import StockDetailDrawer from '../StockDetailDrawer/StockDetailDrawer'
 import StockFilters from '../StockFilters'
-import StockSummaryCards from '../StockSummaryCards'
+import RecentAdjustmentLink from '../RecentAdjustmentLink'
+import StockStatusTabs from '../StockStatusTabs'
 import StockTable from '../StockTable'
 import StockTableToolbar from '../StockTableToolbar'
 import ThresholdModal, { type ThresholdTarget } from '../ThresholdModal'
@@ -42,8 +43,9 @@ export default function InventoryPage() {
     stocksQueryOptions(query),
   )
   const totalElements = data?.totalElements ?? 0
-  // 새 목록을 받는 중 => 그동안 선택, 상세 열기, 내보내기, 페이지 이동을 막음
-  const isUpdating = isPlaceholderData || isFetching
+  // 조건이 바뀌어 새 목록을 받는 중 => 그동안 선택, 상세 열기, 내보내기, 페이지 이동을 막음
+  // 같은 조건을 다시 받는 중(저장 후, 창 복귀 등)은 표가 그대로라 막지 않음 => 버튼이 회색으로 깜빡이지 않게
+  const isUpdating = isPlaceholderData
 
   // 지금 페이지가 결과 범위를 벗어나면 (조정 후 상태 필터에서 빠진 경우 등) 마지막 페이지로
   const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
@@ -64,7 +66,11 @@ export default function InventoryPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>재고 현황</h1>
+        {/* 제목 아래 작은 링크: 최근 7일 조정 N건 > */}
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>재고 현황</h1>
+          <RecentAdjustmentLink />
+        </div>
         {canManage && (
           // 아이콘 모음에 연필 아이콘이 없어 글자만 (Figma는 연필 + 글자)
           <Button size="medium" onClick={() => setAdjustTarget({})}>
@@ -73,23 +79,20 @@ export default function InventoryPage() {
         )}
       </header>
 
-      <StockSummaryCards
-        status={params.status}
-        onStatusChange={(status) => updateParams({ status })}
-      />
-
       <section className={styles.card}>
-        <h2 className={styles.summary}>
-          재고
-          <span className={styles.count}>{totalElements}</span>
-        </h2>
+        {/* 첫 줄: 상태 탭 (숫자는 지금 검색어, 창고 조건 기준) */}
+        <StockStatusTabs
+          query={query}
+          status={params.status}
+          onStatusChange={(status) => updateParams({ status })}
+        />
 
         <StockFilters
           params={params}
           onChange={updateParams}
           onReset={resetParams}
           onRefresh={() => refetch()}
-          isRefreshing={isFetching}
+          isRefreshing={isFetching && !isPlaceholderData} // 새로고침 버튼을 누른 경우만
           branchWarehouse={branchWarehouse}
         />
 
