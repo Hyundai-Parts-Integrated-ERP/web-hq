@@ -79,13 +79,6 @@ export const buttonIcon = style({
   verticalAlign: 'middle',
 })
 
-// 버튼을 누를 수 없는 이유 (관리자 계정, 정지 상태)
-export const notice = style({
-  ...typography.caption,
-  margin: 0,
-  color: colors.text3,
-})
-
 export const message = style({
   ...typography.body,
   margin: 0,

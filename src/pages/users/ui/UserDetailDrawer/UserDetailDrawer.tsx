@@ -224,19 +224,9 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
         <form id={FORM_ID} onSubmit={handleSave} noValidate>
           {/* 관리자 계정은 서버가 수정을 막음 => fieldset disabled로 안의 칸, 버튼을 한 번에 막음 */}
           <fieldset className={styles.form} disabled={isAdmin}>
-            {isAdmin && (
-              <p className={styles.notice}>관리자 계정은 정보를 수정하거나 정지할 수 없습니다.</p>
-            )}
-
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>기본 정보</h3>
-              <Input
-                label="사번"
-                value={user.employeeNumber}
-                hint="사번은 바꿀 수 없습니다."
-                disabled
-                readOnly
-              />
+              <Input label="사번" value={user.employeeNumber} disabled readOnly />
               <div className={styles.row}>
                 <Input
                   label="이름"
@@ -309,7 +299,6 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
                     <Field
                       label="역할"
                       htmlFor={FIELD_ID.role}
-                      hint="다음 로그인부터 적용됩니다."
                       error={fieldState.error?.message}
                       isRequired
                     >
@@ -320,7 +309,9 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
                         options={roleOptions}
                         placeholder="역할 선택"
                         aria-invalid={!!fieldState.error}
-                        aria-describedby={getFieldMessageId(FIELD_ID.role)}
+                        aria-describedby={
+                          fieldState.error ? getFieldMessageId(FIELD_ID.role) : undefined
+                        }
                         className={styles.select}
                       />
                     </Field>
@@ -366,9 +357,6 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
                   </Button>
                 )}
               </div>
-              {isSuspended && (
-                <p className={styles.notice}>정지를 해제한 뒤 비밀번호를 초기화할 수 있습니다.</p>
-              )}
             </section>
           </fieldset>
         </form>

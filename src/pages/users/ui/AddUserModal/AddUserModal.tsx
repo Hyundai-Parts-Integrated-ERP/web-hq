@@ -263,7 +263,6 @@ function AddUserForm({ form, onSubmit, onCancel, isPending, error }: AddUserForm
             <Field
               label="역할"
               htmlFor={FIELD_ID.role}
-              hint={roleOptions.length === 0 ? '소속을 먼저 선택해 주세요.' : undefined}
               error={fieldState.error?.message}
               isRequired
             >
@@ -275,11 +274,7 @@ function AddUserForm({ form, onSubmit, onCancel, isPending, error }: AddUserForm
                 placeholder="역할 선택"
                 disabled={roleOptions.length === 0}
                 aria-invalid={!!fieldState.error}
-                aria-describedby={
-                  fieldState.error || roleOptions.length === 0
-                    ? getFieldMessageId(FIELD_ID.role)
-                    : undefined
-                }
+                aria-describedby={fieldState.error ? getFieldMessageId(FIELD_ID.role) : undefined}
                 className={styles.select}
               />
             </Field>
