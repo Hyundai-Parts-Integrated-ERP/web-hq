@@ -8,13 +8,13 @@ import { ROUTES } from '@/shared/config'
 import { AppLayout } from '@/widgets/app-layout'
 import GuestGuard from './guards/GuestGuard'
 import AuthGuard from './guards/AuthGuard'
+import { InventoryPage } from '@/pages/inventory'
 import { PartsPage } from '@/pages/parts'
 import { UsersPage } from '@/pages/users'
 import RoleGuard from './guards/RoleGuard'
 
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면
 const PREPARING_PATHS = [
-  ROUTES.inventory,
   ROUTES.inventoryHistory,
   ROUTES.warehouses,
   ROUTES.branchOrders,
@@ -39,6 +39,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.myPage, element: <MyPage /> },
           // 전원 조회 가능, 등록·수정·비활성은 화면 안에서 역할별로 막음
           { path: ROUTES.parts, element: <PartsPage /> },
+          // 전원 조회 가능 (지점은 자기 창고만), 조정·안전재고는 화면 안에서 역할별로 막음
+          { path: ROUTES.inventory, element: <InventoryPage /> },
           // 관리자 전용
           {
             element: <RoleGuard allowedRoles={['ADMIN']} />,
