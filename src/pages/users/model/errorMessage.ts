@@ -51,3 +51,23 @@ export function getCreateUserFieldError(error: unknown) {
 export function getCreateUserErrorMessage(error: unknown) {
   return CREATE_USER_ERROR_MESSAGE[getErrorCode(error)] ?? DEFAULT_ERROR_MESSAGE
 }
+
+// 사용자 정보 수정: 이메일 중복은 칸 아래, 나머지는 버튼 줄 위
+const UPDATE_USER_FIELD_ERROR: Record<string, { field: 'email'; message: string }> = {
+  DUPLICATE_EMAIL: { field: 'email', message: '이미 등록된 이메일입니다.' },
+}
+
+const UPDATE_USER_ERROR_MESSAGE: Record<string, string> = {
+  ...COMMON_ERROR_MESSAGE,
+  ROLE_TENANCY_MISMATCH: '역할과 소속이 맞지 않습니다. 다시 선택해 주세요.',
+  VALIDATION_ERROR: '입력값을 확인해 주세요.',
+  FORBIDDEN: '사용자 정보를 수정할 권한이 없습니다.',
+}
+
+export function getUpdateUserFieldError(error: unknown) {
+  return UPDATE_USER_FIELD_ERROR[getErrorCode(error)]
+}
+
+export function getUpdateUserErrorMessage(error: unknown) {
+  return UPDATE_USER_ERROR_MESSAGE[getErrorCode(error)] ?? DEFAULT_ERROR_MESSAGE
+}

@@ -251,6 +251,9 @@ const createUserSchema = z.object({
   workContext: z.enum(['DESK', 'MOBILE']),
 })
 
+// 정보 수정: 사번 없이 모든 항목을 함께 보냄 (서버 AdminUserUpdateRequest)
+const updateUserSchema = createUserSchema.omit({ employeeNumber: true })
+
 const changeUserStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED']),
 })
@@ -610,6 +613,46 @@ export const handlers = [
 
     const user = findUser(String(params.employeeNumber))
     if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+    return HttpResponse.json(toAdminUserDetail(user))
+  }),
+
+  // 정보 수정: 보낸 값으로 전체를 바꿈 (서버 규칙과 같음)
+  http.patch(ENDPOINTS.adminUser.update(':employeeNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = findAdmin(request)
+    if (error) return error
+
+    const body = updateUserSchema.safeParse(await request.json())
+    if (!body.success) return validationError()
+    const { role, tenancyCode, tenancyName, position, workContext, name } = body.data
+
+    const user = findUser(String(params.employeeNumber))
+    if (!user) return errorResponse(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+    if (user.role === 'ADMIN') {
+      return errorResponse(403, 'ADMIN_NOT_MODIFIABLE', '관리자 계정은 변경할 수 없습니다.')
+    }
+    if (role === 'ADMIN') return errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.')
+    const isHqRole = role === 'HQ_MANAGER' || role === 'HQ_STAFF'
+    if (isHqRole !== (tenancyCode === 'HQ')) {
+      return errorResponse(400, 'ROLE_TENANCY_MISMATCH', '역할과 소속이 일치하지 않습니다.')
+    }
+
+    // 이메일은 소문자로 저장, 나를 뺀 다른 사용자와 대소문자 구분 없이 중복 확인
+    const email = body.data.email.toLowerCase()
+    const isDuplicateEmail = users.some(
+      (other) => other !== user && other.email.toLowerCase() === email,
+    )
+    if (isDuplicateEmail)
+      return errorResponse(409, 'DUPLICATE_EMAIL', '이미 존재하는 이메일입니다.')
+
+    Object.assign(user, {
+      name,
+      email,
+      role,
+      workContext,
+      position: position || null,
+      ...(isHqRole ? HQ : { tenancyType: 'BRANCH', tenancyCode, tenancyName: tenancyName ?? '' }),
+    })
     return HttpResponse.json(toAdminUserDetail(user))
   }),
 
