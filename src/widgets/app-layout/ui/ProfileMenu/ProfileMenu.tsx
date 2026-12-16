@@ -30,7 +30,7 @@ export default function ProfileMenu({ user }: Props) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className={styles.trigger} {...triggerProps}>
-        <Avatar name={user.name} src={user.profileImageUrl} />
+        <Avatar src={user.profileImageUrl} />
         <span className={styles.userName}>{user.name}</span>
         <img src={downIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
       </DropdownMenu.Trigger>

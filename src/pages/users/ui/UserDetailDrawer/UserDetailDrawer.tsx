@@ -209,7 +209,7 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
         }
       >
         <div className={styles.summary}>
-          <Avatar name={user.name} size="large" />
+          <Avatar size="large" />
           <div className={styles.summaryText}>
             <p className={styles.summaryTitle}>
               {user.employeeNumber}
