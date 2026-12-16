@@ -42,7 +42,6 @@ export const header = style({
   flexShrink: 0,
   height: HEADER_HEIGHT_PX,
   padding: `0 ${space.s16} 0 ${space.s24}`,
-  borderBottom: `1px solid ${colors.divider}`,
 })
 
 export const title = style({
@@ -82,5 +81,4 @@ export const footer = style({
   gap: space.s8,
   flexShrink: 0,
   padding: `${space.s16} ${space.s24}`,
-  borderTop: `1px solid ${colors.divider}`,
 })
