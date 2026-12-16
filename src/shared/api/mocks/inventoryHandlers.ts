@@ -18,6 +18,11 @@ const MAX_PAGE_SIZE = 100 // 서버는 1~100이 아니면 400
 const KEYWORD_MAX_LENGTH = 50
 const RECENT_MOVEMENT_COUNT = 5
 const ADJUSTMENT_DAYS = 7 // 요약 "최근 7일 조정"
+const MOVEMENT_DEFAULT_PAGE_SIZE = 50 // 변동 이력은 서버 기본 50
+const MOVEMENT_DEFAULT_DAYS = 30 // from을 생략하면 to의 30일 전
+const MOVEMENT_MAX_RANGE_DAYS = 365
+const MOVEMENT_EXPORT_MAX_ROWS = 10_000
+const OLD_MOVEMENT_COUNT = 2 // 재고마다 한 달보다 오래된 이력 (6개월 조회용)
 const QUANTITY_MAX = 1_000_000
 const MEMO_MAX_LENGTH = 500
 const REASON_CODE_PATTERN = /^[A-Z_]+$/
@@ -34,6 +39,8 @@ const STOCK_MANAGER_ROLES = ['ADMIN', 'HQ_MANAGER']
 
 type StockStatus = 'NORMAL' | 'LOW' | 'OUT'
 type MovementType = 'INBOUND' | 'OUTBOUND' | 'ADJUST' | 'TRANSFER'
+type MovementSourceType =
+  'PURCHASE_ORDER' | 'SALES_ORDER' | 'ADJUSTMENT' | 'FIELD_OUTBOUND' | 'FIELD_INBOUND'
 
 type MockWarehouse = {
   code: string
@@ -64,9 +71,12 @@ type MockMovement = {
   type: MovementType
   quantity: number // 증가는 양수, 감소는 음수
   balanceAfter: number
+  sourceType: MovementSourceType
+  sourceNo: string | null
   reasonCode: string | null
   memo: string | null
   performedBy: string
+  recordedAt: string
 }
 
 // 권역 창고 5곳 + 지점 (사용자 mock의 지점 소속 코드와 같음), 비활성 지점 1곳
@@ -142,24 +152,110 @@ const BRANCH_PERFORMER: Record<string, string> = {
   'WH-BR-003': 'BR006',
 }
 
-const movements: MockMovement[] = stocks
-  .filter((stock) => stock.lastMovedAt !== null)
-  .map((stock, index) => {
-    const type = SEED_MOVEMENT_TYPES[index % SEED_MOVEMENT_TYPES.length]
-    const quantity = type === 'OUTBOUND' ? -((index % 3) + 1) : (index % 5) + 1
+const isBranchWarehouse = (code: string) => code.startsWith('WH-BR-')
+const SEED_REASONS = ['PHYSICAL_COUNT', 'DAMAGED'] as const
+const SEED_REASON_MEMO: Record<(typeof SEED_REASONS)[number], string> = {
+  PHYSICAL_COUNT: '월말 실사 차이',
+  DAMAGED: '박스 파손 확인',
+}
+
+type SeedSource = Pick<MockMovement, 'sourceType' | 'sourceNo' | 'reasonCode' | 'memo'>
+
+function seedSource(
+  type: MovementType,
+  isBranch: boolean,
+  documentNo: string,
+  reason: (typeof SEED_REASONS)[number],
+): SeedSource {
+  if (type === 'ADJUST') {
     return {
-      id: index + 1,
-      occurredAt: stock.lastMovedAt ?? '',
-      sku: stock.sku,
-      warehouseCode: stock.warehouseCode,
-      type,
-      quantity,
-      balanceAfter: stock.currentQuantity,
-      reasonCode: type === 'ADJUST' ? 'DAMAGED' : null,
-      memo: null,
-      performedBy: BRANCH_PERFORMER[stock.warehouseCode] ?? 'HQ001',
+      sourceType: 'ADJUSTMENT',
+      sourceNo: null,
+      reasonCode: reason,
+      memo: SEED_REASON_MEMO[reason],
     }
-  })
+  }
+  if (type === 'INBOUND' && isBranch) {
+    return {
+      sourceType: 'SALES_ORDER',
+      sourceNo: `SO-2026-${documentNo}`,
+      reasonCode: null,
+      memo: '지점 주문 도착',
+    }
+  }
+  if (type === 'INBOUND') {
+    return {
+      sourceType: 'PURCHASE_ORDER',
+      sourceNo: `PO-2026-${documentNo}`,
+      reasonCode: null,
+      memo: null,
+    }
+  }
+  if (isBranch) {
+    return { sourceType: 'FIELD_OUTBOUND', sourceNo: null, reasonCode: null, memo: '정비 사용' }
+  }
+  return {
+    sourceType: 'SALES_ORDER',
+    sourceNo: `SO-2026-${documentNo}`,
+    reasonCode: null,
+    memo: '지점 주문 출고',
+  }
+}
+
+// 유형과 창고에 맞는 원천: 본사 입고는 구매 주문, 지점 입고는 지점 주문 도착,
+// 본사 출고는 지점 주문 출고, 지점 출고는 정비 사용(현장 출고), 조정은 재고 조정
+function seedMovement(
+  index: number,
+  stock: MockStock,
+  type: MovementType,
+  occurredAt: string,
+): Omit<MockMovement, 'id'> {
+  const quantity = type === 'OUTBOUND' ? -((index % 3) + 1) : (index % 5) + 1
+  const isBranch = isBranchWarehouse(stock.warehouseCode)
+  const documentNo = String((index % 40) + 1).padStart(4, '0')
+  const reason = SEED_REASONS[index % SEED_REASONS.length]
+  const source = seedSource(type, isBranch, documentNo, reason)
+  return {
+    occurredAt,
+    recordedAt: occurredAt,
+    sku: stock.sku,
+    warehouseCode: stock.warehouseCode,
+    type,
+    quantity,
+    balanceAfter: Math.max(stock.currentQuantity - (index % 4), 0),
+    ...source,
+    performedBy: BRANCH_PERFORMER[stock.warehouseCode] ?? 'HQ001',
+  }
+}
+
+// 최근 이동 시각이 있는 재고마다 한 건 + 한 달보다 오래된 이력 몇 건 (입고, 출고, 조정이 섞이게)
+const movedStocks = stocks.filter((stock) => stock.lastMovedAt !== null)
+const movements: MockMovement[] = [
+  ...movedStocks.map((stock, index) =>
+    seedMovement(
+      index,
+      stock,
+      SEED_MOVEMENT_TYPES[index % SEED_MOVEMENT_TYPES.length],
+      stock.lastMovedAt ?? '',
+    ),
+  ),
+  ...movedStocks.flatMap((stock, index) =>
+    Array.from({ length: OLD_MOVEMENT_COUNT }, (_, order) => {
+      const seed = index * OLD_MOVEMENT_COUNT + order
+      const occurredAt = SEED_BASE_TIME.subtract(15 + ((seed * 17) % 150), 'day')
+        .add(seed % 8, 'hour')
+        .format()
+      return seedMovement(
+        seed,
+        stock,
+        SEED_MOVEMENT_TYPES[(seed + 1) % SEED_MOVEMENT_TYPES.length],
+        occurredAt,
+      )
+    }),
+  ),
+]
+  .toSorted((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+  .map((movement, index) => ({ id: index + 1, ...movement }))
 
 let nextMovementId = movements.length + 1
 
@@ -209,6 +305,71 @@ function toStockResponse(stock: MockStock) {
     lastMovedAt: stock.lastMovedAt,
     version: stock.version,
   }
+}
+
+// 서버 StockMovementResponse 형식
+function toMovementResponse(movement: MockMovement) {
+  const item = findItem(movement.sku)
+  return {
+    ...movement,
+    itemName: item?.name ?? null,
+    unit: item?.unit ?? null,
+    warehouseName: findWarehouse(movement.warehouseCode)?.name ?? movement.warehouseCode,
+    performedByName: null, // 서버도 User 서비스 연동 전까지 null
+  }
+}
+
+const MOVEMENT_TYPE_VALUES: MovementType[] = ['INBOUND', 'OUTBOUND', 'ADJUST', 'TRANSFER']
+
+// 변동 이력 목록, 내보내기 공통 조건: 잘못된 값이면 null (=> 400)
+function filterMovements(viewer: Viewer, params: URLSearchParams) {
+  const keyword = params.get('keyword')?.trim().toLowerCase() ?? ''
+  if (keyword.length > KEYWORD_MAX_LENGTH) return null
+  const sku = params.get('sku')
+  const sourceNo = params.get('sourceNo')
+  const warehouseCodes = params.get('warehouseCodes')?.split(',').filter(Boolean) ?? []
+  const types = params.get('types')?.split(',').filter(Boolean) ?? []
+  if (types.some((type) => !MOVEMENT_TYPE_VALUES.includes(type as MovementType))) return null
+
+  const to = params.get('to') ? dayjs(params.get('to')) : dayjs()
+  const from = params.get('from')
+    ? dayjs(params.get('from'))
+    : to.subtract(MOVEMENT_DEFAULT_DAYS, 'day')
+  if (!from.isValid() || !to.isValid() || from.isAfter(to)) return null
+  if (to.diff(from, 'day') > MOVEMENT_MAX_RANGE_DAYS) return null
+
+  const [field, direction = 'asc'] = (params.get('sort') ?? 'occurredAt,desc').split(',')
+  if (field !== 'occurredAt') return null
+  const sign = direction.toLowerCase() === 'desc' ? -1 : 1
+
+  // 양 끝 날짜 포함
+  const start = from.startOf('day')
+  const end = to.endOf('day')
+  return movements
+    .filter(
+      (movement) =>
+        canView(viewer, movement.warehouseCode) &&
+        (!keyword || movement.sku.toLowerCase().includes(keyword)) &&
+        (!sku || movement.sku === sku) &&
+        (!sourceNo || movement.sourceNo === sourceNo) &&
+        (warehouseCodes.length === 0 || warehouseCodes.includes(movement.warehouseCode)) &&
+        (types.length === 0 || types.includes(movement.type)) &&
+        !dayjs(movement.occurredAt).isBefore(start) &&
+        !dayjs(movement.occurredAt).isAfter(end),
+    )
+    .toSorted((a, b) => sign * (a.occurredAt.localeCompare(b.occurredAt) || a.id - b.id))
+}
+
+const MOVEMENT_TYPE_CSV: Record<MovementType, string> = {
+  INBOUND: '입고',
+  OUTBOUND: '출고',
+  ADJUST: '조정',
+  TRANSFER: '이동',
+}
+
+const csvCell = (value: string | number | null) => {
+  const text = value === null ? '' : String(value)
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
 // 재고 행이 없는 부품, 창고 조합: 수량 0, version 0 (행을 만들지는 않음)
@@ -339,6 +500,64 @@ export const inventoryHandlers = [
           canView(user, movement.warehouseCode) &&
           dayjs(movement.occurredAt).isAfter(since),
       ).length,
+    })
+  }),
+
+  // 재고 변동 이력: 기간, 부품코드, 창고, 유형으로 거른 뒤 발생 시각순 + 페이지
+  http.get(ENDPOINTS.inventory.movements, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const params = new URL(request.url).searchParams
+    const page = Number(params.get('page') ?? 0)
+    const size = Number(params.get('size') ?? MOVEMENT_DEFAULT_PAGE_SIZE)
+    if (!Number.isInteger(size) || size < 1 || size > MAX_PAGE_SIZE) return validationError()
+    const filtered = filterMovements(user, params)
+    if (!filtered) return validationError()
+
+    return HttpResponse.json({
+      content: filtered.slice(page * size, (page + 1) * size).map(toMovementResponse),
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages: Math.ceil(filtered.length / size),
+    })
+  }),
+
+  // 변동 이력 CSV: 목록과 같은 조건, 10,000행을 넘으면 거절, 한글이 깨지지 않게 BOM
+  http.get(ENDPOINTS.inventory.movementsExport, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+
+    const filtered = filterMovements(user, new URL(request.url).searchParams)
+    if (!filtered) return validationError()
+    if (filtered.length > MOVEMENT_EXPORT_MAX_ROWS) {
+      return errorResponse(400, 'EXPORT_TOO_LARGE', '내보낼 행이 너무 많습니다.')
+    }
+
+    const header = '발생일시,SKU,부품명,단위,창고,유형,수량,잔량,원천,원천번호,작업자'
+    const rows = filtered.map((movement) => {
+      const response = toMovementResponse(movement)
+      return [
+        dayjs(movement.occurredAt).format('YYYY-MM-DD HH:mm'),
+        movement.sku,
+        response.itemName,
+        response.unit,
+        response.warehouseName,
+        MOVEMENT_TYPE_CSV[movement.type],
+        movement.quantity,
+        movement.balanceAfter,
+        movement.sourceType,
+        movement.sourceNo,
+        movement.performedBy,
+      ]
+        .map(csvCell)
+        .join(',')
+    })
+    return new HttpResponse(`\uFEFF${[header, ...rows].join('\n')}`, {
+      headers: { 'Content-Type': 'text/csv; charset=UTF-8' },
     })
   }),
 
@@ -502,9 +721,12 @@ export const inventoryHandlers = [
       type: 'ADJUST',
       quantity: change,
       balanceAfter: after,
+      sourceType: 'ADJUSTMENT',
+      sourceNo: null,
       reasonCode,
       memo: memo?.trim() || null,
       performedBy: user.employeeNumber,
+      recordedAt: occurredAt,
     }
     nextMovementId += 1
     movements.push(movement)
