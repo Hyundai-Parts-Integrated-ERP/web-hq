@@ -16,6 +16,8 @@ const base = style({
 export const badge = styleVariants({
   primary: [base, { backgroundColor: colors.tint, color: colors.main }],
   success: [base, { backgroundColor: colors.greenTint, color: colors.green }],
+  // 연두 면 + 진한 초록 글자 (재고 정상)
+  lime: [base, { backgroundColor: colors.limeTint, color: colors.lime }],
   warning: [base, { backgroundColor: colors.amberTint, color: colors.amber }],
   danger: [base, { backgroundColor: colors.redTint, color: colors.red }],
   coral: [base, { backgroundColor: colors.redTint, color: colors.coral }],

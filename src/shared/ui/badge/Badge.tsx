@@ -4,6 +4,7 @@ import * as styles from './Badge.css'
 export type BadgeTone =
   | 'primary'
   | 'success'
+  | 'lime'
   | 'warning'
   | 'danger'
   | 'coral'
