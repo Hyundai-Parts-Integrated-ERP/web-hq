@@ -30,6 +30,7 @@ const base = style({
 })
 
 // primary: 주 행동 / dark: 강조 / navy: 로그인 / outline: 보조 행동 / secondary: 취소, 닫기
+// dangerWeak: 되돌리기 어려운 동작 (계정 정지 등) => 연한 빨강 면 + 빨간 글자
 export const button = styleVariants({
   primary: [
     base,
@@ -84,6 +85,16 @@ export const button = styleVariants({
       color: colors.text2,
       selectors: {
         '&:hover:not(:disabled)': { background: colors.tile },
+      },
+    },
+  ],
+  dangerWeak: [
+    base,
+    {
+      background: colors.redTint,
+      color: colors.red,
+      selectors: {
+        '&:hover:not(:disabled)': { background: darken(colors.redTint, 5) },
       },
     },
   ],
