@@ -5,6 +5,7 @@ const HEADER_HEIGHT_PX = 40 // 제목 줄 높이 (필터 Select, 검색창과 �
 const ROW_HEIGHT_PX = 48 // 내용 줄 높이 (배지, 체크박스가 들어가도 답답하지 않은 높이)
 const SORT_ICON_GAP_PX = 2 // 제목 글자와 정렬 화살표 사이
 const MESSAGE_PADDING_PX = 48 // 불러오는 중, 결과 없음 안내의 위아래 여백
+const ACTIVE_ROW_BAR_PX = 3 // 상세를 열어 둔 줄 왼쪽 파란 선 두께
 
 // 표 폭에 따라 글자와 칸 여백을 줄이는 기준 (창 폭이 아니라 표를 감싼 틀의 폭 기준)
 // 칸이 좁아져도 긴 내용(지점명, 날짜, 배지)이 ...으로 잘리지 않게 단계적으로 축소
@@ -94,7 +95,10 @@ export const row = style({
     // 체크한 줄 (TableRow의 isSelected) => hover보다 뒤에 둬서 선택 색이 우선
     '&[data-selected]': { background: colors.tint },
     // 상세를 열어 둔 줄 => 체크한 줄과 같은 색 + 왼쪽 파란 선
-    '&[data-active]': { background: colors.tint, boxShadow: `inset 3px 0 0 ${colors.main}` },
+    '&[data-active]': {
+      background: colors.tint,
+      boxShadow: `inset ${ACTIVE_ROW_BAR_PX}px 0 0 ${colors.main}`,
+    },
   },
 })
 

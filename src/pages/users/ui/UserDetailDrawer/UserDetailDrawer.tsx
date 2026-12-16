@@ -39,7 +39,7 @@ const FIELD_ID = {
 } as const
 
 // 서랍에서 고를 수 있는 계정 관리 동작 (상세는 이미 열려 있어서 제외)
-export type AccountAction = Exclude<UserRowAction, 'detail'>
+type AccountAction = Exclude<UserRowAction, 'detail'>
 
 type Props = {
   employeeNumber: string
