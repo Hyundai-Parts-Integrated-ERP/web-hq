@@ -1,5 +1,6 @@
 import type { AdminUserSummary, UserSearchParams } from '../model/types'
 import { type ExportFormat, useExportUsers } from '../model/useExportUsers'
+import ExportMenu from './ExportMenu/ExportMenu'
 import * as styles from './UsersPage/UsersPage.css'
 
 type Props = {
@@ -9,7 +10,7 @@ type Props = {
   isUpdating: boolean // 새 목록을 받는 중 => 이전 조건으로 내보내지 않게
 }
 
-// 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기 버튼
+// 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기 메뉴
 // 체크 선택 상태는 표 안에 있어서 표가 이 줄을 그려 줌 (renderToolbar)
 export default function UserTableToolbar({
   totalElements,
@@ -17,13 +18,10 @@ export default function UserTableToolbar({
   params,
   isUpdating,
 }: Props) {
-  const { mutate, isPending, variables, isError } = useExportUsers()
+  const { mutate, isPending, isError } = useExportUsers()
   const selectedCount = selectedUsers.length
 
   const handleExport = (format: ExportFormat) => mutate({ format, selectedUsers, params })
-  // 누른 버튼에만 "내보내는 중" 표시
-  const getLabel = (format: ExportFormat, label: string) =>
-    isPending && variables?.format === format ? '내보내는 중...' : label
 
   return (
     <div className={styles.toolbar}>
@@ -39,22 +37,13 @@ export default function UserTableToolbar({
             내보내지 못했습니다. 잠시 후 다시 시도해 주세요.
           </p>
         )}
-        <button
-          type="button"
-          className={styles.resetButton}
-          onClick={() => handleExport('csv')}
-          disabled={isPending || isUpdating || totalElements === 0}
-        >
-          {getLabel('csv', 'CSV 내보내기')}
-        </button>
-        <button
-          type="button"
-          className={styles.resetButton}
-          onClick={() => handleExport('excel')}
-          disabled={isPending || isUpdating || totalElements === 0}
-        >
-          {getLabel('excel', '엑셀 다운로드')}
-        </button>
+        <ExportMenu
+          totalCount={totalElements}
+          selectedCount={selectedCount}
+          isExporting={isPending}
+          disabled={isUpdating || totalElements === 0}
+          onExport={handleExport}
+        />
       </div>
     </div>
   )
