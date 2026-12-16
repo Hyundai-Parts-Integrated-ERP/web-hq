@@ -34,7 +34,12 @@ export const userInfoSchema = z.object({
     .max(EMAIL_MAX_LENGTH, `${EMAIL_MAX_LENGTH}자까지 입력할 수 있습니다.`)
     // 앞의 검사를 모두 통과했을 때만 형식 검사 => 빈 칸에 형식 오류가 같이 뜨지 않음
     .pipe(z.email('이메일 형식이 올바르지 않습니다.')),
-  tenancyCode: z.string({ error: '소속을 선택해 주세요.' }).min(1, '소속을 선택해 주세요.'),
+  tenancyCode: z
+    .string({ error: '소속을 선택해 주세요.' })
+    .min(1, '소속을 선택해 주세요.')
+    // 선택 목록에 없는 소속(목록에 아직 없는 지점 등) => 요청 전에 막고 칸 아래에 안내
+    // toTenancyRequest가 오류를 던져서 아무 안내 없이 저장이 끝나는 것을 방지
+    .refine((code) => !code || !!findTenancy(code), '소속을 다시 선택해 주세요.'),
   role: z.enum(CREATABLE_ROLES, { error: '역할을 선택해 주세요.' }),
   position: z.string().optional(),
 })
