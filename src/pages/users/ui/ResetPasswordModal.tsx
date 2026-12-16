@@ -1,12 +1,11 @@
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
-import { Modal, ModalClose } from '@/shared/ui/modal'
+import { confirmModalStyles as modalStyles, Modal, ModalClose } from '@/shared/ui/modal'
 import { getResetPasswordErrorMessage } from '../model/errorMessage'
 import type { AdminUserSummary } from '../model/types'
 import { useResetUserPassword } from '../model/useResetUserPassword'
 import TemporaryPassword from './TemporaryPassword/TemporaryPassword'
 // 확인 모달 공통 모양(가운데 정렬, X 버튼, 버튼 줄)은 정지 모달과 같이 씀
-import * as modalStyles from './UserStatusModal/UserStatusModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
 // 초기화할 사용자 : 목록에서 찾지 않고 이름, 사번을 따로 기억
