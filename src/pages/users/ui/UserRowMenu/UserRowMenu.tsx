@@ -3,6 +3,7 @@ import { DropdownMenu } from 'radix-ui'
 import lockIcon from '@/shared/assets/icons/line/lock.svg'
 import moreIcon from '@/shared/assets/icons/line/more.svg'
 import resetIcon from '@/shared/assets/icons/line/reset.svg'
+import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { useMenuCloseFocus } from '@/shared/lib'
 import { STATUS_LABEL } from '../../model/constants'
 import type { AdminUserSummary } from '../../model/types'
@@ -12,8 +13,7 @@ const ICON_SIZE_PX = 18
 const MENU_ICON_SIZE_PX = 16
 const MENU_OFFSET_PX = 4
 
-// 상세는 상세 서랍을 만들 때 추가 (지금 넣으면 눌러도 아무 일이 없음)
-export type UserRowAction = 'suspend' | 'activate' | 'resetPassword'
+export type UserRowAction = 'detail' | 'suspend' | 'activate' | 'resetPassword'
 
 type Props = {
   user: AdminUserSummary
@@ -36,7 +36,8 @@ function getResetBlockedReason(isAdmin: boolean, isSuspended: boolean) {
   return undefined
 }
 
-// 줄 끝 ⋯ 버튼 => 정지, 정지 해제, 비밀번호 초기화
+// 줄 끝 ⋯ 버튼 => 상세, 정지, 정지 해제, 비밀번호 초기화
+// 상세는 줄 클릭으로도 열림 => 메뉴의 상세는 키보드로 열 때 사용
 // 키보드 이동, ESC·바깥 클릭 닫기, 포커스 처리는 Radix DropdownMenu가 담당
 export default function UserRowMenu({ user, onAction, disabled = false }: Props) {
   const isAdmin = user.role === 'ADMIN'
@@ -82,6 +83,13 @@ export default function UserRowMenu({ user, onAction, disabled = false }: Props)
           sideOffset={MENU_OFFSET_PX}
           onCloseAutoFocus={handleCloseAutoFocus}
         >
+          <DropdownMenu.Item className={styles.item} onSelect={selectAction('detail')}>
+            <span className={styles.label}>
+              <img src={rightIcon} alt="" width={MENU_ICON_SIZE_PX} height={MENU_ICON_SIZE_PX} />
+              상세
+            </span>
+          </DropdownMenu.Item>
+
           <DropdownMenu.Item
             className={suspendBlockedReason ? styles.item : `${styles.item} ${styles.dangerItem}`}
             disabled={!!suspendBlockedReason}
