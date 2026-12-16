@@ -223,7 +223,8 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
 
         <form id={FORM_ID} onSubmit={handleSave} noValidate>
           {/* 관리자 계정은 서버가 수정을 막음 => fieldset disabled로 안의 칸, 버튼을 한 번에 막음 */}
-          <fieldset className={styles.form} disabled={isAdmin}>
+          {/* 저장 중에도 막음 => 이미 보낸 요청에 안 들어가는 값을 고치다가 서랍이 닫히며 사라지는 것을 방지 */}
+          <fieldset className={styles.form} disabled={isAdmin || isSaving}>
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>기본 정보</h3>
               <Input label="사번" value={user.employeeNumber} disabled readOnly />
