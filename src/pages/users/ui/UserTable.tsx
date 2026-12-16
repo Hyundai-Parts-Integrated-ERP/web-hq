@@ -7,6 +7,7 @@ import { createDataTableColumnHelper, DataTable } from '@/shared/ui/data-table'
 import { ROLE_TONE, STATUS_LABEL, STATUS_TONE } from '../model/constants'
 import type { AdminUserSummary } from '../model/types'
 import UserRowMenu, { type UserRowAction } from './UserRowMenu/UserRowMenu'
+import * as styles from './UsersPage/UsersPage.css'
 
 const EMPTY_TEXT = '-'
 
@@ -70,25 +71,28 @@ export default function UserTable({
   activeEmployeeNumber,
 }: Props) {
   return (
-    <DataTable
-      columns={COLUMNS}
-      data={users}
-      getRowId={(user) => user.employeeNumber}
-      getRowLabel={(user) => user.name}
-      isPending={isPending}
-      isError={isError}
-      isUpdating={isUpdating}
-      emptyMessage="조건에 맞는 사용자가 없습니다."
-      sort={sort}
-      onSortChange={onSortChange}
-      enableRowSelection
-      renderRowActions={(user) => (
-        <UserRowMenu user={user} onAction={onAction} disabled={isUpdating} />
-      )}
-      renderToolbar={renderToolbar}
-      // 줄 클릭 시 상세 서랍을 엶 (행 메뉴의 상세와 같은 동작)
-      onRowClick={(user) => onAction('detail', user)}
-      activeRowId={activeEmployeeNumber}
-    />
+    // 감싸는 틀 없이 내보내기 줄, 표가 카드 격자에 바로 놓임 (내보내기를 필터 줄 오른쪽에 두기 위해)
+    <div className={styles.tableArea}>
+      <DataTable
+        columns={COLUMNS}
+        data={users}
+        getRowId={(user) => user.employeeNumber}
+        getRowLabel={(user) => user.name}
+        isPending={isPending}
+        isError={isError}
+        isUpdating={isUpdating}
+        emptyMessage="조건에 맞는 사용자가 없습니다."
+        sort={sort}
+        onSortChange={onSortChange}
+        enableRowSelection
+        renderRowActions={(user) => (
+          <UserRowMenu user={user} onAction={onAction} disabled={isUpdating} />
+        )}
+        renderToolbar={renderToolbar}
+        // 줄 클릭 시 상세 서랍을 엶 (행 메뉴의 상세와 같은 동작)
+        onRowClick={(user) => onAction('detail', user)}
+        activeRowId={activeEmployeeNumber}
+      />
+    </div>
   )
 }

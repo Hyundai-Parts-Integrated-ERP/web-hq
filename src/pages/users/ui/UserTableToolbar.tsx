@@ -11,7 +11,7 @@ type Props = {
   isUpdating: boolean // 새 목록을 받는 중 => 이전 조건으로 내보내지 않게
 }
 
-// 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기 메뉴
+// 필터 줄 오른쪽: 선택한 인원, 내보내기 메뉴 (건수 "사용자 N"은 카드 맨 위 UsersPage에서 표시)
 // 체크 선택 상태는 표 안에 있어서 표가 이 줄을 그려 줌 (renderToolbar)
 export default function UserTableToolbar({
   totalElements,
@@ -26,13 +26,8 @@ export default function UserTableToolbar({
 
   return (
     <div className={styles.toolbar}>
-      <h2 className={styles.summary}>
-        사용자
-        <span className={styles.count}>{totalElements}</span>
-        {selectedCount > 0 && <span className={styles.selected}>{selectedCount}명 선택</span>}
-      </h2>
-
       <div className={styles.toolbarActions}>
+        {selectedCount > 0 && <span className={styles.selected}>{selectedCount}명 선택</span>}
         {isError && (
           <p role="alert" className={styles.toolbarError}>
             내보내지 못했습니다. 잠시 후 다시 시도해 주세요.

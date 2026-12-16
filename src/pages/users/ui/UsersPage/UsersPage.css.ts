@@ -37,10 +37,12 @@ export const title = style({
 })
 
 // 필터 + 표 + 페이지를 담는 흰 카드
+// 첫 줄 "사용자 N", 둘째 줄 왼쪽 필터 | 오른쪽 내보내기, 나머지 줄(표, 페이지)은 카드 폭을 꽉 채움
 export const card = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s16,
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  columnGap: space.s12,
+  rowGap: space.s16,
   padding: space.s24,
   borderRadius: radius.r16,
   backgroundColor: colors.surface,
@@ -70,14 +72,23 @@ export const filterSelect = style({
   width: FILTER_SELECT_WIDTH_PX,
   minWidth: FILTER_SELECT_WIDTH_PX, // Select 기본 최소 폭(160px)보다 좁게
   height: CONTROL_HEIGHT_PX,
+  // 검색창과 같은 채움형 (공통 Select는 테두리형이라 필터 줄에서만 덮어씀)
+  selectors: {
+    '&&': { borderColor: 'transparent', background: colors.tile },
+    '&&:hover:not(:disabled)': { borderColor: 'transparent', background: colors.secondary },
+    '&&[data-state="open"], &&:focus-visible': {
+      borderColor: colors.main,
+      background: colors.surface,
+    },
+  },
 })
 
-// 초기화, 새로고침 공통 모양
+// 초기화, 새로고침 공통 모양: 검색창과 같은 채움형 (테두리 없이 연한 회색 면)
 const controlButton = {
   height: CONTROL_HEIGHT_PX,
-  border: `1px solid ${colors.border}`,
+  border: 'none',
   borderRadius: radius.r8,
-  backgroundColor: colors.surface,
+  backgroundColor: colors.tile,
   cursor: 'default', // 프로젝트 공통: 기본 커서
 } as const
 
@@ -87,7 +98,7 @@ export const resetButton = style({
   padding: `0 ${space.s16}`,
   color: colors.text2,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.sheet },
+    '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
@@ -101,13 +112,13 @@ export const iconButton = style({
   width: CONTROL_HEIGHT_PX, // 정사각형
   padding: 0,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.sheet },
+    '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&:disabled': { opacity: 0.5 }, // 불러오는 중
   },
 })
 
-// 표 위 줄: 왼쪽 건수 | 오른쪽 내보내기
+// 필터 줄 오른쪽 (선택 인원, 내보내기)
 export const toolbar = style({
   display: 'flex',
   alignItems: 'center',
@@ -170,4 +181,24 @@ export const sizeSelect = style({
   minWidth: SIZE_SELECT_WIDTH_PX, // Select 기본 최소 폭(160px)보다 좁게
   height: SIZE_SELECT_HEIGHT_PX,
   padding: `0 ${space.s8} 0 ${space.s12}`,
+})
+
+// display: contents => 감싸는 틀 없이 내보내기 줄, 표가 카드 격자에 바로 놓임
+export const tableArea = style({
+  display: 'contents',
+})
+
+// 카드 격자 배치: 기본은 한 줄 전체 => 필터는 둘째 줄 왼쪽, 내보내기는 둘째 줄 오른쪽
+globalStyle(`${card} > *, ${tableArea} > *`, {
+  gridColumn: '1 / -1',
+})
+
+globalStyle(`${card} ${filters}`, {
+  gridColumn: '1',
+  gridRow: '2',
+})
+
+globalStyle(`${card} ${toolbar}`, {
+  gridColumn: '2',
+  gridRow: '2',
 })

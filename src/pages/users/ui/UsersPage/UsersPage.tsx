@@ -88,6 +88,11 @@ export default function UsersPage() {
       </header>
 
       <section className={styles.card}>
+        <h2 className={styles.summary}>
+          사용자
+          <span className={styles.count}>{totalElements}</span>
+        </h2>
+
         <UserFilters
           params={params}
           onChange={updateParams}
