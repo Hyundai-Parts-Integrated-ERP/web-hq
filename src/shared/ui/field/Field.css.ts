@@ -14,7 +14,7 @@ export const label = style({
 
 export const required = style({
   marginLeft: space.s4,
-  color: colors.red,
+  color: colors.coral, // 정지 배지 글자와 같은 코랄 빨강 => 오류 문구(red)보다 덜 강하게 보임
 })
 
 // 입력 규칙 안내 (예: 사번 형식)
