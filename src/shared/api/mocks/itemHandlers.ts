@@ -15,7 +15,14 @@ import {
 const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100 // 서버도 100을 넘으면 100으로 줄임
 const SKU_PATTERN = /^[A-Z0-9]+(-[A-Z0-9]+)*$/
+// 서버 입력 길이 제한 (Swagger 기준)
 const KEYWORD_MAX_LENGTH = 50
+const SKU_MAX_LENGTH = 50
+const NAME_MAX_LENGTH = 100
+const CATEGORY_MAX_LENGTH = 50
+const UNIT_MAX_LENGTH = 10
+const BARCODE_MAX_LENGTH = 50
+const DESCRIPTION_MAX_LENGTH = 255
 const SORTABLE_FIELDS = [
   'sku',
   'name',
@@ -118,20 +125,20 @@ const items: MockItem[] = SEED.map(
   },
 )
 
-const nameRule = z.string().trim().min(1).max(100)
-const categoryRule = z.string().trim().min(1).max(50)
+const nameRule = z.string().trim().min(1).max(NAME_MAX_LENGTH)
+const categoryRule = z.string().trim().min(1).max(CATEGORY_MAX_LENGTH)
 const priceRule = z.number().int().min(0)
 const optionalText = (max: number) => z.string().max(max).optional().nullable()
 
 const createItemSchema = z.object({
-  sku: z.string().max(50).regex(SKU_PATTERN),
+  sku: z.string().max(SKU_MAX_LENGTH).regex(SKU_PATTERN),
   name: nameRule,
   category: categoryRule,
-  unit: z.string().trim().min(1).max(10),
+  unit: z.string().trim().min(1).max(UNIT_MAX_LENGTH),
   unitPrice: priceRule,
   safetyStock: priceRule,
-  barcode: optionalText(50),
-  description: optionalText(255),
+  barcode: optionalText(BARCODE_MAX_LENGTH),
+  description: optionalText(DESCRIPTION_MAX_LENGTH),
 })
 
 const updateItemSchema = z.object({
@@ -139,8 +146,8 @@ const updateItemSchema = z.object({
   category: categoryRule,
   unitPrice: priceRule,
   safetyStock: priceRule,
-  barcode: optionalText(50),
-  description: optionalText(255),
+  barcode: optionalText(BARCODE_MAX_LENGTH),
+  description: optionalText(DESCRIPTION_MAX_LENGTH),
   version: z.number().int(),
 })
 
@@ -186,8 +193,10 @@ export const itemHandlers = [
     if (error) return error
 
     const params = new URL(request.url).searchParams
-    const keyword = params.get('keyword')?.trim().toLowerCase() ?? ''
-    if (keyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    // 길이는 원래 글자로 검사 => 소문자로 바꾸면 길어지는 글자(İ 등)도 있음
+    const rawKeyword = params.get('keyword')?.trim() ?? ''
+    if (rawKeyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    const keyword = rawKeyword.toLowerCase()
     const category = params.get('category')
     const active = params.get('active')
     const page = Number(params.get('page') ?? 0)
