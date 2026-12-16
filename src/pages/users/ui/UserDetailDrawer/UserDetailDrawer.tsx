@@ -51,11 +51,14 @@ type Props = {
 // 열려 있을 때만 그려짐 => 닫으면 입력값이 사라짐
 export default function UserDetailDrawer({ employeeNumber, onClose, onAccountAction }: Props) {
   const { data: user, isError } = useQuery(userDetailQueryOptions(employeeNumber))
+  // 불러오는 중 서랍과 폼 서랍이 같이 씀 => 서랍이 바뀌어도 열기 직전 포커스 위치(누른 줄, 행 메뉴)를 그대로 기억
+  const [returnFocusTo, setReturnFocusTo] = useState<HTMLElement | null>(null)
+  const returnFocus = { returnFocusTo, onReturnFocusToChange: setReturnFocusTo }
 
   // 상세를 받기 전에는 불러오는 중 / 실패 문구만 보여줌 => 고칠 칸이 없어서 확인 없이 바로 닫힘
   if (!user) {
     return (
-      <Drawer open onOpenChange={(open) => !open && onClose()} title="사용자 상세">
+      <Drawer open onOpenChange={(open) => !open && onClose()} title="사용자 상세" {...returnFocus}>
         <p className={styles.message}>
           {isError ? '사용자 정보를 불러오지 못했습니다.' : '불러오는 중'}
         </p>
@@ -65,7 +68,14 @@ export default function UserDetailDrawer({ employeeNumber, onClose, onAccountAct
 
   // 상세를 받은 뒤에 폼을 그림 => 받은 값으로 폼의 처음 값을 정함
   // 정지 등으로 상세를 다시 받아도 폼은 새로 만들지 않아서 고치던 칸은 그대로 유지
-  return <UserDetailForm user={user} onClose={onClose} onAccountAction={onAccountAction} />
+  return (
+    <UserDetailForm
+      user={user}
+      onClose={onClose}
+      onAccountAction={onAccountAction}
+      returnFocus={returnFocus}
+    />
+  )
 }
 
 // 상세 => 폼 처음 값 (관리자는 역할을 고를 수 없어서 비워 둠, 화면에는 관리자로 표시)
@@ -91,9 +101,14 @@ function toRequest(employeeNumber: string, { position, ...value }: UpdateUserFor
 
 type UserDetailFormProps = Omit<Props, 'employeeNumber'> & {
   user: AdminUserDetail // 최신 상세 (이름, 상태 배지, 계정 관리 버튼은 해당 값으로 그림)
+  // 닫을 때 돌아갈 곳 (불러오는 중 서랍과 같이 씀)
+  returnFocus: {
+    returnFocusTo: HTMLElement | null
+    onReturnFocusToChange: (element: HTMLElement) => void
+  }
 }
 
-function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps) {
+function UserDetailForm({ user, onClose, onAccountAction, returnFocus }: UserDetailFormProps) {
   const { mutate, isPending: isSaving, error: saveError } = useUpdateUser(onClose)
 
   const isAdmin = user.role === 'ADMIN'
@@ -179,6 +194,7 @@ function UserDetailForm({ user, onClose, onAccountAction }: UserDetailFormProps)
         open
         onOpenChange={handleOpenChange}
         title={user.name}
+        {...returnFocus}
         titleAddon={<Badge tone={STATUS_TONE[user.status]}>{STATUS_LABEL[user.status]}</Badge>}
         footer={
           <>
