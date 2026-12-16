@@ -15,10 +15,12 @@ import {
 const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100 // 서버도 100을 넘으면 100으로 줄임
 const SKU_PATTERN = /^[A-Z0-9]+(-[A-Z0-9]+)*$/
+const KEYWORD_MAX_LENGTH = 50
 const SORTABLE_FIELDS = [
   'sku',
   'name',
   'category',
+  'unit',
   'unitPrice',
   'safetyStock',
   'active',
@@ -30,8 +32,7 @@ type SortableField = (typeof SORTABLE_FIELDS)[number]
 const isSortableField = (value: string): value is SortableField =>
   (SORTABLE_FIELDS as readonly string[]).includes(value)
 
-// 기획 기준: 등록, 수정, 활성 변경 모두 본사 권한자
-// (실제 서버는 활성 변경에서 ADMIN이 빠져 있음 => 백엔드에 추가 요청함, mock은 기획대로 허용)
+// 등록, 수정, 활성 변경 모두 본사 권한자 (서버도 ADMIN 포함)
 const MANAGER_ROLES = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
 type MockItem = {
@@ -71,11 +72,11 @@ const SEED: [string, string, string, string, number, number, boolean][] = [
   ['SPK-PLG-PLT-04', '스파크플러그 백금 4P', '점화', 'SET', 22000, 15, true],
   ['SPK-PLG-IRD-04', '스파크플러그 이리듐 4P', '점화', 'SET', 28000, 20, true],
   ['SPR-COL-FR-01', '스프링 (전륜)', '현가·조향', 'EA', 45000, 10, true],
-  ['AIR-FLT-001', '에어필터', '엔진/오일', 'EA', 12000, 30, true],
-  ['AIR-FLT-002', '에어필터 (대형)', '엔진/오일', 'EA', 15000, 20, true],
+  ['AIR-FLT-001', '에어필터', '엔진/필터', 'EA', 12000, 30, true],
+  ['AIR-FLT-002', '에어필터 (대형)', '엔진/필터', 'EA', 15000, 20, true],
   ['ENG-OIL-5W30-1L', '엔진오일 5W-30 1L', '엔진/오일', 'EA', 8500, 50, true],
   ['ENG-OIL-5W30-4L', '엔진오일 5W-30 4L', '엔진/오일', 'EA', 31000, 30, true],
-  ['OIL-FLT-001', '오일필터', '엔진/오일', 'EA', 7500, 40, true],
+  ['OIL-FLT-001', '오일필터', '엔진/필터', 'EA', 7500, 40, true],
   ['CBN-FLT-001', '에어컨 필터', '외장·기타', 'EA', 11000, 30, true],
   ['WPR-BLD-24', '와이퍼 블레이드 24인치', '외장·기타', 'EA', 13000, 25, true],
   ['WPR-BLD-18', '와이퍼 블레이드 18인치', '외장·기타', 'EA', 11000, 25, true],
@@ -178,20 +179,33 @@ const isDuplicateBarcode = (barcode: string | null, sku?: string) =>
   !!barcode && items.some((item) => item.barcode === barcode && item.sku !== sku)
 
 export const itemHandlers = [
-  // 부품 목록: 검색, 필터 없이 페이지 + 정렬만 (비활성 포함)
+  // 부품 목록: 검색어(부품코드, 부품명), 분류, 활성 여부로 거른 뒤 정렬 + 페이지
   http.get(ENDPOINTS.item.list, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
     const error = checkLogin(request)
     if (error) return error
 
     const params = new URL(request.url).searchParams
+    const keyword = params.get('keyword')?.trim().toLowerCase() ?? ''
+    if (keyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    const category = params.get('category')
+    const active = params.get('active')
     const page = Number(params.get('page') ?? 0)
     const size = Math.min(Number(params.get('size') ?? DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE)
     const [field, direction] = (params.get('sort') ?? 'sku,asc').split(',')
     if (!isSortableField(field)) return validationError()
     const sign = direction?.toLowerCase() === 'desc' ? -1 : 1
 
-    const sorted = items.toSorted(
+    const filtered = items.filter(
+      (item) =>
+        (!keyword ||
+          item.sku.toLowerCase().includes(keyword) ||
+          item.name.toLowerCase().includes(keyword)) &&
+        (!category || item.category === category) &&
+        (active === null || String(item.active) === active),
+    )
+    // 값이 같으면 등록 순서 그대로 (toSorted는 순서를 유지함) => 서버와 같음
+    const sorted = filtered.toSorted(
       (a, b) => sign * String(a[field]).localeCompare(String(b[field]), 'ko', { numeric: true }),
     )
 
@@ -199,8 +213,8 @@ export const itemHandlers = [
       content: sorted.slice(page * size, (page + 1) * size),
       page,
       size,
-      totalElements: items.length,
-      totalPages: Math.ceil(items.length / size),
+      totalElements: filtered.length,
+      totalPages: Math.ceil(filtered.length / size),
     })
   }),
 
