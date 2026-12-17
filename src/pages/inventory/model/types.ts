@@ -147,3 +147,10 @@ export type StockListQuery = {
 
 // 조정 유형: 증가, 감소는 변동량, 실사는 실제로 센 최종 수량
 export type AdjustmentType = 'INCREASE' | 'DECREASE' | 'PHYSICAL_COUNT'
+
+// 부품코드 검색 자동 완성에 보이는 부품 (부품 마스터 목록에서 필요한 값만)
+export type PartSuggestion = {
+  sku: string
+  name: string
+  active: boolean
+}
