@@ -67,6 +67,7 @@ export default function AddWarehouseModal({ hqWarehouses, onClose }: Props) {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isDirty },
   } = form
 
@@ -94,14 +95,28 @@ export default function AddWarehouseModal({ hqWarehouses, onClose }: Props) {
 
   // 코드 중복은 칸 아래, 나머지 오류는 버튼 위
   const fieldError = error ? getCreateWarehouseFieldError(error) : undefined
-  const handleCreate = handleSubmit((value) =>
+  const handleCreate = handleSubmit((value) => {
+    // 고른 담당 창고가 그 사이 비활성으로 바뀌어 후보에서 빠졌으면 보내지 않고 다시 고르게 함
+    // (서버는 존재하는 권역 창고인지만 확인함)
+    const isSupplyAvailable = hqWarehouses.some(
+      (warehouse) => warehouse.code === value.supplyWarehouseCode,
+    )
+    if (value.type === 'BRANCH' && !isSupplyAvailable) {
+      setValue('supplyWarehouseCode', '')
+      setError(
+        'supplyWarehouseCode',
+        { message: '선택한 권역 창고를 쓸 수 없습니다. 다시 선택해 주세요.' },
+        { shouldFocus: true },
+      )
+      return
+    }
     mutate(toRequest(value), {
       onError: (serverError) => {
         const matched = getCreateWarehouseFieldError(serverError)
         if (matched) setError(matched.field, { message: matched.message }, { shouldFocus: true })
       },
-    }),
-  )
+    })
+  })
 
   return (
     <>

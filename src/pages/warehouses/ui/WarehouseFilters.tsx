@@ -13,7 +13,8 @@ import type { WarehouseSearchChanges } from '../model/useWarehouseSearchParams'
 import * as styles from './WarehousesPage/WarehousesPage.css'
 
 const ICON_SIZE_PX = 18
-const ALL = 'ALL'
+// 전체 선택값: 창고 코드 규칙(영문, 숫자, 하이픈)에 맞지 않는 값 => 코드가 ALL인 창고와 겹치지 않게
+const ALL = '__ALL__'
 
 const TYPE_SELECT_OPTIONS = [
   { value: ALL, label: '유형 전체' },

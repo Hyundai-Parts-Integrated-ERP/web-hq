@@ -26,17 +26,37 @@ type Props = {
   onClose: () => void
 }
 
+// 고칠 수 있는 값(이름, 주소)이 같은지 (활성 여부, version은 비교하지 않음)
+function hasSameContent(a: Warehouse, b: Warehouse) {
+  return a.name === b.name && (a.address ?? '') === (b.address ?? '')
+}
+
+function toFormValue(warehouse: Warehouse): UpdateWarehouseFormValue {
+  return { name: warehouse.name, address: warehouse.address ?? '' }
+}
+
 // 수정은 이름과 주소만 (서버: 코드, 유형, 담당 창고는 등록 후 변경 불가)
 // 열려 있을 때만 그려짐 => 닫으면 입력값이 사라짐
 export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onClose }: Props) {
-  const { mutate, isPending, error } = useUpdateWarehouse(onClose)
+  const { mutate, isPending, error, reset: resetSave } = useUpdateWarehouse(onClose)
+
+  // 폼을 채운 기준 창고: 저장 요청의 version은 화면 값과 같은 시점의 것을 씀
+  // => 최신 version에 예전 화면 값을 붙여 보내 다른 사람의 수정을 덮어쓰지 않게 (부품 상세와 같음)
+  const [baseWarehouse, setBaseWarehouse] = useState(warehouse)
+  // 목록을 다시 받았는데 이름, 주소는 같음 (활성 변경 등) => 기준만 최신으로 옮김
+  if (warehouse.version !== baseWarehouse.version && hasSameContent(warehouse, baseWarehouse)) {
+    setBaseWarehouse(warehouse)
+  }
+  // 다른 사람이 이름이나 주소를 바꿈 => 최신 정보를 불러오기 전까지 저장을 막음
+  const hasNewerContent =
+    warehouse.version !== baseWarehouse.version && !hasSameContent(warehouse, baseWarehouse)
 
   const form = useForm<UpdateWarehouseFormValue>({
     resolver: zodResolver(updateWarehouseSchema),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     // 처음 값은 연 순간의 창고 => 그 사이 목록을 다시 받아도 고치던 칸은 그대로
-    defaultValues: { name: warehouse.name, address: warehouse.address ?? '' },
+    defaultValues: toFormValue(warehouse),
   })
   const {
     handleSubmit,
@@ -55,10 +75,22 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
   }
 
   // 빈 주소는 null => 서버에서 주소를 비움 (생략하면 기존 주소가 남음)
-  // version은 지금 목록 값 => 409 안내 뒤 다시 저장하면 최신 version으로 보냄
+  // version은 폼을 채운 기준 창고 값 => 그 사이 다른 사람이 고쳤으면 서버가 409로 막음
   const handleSave = handleSubmit(({ name, address }) =>
-    mutate({ code: warehouse.code, name, address: address || null, version: warehouse.version }),
+    mutate({
+      code: baseWarehouse.code,
+      name,
+      address: address || null,
+      version: baseWarehouse.version,
+    }),
   )
+
+  // 최신 정보로 폼을 다시 채움 (고치던 내용은 버림)
+  const handleReload = () => {
+    setBaseWarehouse(warehouse)
+    form.reset(toFormValue(warehouse))
+    resetSave()
+  }
 
   const supply =
     warehouse.type === 'BRANCH'
@@ -105,10 +137,16 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
             />
           </fieldset>
 
-          {error && (
+          {hasNewerContent ? (
             <p role="alert" className={modalStyles.error}>
-              {getUpdateWarehouseErrorMessage(error)}
+              다른 사용자가 이 창고를 수정했습니다. 최신 정보를 불러온 뒤 다시 수정해 주세요.
             </p>
+          ) : (
+            error && (
+              <p role="alert" className={modalStyles.error}>
+                {getUpdateWarehouseErrorMessage(error)}
+              </p>
+            )
           )}
 
           <div className={styles.actions}>
@@ -121,9 +159,16 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
             >
               취소
             </Button>
-            <Button type="submit" size="medium" isLoading={isPending} disabled={!isDirty}>
-              저장
-            </Button>
+            {hasNewerContent ? (
+              <Button type="button" size="medium" onClick={handleReload}>
+                최신 정보 불러오기
+              </Button>
+            ) : (
+              // 고친 칸이 없으면 저장할 내용이 없음 => 비활성
+              <Button type="submit" size="medium" isLoading={isPending} disabled={!isDirty}>
+                저장
+              </Button>
+            )}
           </div>
         </form>
       </Modal>
