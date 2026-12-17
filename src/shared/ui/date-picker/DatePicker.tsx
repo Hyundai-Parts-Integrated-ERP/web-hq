@@ -22,12 +22,14 @@ const KEY_STEP: Record<string, number> = {
 }
 
 type Props = {
-  value: string // YYYY-MM-DD
+  value: string // YYYY-MM-DD, 빈 문자열이면 아직 안 고름
+  id?: string // 폼 라벨(Field)과 연결할 때
   onChange: (value: string) => void
   min?: string // 이 날보다 앞은 고를 수 없음
   max?: string // 이 날보다 뒤는 고를 수 없음
   'aria-label': string
   'aria-invalid'?: boolean
+  placeholder?: string // 고르기 전에 칸에 보이는 글자
   className?: string // 날짜 칸 크기 (필터 줄 등)
 }
 
@@ -35,11 +37,13 @@ type Props = {
 // 칸에는 항상 YYYY-MM-DD, 달력에서 날을 누르면 바로 바뀌고 닫힘 (달을 넘기는 것만으로는 바뀌지 않음)
 export default function DatePicker({
   value,
+  id,
   onChange,
   min,
   max,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
+  placeholder,
   className,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false)
@@ -50,11 +54,12 @@ export default function DatePicker({
     // => 스크롤할 때 달력이 한 박자 늦게 따라오며 들썩이지 않게
     <Popover.Root open={isOpen} onOpenChange={setIsOpen} modal>
       <Popover.Trigger
+        id={id}
         className={[styles.trigger, className].filter(Boolean).join(' ')}
-        aria-label={`${ariaLabel} ${value}`}
+        aria-label={value ? `${ariaLabel} ${value}` : ariaLabel}
         aria-invalid={ariaInvalid}
       >
-        {value}
+        {value || <span className={styles.placeholder}>{placeholder}</span>}
         <span className={styles.chevron}>
           <img src={downIcon} alt="" width={CHEVRON_SIZE_PX} height={CHEVRON_SIZE_PX} />
         </span>
@@ -99,10 +104,11 @@ type CalendarProps = {
 }
 
 function Calendar({ value, min, max, onSelect }: CalendarProps) {
-  const selected = dayjs(value)
-  const [shownMonth, setShownMonth] = useState(() => dayjs(value).startOf('month'))
+  // 아직 안 골랐으면 오늘이 있는 달부터
+  const start = value ? dayjs(value) : dayjs()
+  const [shownMonth, setShownMonth] = useState(() => start.startOf('month'))
   // 방향키로 옮겨 다니는 날 (이 날만 Tab으로 들어올 수 있음)
-  const [focusedDate, setFocusedDate] = useState(() => dayjs(value))
+  const [focusedDate, setFocusedDate] = useState(() => start)
   const gridRef = useRef<HTMLDivElement>(null)
   const shouldMoveFocus = useRef(false)
 
@@ -190,7 +196,7 @@ function Calendar({ value, min, max, onSelect }: CalendarProps) {
               className={isToday ? `${styles.day} ${styles.today}` : styles.day}
               onClick={() => onSelect(date.format(DATE_FORMAT))}
               disabled={isDisabled(date)}
-              aria-pressed={date.isSame(selected, 'day')}
+              aria-pressed={!!value && date.isSame(value, 'day')}
               aria-label={date.format('YYYY년 M월 D일')}
               aria-current={isToday ? 'date' : undefined}
               tabIndex={date.isSame(focusedDate, 'day') ? 0 : -1}
