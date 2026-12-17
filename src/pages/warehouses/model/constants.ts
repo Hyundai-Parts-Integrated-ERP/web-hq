@@ -20,9 +20,11 @@ export const WAREHOUSE_TYPE_LABEL: Record<WarehouseType, string> = {
   BRANCH: '지점',
 }
 
-// 유형 배지: 종류라서 상태 색 대신 파랑(권역 창고) / 회색(지점)
+// 유형 배지: 종류라서 상태 색과 다르게 보라(권역 창고) / 회색(지점)
+// 파랑 계열이면 활성 배지(연파랑 면 + 파랑 글자)와 한 줄에서 구분되지 않음
+// 주황, 빨강, 연두는 주의, 오류, 재고 정상 뜻이 있어 종류 구분용인 보라 사용
 export const WAREHOUSE_TYPE_TONE: Record<WarehouseType, BadgeTone> = {
-  HQ: 'primary',
+  HQ: 'purple',
   BRANCH: 'neutral',
 }
 
