@@ -43,6 +43,7 @@ export default function DatePicker({
   className,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   return (
     // modal: 열려 있는 동안 화면 스크롤을 막음 (공통 Select와 같음)
@@ -60,6 +61,7 @@ export default function DatePicker({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          ref={panelRef}
           className={styles.panel}
           align="start"
           sideOffset={SIDE_OFFSET_PX}
@@ -67,10 +69,9 @@ export default function DatePicker({
           // 열리면 "이전 달" 대신 지금 고른 날에 포커스 => 바로 방향키로 옮길 수 있게
           onOpenAutoFocus={(event) => {
             event.preventDefault()
-            const panel = event.currentTarget as HTMLElement
             // preventScroll: 자리를 잡기 전의 달력으로 화면이 스크롤되어 들썩이지 않게
-            panel
-              .querySelector<HTMLButtonElement>('button[tabindex="0"]')
+            panelRef.current
+              ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
               ?.focus({ preventScroll: true })
           }}
         >
