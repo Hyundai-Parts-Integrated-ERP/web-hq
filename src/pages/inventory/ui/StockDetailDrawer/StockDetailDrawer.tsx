@@ -143,7 +143,7 @@ function WarehouseStockSection({
           창고별 재고
           <span className={styles.sectionCount}>{warehouses.length}곳</span>
         </h3>
-        <MoreLink to={`${ROUTES.parts}?keyword=${encodeURIComponent(detail.sku)}`}>
+        <MoreLink to={`${ROUTES.parts}?sku=${encodeURIComponent(detail.sku)}`}>
           부품 마스터
         </MoreLink>
       </div>
@@ -224,7 +224,7 @@ function RecentMovementSection({ detail }: { detail: StockItemDetail }) {
           최근 이동
           <span className={styles.sectionCount}>{recentMovements.length}건</span>
         </h3>
-        <MoreLink to={`${ROUTES.inventoryHistory}?keyword=${encodeURIComponent(detail.sku)}`}>
+        <MoreLink to={`${ROUTES.inventoryHistory}?sku=${encodeURIComponent(detail.sku)}`}>
           전체 이력
         </MoreLink>
       </div>

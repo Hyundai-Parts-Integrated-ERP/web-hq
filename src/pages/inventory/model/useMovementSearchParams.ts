@@ -31,7 +31,7 @@ const toSort = (value: string | null) =>
   value === 'occurredAt,asc' || value === 'occurredAt,desc' ? value : MOVEMENT_DEFAULT_SORT
 
 // 검색 조건을 주소에 보관 => 새로고침, 뒤로 가기, 다른 화면에서 건 링크로 같은 목록이 보임
-// - 재고 상세의 "전체 이력": ?keyword=부품코드
+// - 재고 상세의 "전체 이력": ?sku=부품코드 (정확 일치 => 비슷한 코드의 이력이 섞이지 않게)
 // - 재고 현황의 "최근 7일 조정": ?types=ADJUST&from=7일 전
 // - 메뉴로 들어오면 조건 없이 최근 30일 (기획)
 export function useMovementSearchParams() {
@@ -41,6 +41,7 @@ export function useMovementSearchParams() {
 
   const params: MovementSearchParams = {
     keyword: searchParams.get('keyword') || undefined,
+    sku: searchParams.get('sku')?.trim() || undefined,
     warehouseCode: searchParams.get('warehouseCode') || undefined,
     type: isMovementType(type) ? type : undefined,
     from: toDate(searchParams.get('from')) ?? defaultRange.from,

@@ -32,10 +32,12 @@ export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {
 
 export const MOVEMENT_TYPES: MovementType[] = ['INBOUND', 'OUTBOUND', 'ADJUST', 'TRANSFER']
 
-// 유형 배지: 입고 파랑, 출고 주황, 조정 회색, 이동 연한 파랑
+// 유형 배지: 종류라서 상태 색(주황 주의, 빨강 위험, 연두 정상) 대신 파랑, 보라 계열로 구분
+// 입고 연파랑, 출고 보라 (가장 많은 두 유형을 색으로 확실히 구분), 조정 회색
+// 늘고 줄었는지는 수량 칸의 +초록, -빨강이 보여줌
 export const MOVEMENT_TYPE_TONE: Record<MovementType, BadgeTone> = {
   INBOUND: 'primary',
-  OUTBOUND: 'orange',
+  OUTBOUND: 'purple',
   ADJUST: 'neutral',
   TRANSFER: 'blue50',
 }

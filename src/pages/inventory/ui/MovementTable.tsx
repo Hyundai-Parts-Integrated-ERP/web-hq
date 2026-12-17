@@ -1,9 +1,10 @@
 // 재고 변동 이력 표: 칸 정의만 하고 그리기, 정렬 버튼은 공통 DataTable이 담당
 // 이력은 고치거나 지울 수 없는 기록이라 체크 선택, 행 메뉴 없음
 import type { ReactNode } from 'react'
-import dayjs from 'dayjs'
+import { formatDate, formatDateTime } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { createDataTableColumnHelper, DataTable } from '@/shared/ui/data-table'
+import { Tooltip } from '@/shared/ui/tooltip'
 import {
   getReasonLabel,
   MOVEMENT_SOURCE_LABEL,
@@ -17,16 +18,19 @@ import * as styles from './InventoryPage/InventoryPage.css'
 
 const column = createDataTableColumnHelper<StockMovement>()
 
-// 위 큰 글자 + 아래 작은 회색 글자 (창고명/코드, 부품명/코드 등)
-function Stack({ main, sub, title }: { main: ReactNode; sub?: ReactNode; title?: string }) {
-  return (
-    <span className={styles.cellStack}>
-      <span className={styles.ellipsis} title={title}>
-        {main}
-      </span>
-      {sub && <span className={`${styles.subText} ${styles.ellipsis}`}>{sub}</span>}
-    </span>
-  )
+// 칸 폭: 모든 칸을 고정해서 넓은 화면에서는 같은 비율로 늘어남
+// 제목 글자 사이 간격이 비슷하게 보이도록, 글자가 짧은 칸(유형, 수량)도 너무 좁지 않게 나눔
+// 긴 부품코드, 부품명, 사유·원천은 ...으로 줄이고 마우스를 올리면 전체
+const COLUMN_WIDTH_PX = {
+  DATE: 112,
+  SKU: 148,
+  ITEM_NAME: 128,
+  WAREHOUSE: 116,
+  TYPE: 80,
+  QUANTITY: 100,
+  BALANCE: 116,
+  REASON: 152,
+  PERFORMER: 88,
 }
 
 // 사유·원천: 무엇 때문에(사유, 원천 이름) + 어떤 문서인지(문서 번호, 없으면 메모)
@@ -46,9 +50,9 @@ function describeSource(movement: StockMovement) {
 function Quantity({ movement }: { movement: StockMovement }) {
   const toneClass = movement.quantity > 0 ? historyStyles.quantityPlus : historyStyles.quantityMinus
   return (
-    <span className={styles.numberCell}>
-      <span className={toneClass}>{formatChange(movement.quantity)}</span>
-      {movement.unit && <span className={historyStyles.unit}>{movement.unit}</span>}
+    <span className={historyStyles.quantityCell}>
+      <span className={`${styles.numberCell} ${toneClass}`}>{formatChange(movement.quantity)}</span>
+      <span className={historyStyles.unit}>{movement.unit}</span>
     </span>
   )
 }
@@ -56,33 +60,46 @@ function Quantity({ movement }: { movement: StockMovement }) {
 // 칸 id는 서버 정렬 항목 이름과 같음 (정렬은 발생 시각만 가능)
 const COLUMNS = column.columns([
   column.accessor('occurredAt', {
+    meta: { width: COLUMN_WIDTH_PX.DATE },
     header: '일시',
-    // 날짜 아래 작은 시각 => 날짜와 시각을 붙여 쓰지 않아 읽기 쉽게 (이력은 시각까지 필요)
+    // 날짜만, 마우스를 올리면 시각까지 (재고 현황 최근 이동일과 같음)
     cell: ({ getValue }) => (
-      <Stack
-        main={dayjs(getValue()).format('YYYY-MM-DD')}
-        sub={dayjs(getValue()).format('HH:mm')}
-      />
+      <Tooltip content={formatDateTime(getValue())}>{formatDate(getValue())}</Tooltip>
+    ),
+  }),
+  // 부품코드 | 부품명 두 칸 (재고 현황 표와 같음, 검색도 부품코드 기준)
+  column.accessor('sku', {
+    meta: { width: COLUMN_WIDTH_PX.SKU },
+    header: '부품코드',
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <span className={styles.ellipsis} title={getValue()}>
+        {getValue()}
+      </span>
     ),
   }),
   column.accessor('itemName', {
-    id: 'item',
-    header: '부품',
+    meta: { width: COLUMN_WIDTH_PX.ITEM_NAME },
+    header: '부품명',
     enableSorting: false,
-    cell: ({ row }) => (
-      <Stack
-        main={row.original.itemName ?? row.original.sku}
-        sub={row.original.itemName ? row.original.sku : undefined}
-        title={row.original.itemName ?? undefined}
-      />
+    // 부품 정보가 없으면 "-", 길면 ...으로 줄이고 마우스를 올리면 전체 이름
+    cell: ({ getValue }) => (
+      <span className={styles.ellipsis} title={getValue() ?? undefined}>
+        {getValue() ?? '-'}
+      </span>
     ),
   }),
   column.accessor('warehouseName', {
+    meta: { width: COLUMN_WIDTH_PX.WAREHOUSE },
     header: '창고',
     enableSorting: false,
-    cell: ({ row }) => <Stack main={row.original.warehouseName} sub={row.original.warehouseCode} />,
+    // 창고명만, 마우스를 올리면 창고 코드 (필터도 창고명으로 고름)
+    cell: ({ row }) => (
+      <Tooltip content={row.original.warehouseCode}>{row.original.warehouseName}</Tooltip>
+    ),
   }),
   column.accessor('type', {
+    meta: { width: COLUMN_WIDTH_PX.TYPE },
     header: '유형',
     enableSorting: false,
     cell: ({ getValue }) => (
@@ -90,38 +107,51 @@ const COLUMNS = column.columns([
     ),
   }),
   column.accessor('quantity', {
+    meta: { width: COLUMN_WIDTH_PX.QUANTITY },
     header: '수량',
     enableSorting: false,
     cell: ({ row }) => <Quantity movement={row.original} />,
   }),
   column.accessor('balanceAfter', {
+    meta: { width: COLUMN_WIDTH_PX.BALANCE },
     header: '이동 후 재고',
     enableSorting: false,
     cell: ({ getValue }) => <span className={styles.numberCell}>{formatQuantity(getValue())}</span>,
   }),
   column.display({
     id: 'source',
+    meta: { width: COLUMN_WIDTH_PX.REASON },
     header: '사유 · 원천',
+    // 위: 사유(원천 이름), 아래: 문서 번호, 메모 (작은 회색), 각 줄 길면 ...으로 줄이고 마우스를 올리면 전체
     cell: ({ row }) => {
       const { main, sub } = describeSource(row.original)
-      const title = [main, sub].filter(Boolean).join(' · ')
       return (
-        <span className={historyStyles.reasonCell}>
-          <Stack main={main} sub={sub} title={title} />
+        <span className={`${styles.cellStack} ${historyStyles.reasonCell}`}>
+          <span className={styles.ellipsis} title={main}>
+            {main}
+          </span>
+          {sub && (
+            <span className={`${styles.subText} ${styles.ellipsis}`} title={sub}>
+              {sub}
+            </span>
+          )}
         </span>
       )
     },
   }),
   column.accessor('performedBy', {
+    meta: { width: COLUMN_WIDTH_PX.PERFORMER },
     header: '처리자',
     enableSorting: false,
     // 이름은 User 서비스 연동 전까지 null => 사번만
-    cell: ({ row }) => (
-      <Stack
-        main={row.original.performedByName ?? row.original.performedBy}
-        sub={row.original.performedByName ? row.original.performedBy : undefined}
-      />
-    ),
+    cell: ({ row }) => {
+      const { performedBy, performedByName } = row.original
+      return performedByName ? (
+        <Tooltip content={performedBy}>{performedByName}</Tooltip>
+      ) : (
+        performedBy
+      )
+    },
   }),
 ])
 
