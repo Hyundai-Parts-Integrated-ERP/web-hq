@@ -420,6 +420,34 @@ const thresholdSchema = z.object({
   safetyStockOverride: z.number().int().min(0).nullable(),
 })
 
+// 창고 등록, 수정, 활성 변경 (서버 WarehouseCreateRequest 등과 같은 규칙)
+const WAREHOUSE_CODE_PATTERN = /^[A-Za-z0-9-]+$/
+const WAREHOUSE_CODE_MAX_LENGTH = 30
+const WAREHOUSE_NAME_MAX_LENGTH = 50
+const WAREHOUSE_ADDRESS_MAX_LENGTH = 200
+
+const createWarehouseSchema = z.object({
+  code: z.string().trim().min(1).max(WAREHOUSE_CODE_MAX_LENGTH).regex(WAREHOUSE_CODE_PATTERN),
+  name: z.string().trim().min(1).max(WAREHOUSE_NAME_MAX_LENGTH),
+  type: z.enum(['HQ', 'BRANCH']),
+  address: z.string().max(WAREHOUSE_ADDRESS_MAX_LENGTH).optional(),
+  supplyWarehouseCode: z.string().max(WAREHOUSE_CODE_MAX_LENGTH).nullable().optional(),
+})
+
+const updateWarehouseSchema = z.object({
+  name: z.string().trim().min(1).max(WAREHOUSE_NAME_MAX_LENGTH),
+  address: z.string().max(WAREHOUSE_ADDRESS_MAX_LENGTH).nullable().optional(),
+  version: z.number().int(),
+})
+
+const changeWarehouseActiveSchema = z.object({
+  active: z.boolean(),
+  version: z.number().int(),
+})
+
+const concurrentModification = () =>
+  errorResponse(409, 'CONCURRENT_MODIFICATION', '다른 사용자가 먼저 수정했습니다.')
+
 export const inventoryHandlers = [
   // 창고 목록: 코드순 전체 (type, active로 거름)
   http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {
@@ -435,6 +463,93 @@ export const inventoryHandlers = [
         (active === null || String(warehouse.active) === active),
     )
     return HttpResponse.json(result.toSorted((a, b) => a.code.localeCompare(b.code)))
+  }),
+
+  // 창고 상세: 비활성 창고도 조회됨
+  http.get(ENDPOINTS.warehouse.detail(':code'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    if (!findUserByAccessToken(request)) return unauthorized()
+    const warehouse = findWarehouse(String(params.code))
+    return warehouse ? HttpResponse.json(warehouse) : warehouseNotFound()
+  }),
+
+  // 창고 등록: 활성, version 0 / 지점은 존재하는 권역 창고가 담당 창고로 필수, 권역 창고는 null
+  http.post(ENDPOINTS.warehouse.create, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    if (!STOCK_MANAGER_ROLES.includes(user.role)) return forbidden()
+
+    const parsed = createWarehouseSchema.safeParse(await request.json())
+    if (!parsed.success) return validationError()
+    const { code, name, type, address, supplyWarehouseCode = null } = parsed.data
+    const supply = supplyWarehouseCode ? findWarehouse(supplyWarehouseCode) : undefined
+    const isSupplyValid = type === 'HQ' ? supplyWarehouseCode === null : supply?.type === 'HQ'
+    if (!isSupplyValid) return validationError()
+    if (findWarehouse(code)) {
+      return errorResponse(409, 'DUPLICATE_WAREHOUSE_CODE', '이미 사용 중인 창고 코드입니다.')
+    }
+
+    const warehouse: MockWarehouse = {
+      code,
+      name,
+      type,
+      address: address || null,
+      supplyWarehouseCode,
+      active: true,
+      version: 0,
+    }
+    warehouses.push(warehouse)
+    return HttpResponse.json(warehouse, { status: 201 })
+  }),
+
+  // 창고 수정: 이름, 주소만 (address 생략 => 유지, null => 비움)
+  http.patch(ENDPOINTS.warehouse.update(':code'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    if (!STOCK_MANAGER_ROLES.includes(user.role)) return forbidden()
+
+    const parsed = updateWarehouseSchema.safeParse(await request.json())
+    if (!parsed.success) return validationError()
+    const warehouse = findWarehouse(String(params.code))
+    if (!warehouse) return warehouseNotFound()
+    if (parsed.data.version !== warehouse.version) return concurrentModification()
+
+    const nextAddress = parsed.data.address === undefined ? warehouse.address : parsed.data.address
+    if (warehouse.name !== parsed.data.name || warehouse.address !== nextAddress) {
+      warehouse.name = parsed.data.name
+      warehouse.address = nextAddress
+      warehouse.version += 1
+    }
+    return HttpResponse.json(warehouse)
+  }),
+
+  // 창고 비활성 / 해제: 같은 상태면 그대로, 마지막 활성 권역 창고는 비활성 불가
+  http.patch(ENDPOINTS.warehouse.active(':code'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    if (!STOCK_MANAGER_ROLES.includes(user.role)) return forbidden()
+
+    const parsed = changeWarehouseActiveSchema.safeParse(await request.json())
+    if (!parsed.success) return validationError()
+    const warehouse = findWarehouse(String(params.code))
+    if (!warehouse) return warehouseNotFound()
+    if (parsed.data.version !== warehouse.version) return concurrentModification()
+    if (warehouse.active === parsed.data.active) return HttpResponse.json(warehouse)
+
+    const activeHqCount = warehouses.filter((item) => item.type === 'HQ' && item.active).length
+    if (!parsed.data.active && warehouse.type === 'HQ' && activeHqCount === 1) {
+      return errorResponse(
+        409,
+        'LAST_HQ_WAREHOUSE',
+        '마지막 활성 본사 창고는 비활성화할 수 없습니다.',
+      )
+    }
+    warehouse.active = parsed.data.active
+    warehouse.version += 1
+    return HttpResponse.json(warehouse)
   }),
 
   // 재고 목록: 부품코드 검색, 창고(콤마로 여러 개), 상태로 거른 뒤 정렬 + 페이지

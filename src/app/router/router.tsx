@@ -11,15 +11,11 @@ import AuthGuard from './guards/AuthGuard'
 import { InventoryHistoryPage, InventoryPage } from '@/pages/inventory'
 import { PartsPage } from '@/pages/parts'
 import { UsersPage } from '@/pages/users'
+import { WarehousesPage } from '@/pages/warehouses'
 import RoleGuard from './guards/RoleGuard'
 
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면
-const PREPARING_PATHS = [
-  ROUTES.warehouses,
-  ROUTES.branchOrders,
-  ROUTES.purchaseOrders,
-  ROUTES.suppliers,
-]
+const PREPARING_PATHS = [ROUTES.branchOrders, ROUTES.purchaseOrders, ROUTES.suppliers]
 
 export const router = createBrowserRouter([
   {
@@ -38,6 +34,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.myPage, element: <MyPage /> },
           // 전원 조회 가능, 등록·수정·비활성은 화면 안에서 역할별로 막음
           { path: ROUTES.parts, element: <PartsPage /> },
+          // 전원 조회 가능, 등록·수정·비활성은 ADMIN·HQ_MANAGER만 (화면 안에서 막음)
+          { path: ROUTES.warehouses, element: <WarehousesPage /> },
           // 전원 조회 가능 (지점은 자기 창고만), 조정·안전재고는 화면 안에서 역할별로 막음
           { path: ROUTES.inventory, element: <InventoryPage /> },
           // 전원 조회 가능 (지점은 자기 지점 이력만)

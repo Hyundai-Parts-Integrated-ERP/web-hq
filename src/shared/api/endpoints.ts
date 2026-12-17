@@ -4,6 +4,7 @@ const USER_BASE = '/api/v1/user/users'
 const ADMIN_USER_BASE = '/api/v1/user/admin/users'
 const ITEM_BASE = '/api/v1/item/items'
 const INVENTORY_BASE = '/api/v1/inventory'
+const WAREHOUSE_BASE = `${INVENTORY_BASE}/warehouses`
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -46,5 +47,12 @@ export const ENDPOINTS = {
       `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}/thresholds`, // 창고별 안전재고, PATCH
     adjustments: `${INVENTORY_BASE}/stock-adjustments`,
     warehouses: `${INVENTORY_BASE}/warehouses`,
+  },
+  warehouse: {
+    list: WAREHOUSE_BASE,
+    create: WAREHOUSE_BASE, //POST
+    detail: (code: string) => `${WAREHOUSE_BASE}/${code}`,
+    update: (code: string) => `${WAREHOUSE_BASE}/${code}`, // 상세와 같은 주소
+    active: (code: string) => `${WAREHOUSE_BASE}/${code}/active`, // 비활성 / 해제, PATCH
   },
 } as const
