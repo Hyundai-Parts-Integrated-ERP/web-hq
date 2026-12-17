@@ -23,6 +23,8 @@ export const badge = styleVariants({
   coral: [base, { backgroundColor: colors.redTint, color: colors.coral }],
   // 크림색 면 + 주황 글자 (변경 대기)
   orange: [base, { backgroundColor: colors.cream, color: colors.orange }],
+  // 연보라 면 + 진한 보라 글자 (재고 조정처럼 파랑 계열과 구분해야 하는 종류)
+  purple: [base, { backgroundColor: colors.purple300, color: colors.purple700 }],
   neutral: [base, { backgroundColor: colors.tile, color: colors.text2 }],
   // 연한 회색: 표처럼 배지가 많은 곳에서 덜 눈에 띄어야 할 때 (지점 역할, 정지 상태)
   muted: [

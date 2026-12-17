@@ -73,17 +73,12 @@ export default function InventoryHistoryPage() {
   }, [isPageOutOfRange, lastPage, updateParams])
 
   const exportMutation = useExportMovements()
-  const hasFilter = !!(params.keyword || params.warehouseCode || params.type)
+  const hasFilter = !!(params.keyword || params.sku || params.warehouseCode || params.type)
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div className={styles.titleGroup}>
-          <h1 className={styles.title}>재고 변동 이력</h1>
-          <p className={historyStyles.description}>
-            모든 재고 변동은 고치거나 지울 수 없는 기록입니다.
-          </p>
-        </div>
+        <h1 className={styles.title}>재고 변동 이력</h1>
       </header>
 
       <section className={styles.card}>
@@ -167,11 +162,9 @@ export default function InventoryHistoryPage() {
           )}
         />
 
-        {/* 왼쪽 총 건수와 기간 | 가운데 페이지 번호 | 오른쪽 개수 선택 */}
+        {/* 왼쪽 총 건수 | 가운데 페이지 번호 | 오른쪽 개수 선택 */}
         <footer className={styles.footer}>
-          <span className={styles.total}>
-            총 {totalElements}건 · {query.from} ~ {query.to}
-          </span>
+          <span className={styles.total}>총 {totalElements}건</span>
           <Pagination
             page={params.page}
             totalPages={isRangeReversed ? 0 : (data?.totalPages ?? 0)}

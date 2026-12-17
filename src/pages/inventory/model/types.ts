@@ -64,7 +64,8 @@ export type StockMovement = {
 
 // 변동 이력 검색 조건 (주소에 보관), 날짜는 YYYY-MM-DD
 export type MovementSearchParams = {
-  keyword?: string
+  keyword?: string // 직접 입력한 검색어 (부품코드 부분 일치)
+  sku?: string // 목록에서 고르거나 재고 상세에서 들어온 부품 (부품코드 정확 일치), keyword와 함께 쓰지 않음
   warehouseCode?: string
   type?: MovementType // 없으면 전체
   from: string
@@ -77,6 +78,7 @@ export type MovementSearchParams = {
 // 변동 이력 API 조건: 창고, 유형은 콤마로 여러 개를 받음
 export type MovementListQuery = {
   keyword?: string
+  sku?: string
   warehouseCodes?: string
   types?: MovementType
   from: string
@@ -147,3 +149,10 @@ export type StockListQuery = {
 
 // 조정 유형: 증가, 감소는 변동량, 실사는 실제로 센 최종 수량
 export type AdjustmentType = 'INCREASE' | 'DECREASE' | 'PHYSICAL_COUNT'
+
+// 부품코드 검색 자동 완성에 보이는 부품 (부품 마스터 목록에서 필요한 값만)
+export type PartSuggestion = {
+  sku: string
+  name: string
+  active: boolean
+}

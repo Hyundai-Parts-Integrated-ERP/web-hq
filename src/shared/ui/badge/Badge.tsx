@@ -9,6 +9,7 @@ export type BadgeTone =
   | 'danger'
   | 'coral'
   | 'orange'
+  | 'purple'
   | 'neutral'
   | 'muted'
   | 'blue50'

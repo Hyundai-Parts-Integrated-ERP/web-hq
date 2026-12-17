@@ -12,12 +12,14 @@ type Props = {
   value: string | undefined
   onChange: (warehouseCode: string | undefined) => void
   branchWarehouse?: BranchWarehouse // 지점 직원이면 있음
+  className?: string // 화면마다 다른 폭 (기본은 재고 현황 필터 폭)
 }
 
 // 창고 필터 (재고 현황, 재고 변동 이력 공용)
 // - 본사: 전체 창고에서 하나 선택 (비활성 창고도 재고와 이력은 남아 있어 목록에 둠)
 // - 지점: 자기 창고 하나로 고정 (서버도 자기 창고만 줌)
-export default function WarehouseFilter({ value, onChange, branchWarehouse }: Props) {
+export default function WarehouseFilter({ value, onChange, branchWarehouse, className }: Props) {
+  const selectClassName = [styles.filterSelect, className].filter(Boolean).join(' ')
   if (branchWarehouse) {
     return (
       <Select
@@ -25,15 +27,19 @@ export default function WarehouseFilter({ value, onChange, branchWarehouse }: Pr
         onValueChange={() => undefined}
         options={[{ value: branchWarehouse.code, label: branchWarehouse.name }]}
         aria-label="창고 필터"
-        className={styles.filterSelect}
+        className={selectClassName}
         disabled
       />
     )
   }
-  return <HqWarehouseSelect value={value} onChange={onChange} />
+  return <HqWarehouseSelect value={value} onChange={onChange} className={selectClassName} />
 }
 
-function HqWarehouseSelect({ value, onChange }: Omit<Props, 'branchWarehouse'>) {
+function HqWarehouseSelect({
+  value,
+  onChange,
+  className,
+}: Omit<Props, 'branchWarehouse'> & { className: string }) {
   const { data: warehouses = [] } = useQuery(warehousesQueryOptions())
   const options = [
     { value: ALL, label: '창고 전체' },
@@ -50,7 +56,7 @@ function HqWarehouseSelect({ value, onChange }: Omit<Props, 'branchWarehouse'>) 
       onValueChange={(code) => onChange(code === ALL ? undefined : code)}
       options={options}
       aria-label="창고 필터"
-      className={styles.filterSelect}
+      className={className}
     />
   )
 }

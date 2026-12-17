@@ -30,6 +30,7 @@ const vars = createGlobalTheme(':root', {
     purple500: '#A9A9EE',
     purple400: '#C1C1F3',
     purple300: '#DFDFFA',
+    purple700: '#4A4AB8', // 연보라 면 위 배지 글자 (purpleMain은 대비가 낮아 작은 글자에 못 씀)
 
     gradient:
       'linear-gradient(90deg, #CDE4FE 7.2%, #D5E5FF 22.6%, #EBEBFF 49.5%, #DFE1FE 82%, #DADDFE 88.8%, #C8CEFE 100%)',
