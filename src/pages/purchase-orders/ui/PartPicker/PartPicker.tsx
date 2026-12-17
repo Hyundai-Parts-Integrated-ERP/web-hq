@@ -1,0 +1,179 @@
+import { useQuery } from '@tanstack/react-query'
+import { type KeyboardEvent, useEffect, useId, useState } from 'react'
+import { itemSearchQueryOptions } from '../../api/purchaseOrderQuery'
+import { formatAmount } from '../../model/format'
+import type { ItemOption } from '../../model/types'
+import * as styles from './PartPicker.css'
+
+const SEARCH_DELAY_MS = 300 // 목록 검색과 같은 대기 시간
+const SEARCH_MIN_LENGTH = 1 // 부품명 한 글자(예: "벨")로도 찾을 수 있게
+const KEYWORD_MAX_LENGTH = 50 // 부품 API 검색어 최대 길이
+
+type PickedPart = { sku: string; itemName: string }
+
+type Props = {
+  value: PickedPart | null // 아직 안 골랐으면 null
+  excludedSkus: string[] // 다른 줄에 이미 넣은 부품 => 목록에서 고를 수 없게
+  onPick: (item: ItemOption) => void
+  'aria-label': string
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
+}
+
+// 품목 줄의 부품 고르기: 부품코드, 부품명으로 검색해서 고름 (활성 부품만)
+// 고른 뒤에는 부품명 + 코드를 보여주고, 누르면 다시 검색
+// 키보드: 위아래로 옮기고 Enter로 고름, Esc로 닫음
+export default function PartPicker({
+  value,
+  excludedSkus,
+  onPick,
+  'aria-label': ariaLabel,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedby,
+}: Props) {
+  const listId = useId()
+  // 아직 안 고른 줄은 바로 검색 칸, 고른 줄은 누르면 검색 칸
+  const [isSearching, setIsSearching] = useState(!value)
+  const [keyword, setKeyword] = useState('')
+  const [searchKeyword, setSearchKeyword] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+
+  // 입력이 멈춘 뒤에만 물어봄 => 글자마다 요청하지 않음
+  const trimmed = keyword.trim()
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchKeyword(trimmed), SEARCH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [trimmed])
+
+  const canSearch = searchKeyword.length >= SEARCH_MIN_LENGTH
+  const { data: items = [], isFetching } = useQuery({
+    ...itemSearchQueryOptions(searchKeyword),
+    enabled: isOpen && canSearch,
+  })
+  const isListShown = isOpen && trimmed.length >= SEARCH_MIN_LENGTH && canSearch
+
+  const isExcluded = (item: ItemOption) => excludedSkus.includes(item.sku)
+
+  const pick = (item: ItemOption) => {
+    if (isExcluded(item)) return
+    onPick(item)
+    setIsSearching(false)
+    setIsOpen(false)
+    setKeyword('')
+    setActiveIndex(-1)
+  }
+
+  // 검색 칸에서 벗어나면 고른 부품이 있을 때 다시 부품명 표시로 (고친 검색어는 버림)
+  const handleBlur = () => {
+    setIsOpen(false)
+    if (value) {
+      setIsSearching(false)
+      setKeyword('')
+    }
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape' && isListShown) {
+      event.preventDefault()
+      setIsOpen(false)
+      return
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setIsOpen(true)
+      if (!isListShown || items.length === 0) return
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      setActiveIndex((index) => (index + step + items.length) % items.length)
+      return
+    }
+    // Enter는 폼 제출 대신 목록에서 고름
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      if (isListShown && activeIndex >= 0) pick(items[activeIndex])
+    }
+  }
+
+  if (!isSearching && value) {
+    return (
+      <button
+        type="button"
+        className={styles.picked}
+        onClick={() => setIsSearching(true)}
+        aria-label={`${ariaLabel} ${value.itemName}, 다시 고르기`}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedby}
+      >
+        <span className={styles.pickedName}>{value.itemName}</span>
+        <span className={styles.pickedSku}>{value.sku}</span>
+      </button>
+    )
+  }
+
+  return (
+    <div className={styles.root}>
+      <input
+        className={styles.input}
+        value={keyword}
+        onChange={(event) => {
+          setKeyword(event.target.value)
+          setIsOpen(true)
+          setActiveIndex(-1)
+        }}
+        onFocus={() => setIsOpen(true)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        // 고른 부품을 바꾸려고 누른 경우 바로 입력할 수 있게
+        autoFocus={!!value}
+        maxLength={KEYWORD_MAX_LENGTH}
+        placeholder="부품명, 부품코드 검색"
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedby}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={isListShown}
+        aria-controls={listId}
+        aria-activedescendant={
+          isListShown && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
+        }
+      />
+      {isListShown && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="부품 검색 결과"
+          className={styles.list}
+          // 누르는 순간 검색 칸 포커스가 빠져 목록이 닫히지 않게
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {items.length === 0 && (
+            <li className={styles.message}>
+              {isFetching ? '찾는 중' : '조건에 맞는 활성 부품이 없습니다.'}
+            </li>
+          )}
+          {items.map((item, index) => (
+            <li
+              key={item.sku}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              aria-disabled={isExcluded(item)}
+              className={styles.option}
+              onClick={() => pick(item)}
+              onMouseEnter={() => setActiveIndex(index)}
+            >
+              <span className={styles.optionText}>
+                <span className={styles.pickedName}>{item.name}</span>
+                <span className={styles.pickedSku}>{item.sku}</span>
+              </span>
+              <span className={styles.optionMeta}>
+                {isExcluded(item) ? '이미 넣음' : `${item.unit} · ${formatAmount(item.unitPrice)}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

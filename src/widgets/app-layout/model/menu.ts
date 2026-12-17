@@ -42,7 +42,13 @@ const MENU_GROUPS: MenuGroup[] = [
     title: '발주·구매',
     items: [
       { label: '지점 발주 관리', path: ROUTES.branchOrders, icon: clipboardIcon },
-      { label: '구매 주문 관리', path: ROUTES.purchaseOrders, icon: cartIcon },
+      // 기획 PO-01: 구매는 본사 전용 => 지점 계정은 메뉴 숨김 (라우트도 막음)
+      {
+        label: '구매 주문 관리',
+        path: ROUTES.purchaseOrders,
+        icon: cartIcon,
+        allowedRoles: ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF'],
+      },
       {
         label: '공급사 관리',
         path: ROUTES.suppliers,
