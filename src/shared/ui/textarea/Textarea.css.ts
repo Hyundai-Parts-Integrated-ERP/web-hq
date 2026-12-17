@@ -19,7 +19,7 @@ export const textarea = style({
   selectors: {
     '&::placeholder': { color: colors.text3 },
     '&:hover:not(:disabled), &:focus': { outline: 'none', backgroundColor: colors.secondary },
-    '&[aria-invalid="true"]': { borderColor: colors.red },
+    '&[aria-invalid="true"]': { borderColor: colors.coral },
     '&:disabled': { color: colors.textDisabled },
   },
 })

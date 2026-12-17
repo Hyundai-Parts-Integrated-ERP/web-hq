@@ -86,7 +86,7 @@ export const hint = style({
 export const fieldError = style({
   ...typography.label,
   margin: 0,
-  color: colors.red,
+  color: colors.coral,
 })
 
 export const message = style({

@@ -10,5 +10,5 @@ export const form = style({
 export const serverError = style({
   ...typography.label,
   margin: 0,
-  color: colors.red,
+  color: colors.coral,
 })

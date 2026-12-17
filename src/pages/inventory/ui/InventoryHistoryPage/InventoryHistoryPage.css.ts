@@ -42,11 +42,11 @@ export const dateInput = style({
   },
 })
 
-// 필터 줄 아래 한 줄 안내: 기간 오류(빨강), 365일 자동 보정(회색)
+// 필터 줄 아래 한 줄 안내: 기간 오류(코랄), 365일 자동 보정(회색)
 export const rangeError = style({
   ...typography.label,
   margin: 0,
-  color: colors.red,
+  color: colors.coral,
 })
 
 export const rangeNotice = style({
