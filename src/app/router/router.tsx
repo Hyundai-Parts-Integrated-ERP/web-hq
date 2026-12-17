@@ -11,11 +11,12 @@ import AuthGuard from './guards/AuthGuard'
 import { InventoryHistoryPage, InventoryPage } from '@/pages/inventory'
 import { PartsPage } from '@/pages/parts'
 import { UsersPage } from '@/pages/users'
+import { VendorsPage } from '@/pages/vendors'
 import { WarehousesPage } from '@/pages/warehouses'
 import RoleGuard from './guards/RoleGuard'
 
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면
-const PREPARING_PATHS = [ROUTES.branchOrders, ROUTES.purchaseOrders, ROUTES.suppliers]
+const PREPARING_PATHS = [ROUTES.branchOrders, ROUTES.purchaseOrders]
 
 export const router = createBrowserRouter([
   {
@@ -44,6 +45,11 @@ export const router = createBrowserRouter([
           {
             element: <RoleGuard allowedRoles={['ADMIN']} />,
             children: [{ path: ROUTES.users, element: <UsersPage /> }],
+          },
+          // 기획 권한 매트릭스: 공급사 관리는 ADMIN, HQ_MANAGER만 (메뉴도 같은 역할만 보임)
+          {
+            element: <RoleGuard allowedRoles={['ADMIN', 'HQ_MANAGER']} />,
+            children: [{ path: ROUTES.suppliers, element: <VendorsPage /> }],
           },
           ...PREPARING_PATHS.map((path) => ({ path, element: <PreparingPage /> })),
         ],
