@@ -1,5 +1,5 @@
 import { createContainer, style } from '@vanilla-extract/css'
-import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
+import { colors, space, typography } from '@/shared/styles/tokens.css'
 
 const HEADER_HEIGHT_PX = 40 // 제목 줄 높이 (필터 Select, 검색창과 같은 40px)
 const ROW_HEIGHT_PX = 48 // 내용 줄 높이 (배지, 체크박스가 들어가도 답답하지 않은 높이)
@@ -36,13 +36,12 @@ export const table = style({
   tableLayout: 'fixed',
 })
 
-// 제목 줄: 연한 면 + 양 끝만 둥글게
+// 제목 줄: 면 없이 연한 회색 글자 + 아래 선만 => 표가 가볍게 보이고 내용이 먼저 보임
 export const headerCell = style({
   ...typography.labelMedium,
   height: HEADER_HEIGHT_PX,
   padding: `0 ${space.s12}`,
-  background: colors.sheet, // 카드(흰색)와 구분되는 아주 연한 파랑 면
-  color: colors.text3, // 제목은 내용보다 연하게 해서 내용이 먼저 보이게
+  color: colors.gray500, // 내용(text2)보다 한 단계 연하게
   textAlign: 'left',
   whiteSpace: 'nowrap', // 칸이 좁아도 제목이 두 줄로 꺾이지 않게
   borderBottom: `1px solid ${colors.border}`,
@@ -50,11 +49,6 @@ export const headerCell = style({
   '@container': {
     [compactQuery]: { padding: `0 ${COMPACT_PADDING_PX}px` },
     [denseQuery]: { padding: `0 ${DENSE_PADDING_PX}px` },
-  },
-  selectors: {
-    // th에 직접 둥글기를 줘야 함 (tr, thead에는 border-radius가 적용되지 않음)
-    '&:first-child': { borderTopLeftRadius: radius.r8 },
-    '&:last-child': { borderTopRightRadius: radius.r8 },
   },
 })
 
@@ -86,6 +80,16 @@ export const sortIcon = style({
 
 export const sortArrow = style({ stroke: colors.textDisabled }) // 정렬하지 않는 방향: 연한 회색
 export const sortArrowActive = style({ stroke: colors.main }) // 정렬 중인 방향: 파랑
+
+// 정렬하지 않는 칸의 화살표: 평소에는 숨기고 마우스를 올리거나 키보드로 왔을 때만 보임
+// => 모든 제목에 화살표가 반복되지 않게 (자리는 남겨서 제목 위치가 흔들리지 않음)
+export const sortIconIdle = style({
+  opacity: 0,
+  transition: 'opacity 0.15s',
+  selectors: {
+    [`${sortButton}:hover &, ${sortButton}:focus-visible &`]: { opacity: 1 },
+  },
+})
 
 // 내용 한 줄
 export const row = style({
