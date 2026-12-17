@@ -70,10 +70,15 @@ export const closeButton = style({
 
 // 내용이 길면 본문만 스크롤 => 머리와 아래 버튼 줄은 항상 보임
 // 위 여백은 작게 => 머리(64) 바로 아래 첫 줄(부품코드, 사번 등)이 제목과 떨어져 보이지 않게
+// 스크롤 막대는 숨김 (휠, 터치, 키보드 스크롤은 그대로 됨)
 export const body = style({
   flex: 1,
   overflowY: 'auto',
+  scrollbarWidth: 'none', // Firefox, 최신 Chrome
   padding: `${space.s8} ${space.s24} ${space.s24}`,
+  selectors: {
+    '&::-webkit-scrollbar': { display: 'none' }, // Safari, 이전 Chrome
+  },
 })
 
 export const footer = style({
