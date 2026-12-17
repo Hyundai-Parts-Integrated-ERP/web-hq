@@ -43,23 +43,14 @@ export default function VendorDetailDrawer({ code, onClose, onEdit, onActiveActi
       }
       footer={
         <>
-          {vendor.active ? (
-            <Button
-              variant="dangerWeak"
-              size="medium"
-              onClick={() => onActiveAction('deactivate', vendor)}
-            >
-              비활성
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              size="medium"
-              onClick={() => onActiveAction('activate', vendor)}
-            >
-              다시 활성
-            </Button>
-          )}
+          {/* 비활성, 다시 활성 모두 회색 버튼 (수정보다 눈에 덜 띄게) */}
+          <Button
+            variant="secondary"
+            size="medium"
+            onClick={() => onActiveAction(vendor.active ? 'deactivate' : 'activate', vendor)}
+          >
+            {vendor.active ? '비활성' : '다시 활성'}
+          </Button>
           <Button size="medium" onClick={() => onEdit(vendor)}>
             수정
           </Button>
