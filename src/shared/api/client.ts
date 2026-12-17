@@ -9,6 +9,7 @@ export type ApiError = {
   code: string
   message: string
   traceId?: string // 해당 형식이 존재할 수도 없을 수도 있음을 의미
+  errors?: { field: string; reason: string }[] // 어느 값이 왜 틀렸는지 (있을 때만 옴)
 }
 
 export const api = axios.create({
@@ -101,4 +102,10 @@ export function getErrorCode(error: unknown): string {
 
   if (!error.response) return 'NETWORK_ERROR'
   return error.response.data?.code ?? `HTTP_${error.response.status}`
+}
+
+// 서버가 오류와 함께 보낸 항목별 사유 (예: 구매 주문 확정 때 단가가 바뀐 품목들), 없으면 빈 배열
+export function getErrorReasons(error: unknown): string[] {
+  if (!axios.isAxiosError<ApiError>(error)) return []
+  return error.response?.data?.errors?.map((item) => item.reason) ?? []
 }
