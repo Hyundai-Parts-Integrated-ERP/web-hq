@@ -29,7 +29,7 @@ import { getAdjustErrorMessage } from '../../model/errorMessage'
 import { formatChange, formatQuantity } from '../../model/format'
 import type { AdjustmentType, Stock } from '../../model/types'
 import { useAdjustStock } from '../../model/useAdjustStock'
-import { useIdempotencyKey } from '../../model/useIdempotencyKey'
+import { useIdempotencyKey } from '@/shared/lib'
 import ItemPicker, { type PickedItem } from './ItemPicker'
 import * as styles from './AdjustStockModal.css'
 
