@@ -40,7 +40,7 @@ export function TableHeaderCell({ sortDirection, onSort, children, ...props }: H
   )
 }
 
-// 위 아래 화살표: 정렬 중인 방향만 파랗게
+// 위 아래 화살표: 정렬 중인 방향만 파랗게, 정렬하지 않는 칸은 마우스를 올렸을 때만 보임
 function SortIcon({ direction }: { direction?: SortDirection }) {
   return (
     <svg
@@ -49,7 +49,7 @@ function SortIcon({ direction }: { direction?: SortDirection }) {
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden
-      className={styles.sortIcon}
+      className={direction ? styles.sortIcon : `${styles.sortIcon} ${styles.sortIconIdle}`}
     >
       {/* 위 화살표 = 오름차순 */}
       <path

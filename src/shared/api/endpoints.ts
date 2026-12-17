@@ -5,6 +5,9 @@ const ADMIN_USER_BASE = '/api/v1/user/admin/users'
 const ITEM_BASE = '/api/v1/item/items'
 const INVENTORY_BASE = '/api/v1/inventory'
 const WAREHOUSE_BASE = `${INVENTORY_BASE}/warehouses`
+const PROCUREMENT_BASE = '/api/v1/procurement'
+const VENDOR_BASE = `${PROCUREMENT_BASE}/vendors`
+const PURCHASE_ORDER_BASE = `${PROCUREMENT_BASE}/purchase-orders`
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -54,5 +57,15 @@ export const ENDPOINTS = {
     detail: (code: string) => `${WAREHOUSE_BASE}/${code}`,
     update: (code: string) => `${WAREHOUSE_BASE}/${code}`, // 상세와 같은 주소
     active: (code: string) => `${WAREHOUSE_BASE}/${code}/active`, // 비활성 / 해제, PATCH
+  },
+  vendor: {
+    list: VENDOR_BASE,
+    create: VENDOR_BASE, // POST
+    detail: (code: string) => `${VENDOR_BASE}/${code}`,
+    update: (code: string) => `${VENDOR_BASE}/${code}`, // 상세와 같은 주소, PUT
+    active: (code: string) => `${VENDOR_BASE}/${code}/active`, // 비활성 / 해제, PATCH
+  },
+  purchaseOrder: {
+    list: PURCHASE_ORDER_BASE,
   },
 } as const
