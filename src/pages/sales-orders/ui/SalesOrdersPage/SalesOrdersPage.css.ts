@@ -36,6 +36,8 @@ export const statusTab = style({
     '&:hover': { color: colors.text2 },
     '&[data-state="active"]': { color: colors.main, borderBottomColor: colors.main },
     // 마우스로 누른 탭은 테두리 없음 (shared/lib pointerFocus)
+    // 마우스로 누른 탭은 브라우저 기본 테두리도 지움 (없으면 Esc 등 키를 누를 때 기본 테두리가 생김)
+    '&[data-pointer-focus]': { outline: 'none' },
     '&:focus-visible:not([data-pointer-focus])': {
       outline: `2px solid ${colors.main}`,
       outlineOffset: 2,
@@ -229,10 +231,19 @@ export const dateInput = style({
   },
 })
 
-// 지연만 체크: 줄바꿈 없이 (필터 줄이 좁아져도 글자가 두 줄로 안 나뉘게)
-export const delayedCheck = style({
+// 지연만: 초기화 버튼과 같은 회색 면, 켜면 연한 파랑 면 + 파란 글자
+export const delayedToggle = style({
+  ...controlButton,
+  ...typography.labelMedium,
   flexShrink: 0,
+  padding: `0 ${space.s16}`,
+  color: colors.text2,
   whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': { backgroundColor: colors.secondary },
+    '&[aria-pressed="true"]': { backgroundColor: colors.tint, color: colors.main, fontWeight: 600 },
+    '&:focus-visible': { outline: `2px solid ${colors.main}` },
+  },
 })
 
 // 필터 줄 아래 한 줄: 기간 오류(빨강)

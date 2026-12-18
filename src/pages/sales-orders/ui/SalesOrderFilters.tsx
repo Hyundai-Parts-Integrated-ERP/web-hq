@@ -1,6 +1,5 @@
 import refreshIcon from '@/shared/assets/icons/line/refresh.svg'
 import { useSearchKeyword } from '@/shared/lib'
-import { Checkbox } from '@/shared/ui/checkbox'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { SearchInput } from '@/shared/ui/search-input'
 import { Select } from '@/shared/ui/select'
@@ -84,13 +83,16 @@ export default function SalesOrderFilters({
         aria-label="긴급도 필터"
         className={styles.filterSelect}
       />
-      {/* 지연: 도착 희망일이 지난 입고 대기만 (서버 delayed=true) */}
-      <Checkbox
-        className={styles.delayedCheck}
-        label="지연만"
-        checked={params.delayed === true}
-        onCheckedChange={(checked) => onChange({ delayed: checked === true ? 'true' : undefined })}
-      />
+      {/* 지연만: 도착 희망일이 지난 입고 대기만 (서버 delayed=true)
+          다른 필터 칸과 같은 회색 면 버튼, 켜면 연한 파랑 면 + 파란 글자 */}
+      <button
+        type="button"
+        className={styles.delayedToggle}
+        aria-pressed={params.delayed === true}
+        onClick={() => onChange({ delayed: params.delayed ? undefined : 'true' })}
+      >
+        지연만
+      </button>
 
       <div className={styles.dateRange}>
         <DatePicker
