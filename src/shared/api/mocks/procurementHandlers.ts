@@ -484,6 +484,38 @@ function checkActiveItem(sku: string) {
   return undefined
 }
 
+// 대시보드(salesHandlers에서 부름): 도착 예정(확정, 미입고) 수와 그중 도착 예정일이 지난 수
+const isLate = (order: MockPurchaseOrder) =>
+  order.status === 'CONFIRMED' &&
+  !!order.expectedDate &&
+  dayjs(order.expectedDate).isBefore(dayjs(), 'day')
+
+export function getPurchaseOrderKpi() {
+  const inTransit = purchaseOrders.filter((order) => order.status === 'CONFIRMED')
+  return { inTransitCount: inTransit.length, delayedCount: inTransit.filter(isLate).length }
+}
+
+// 작성일이 최근 days일 안인 구매 주문 상태별 건수
+export function getPurchaseOrderStatusCounts(days: number) {
+  const since = dayjs()
+    .subtract(days - 1, 'day')
+    .startOf('day')
+  const recent = purchaseOrders.filter((order) => !dayjs(order.createdAt).isBefore(since))
+  const statuses: PurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED']
+  return Object.fromEntries(
+    statuses.map((status) => [status, recent.filter((order) => order.status === status).length]),
+  )
+}
+
+// 도착 예정일이 지난 확정 구매 주문 (공급사 이름, 지난 일수)
+export function getDelayedPurchaseOrders() {
+  return purchaseOrders.filter(isLate).map((order) => ({
+    no: order.poNumber,
+    counterpart: findVendor(order.vendorCode)?.name ?? order.vendorCode,
+    delayDays: dayjs().startOf('day').diff(dayjs(order.expectedDate), 'day'),
+  }))
+}
+
 export const procurementHandlers = [
   // 공급사 목록: 코드, 이름 부분 일치 + 활성 여부 + 정렬 + 페이지
   http.get(ENDPOINTS.vendor.list, async ({ request }) => {

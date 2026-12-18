@@ -188,6 +188,8 @@ export const statusTab = style({
     '&:hover': { color: colors.text2 },
     '&[data-state="active"]': { color: colors.main, borderBottomColor: colors.main },
     // 마우스로 누른 탭은 테두리 없음 (shared/lib pointerFocus)
+    // 마우스로 누른 탭은 브라우저 기본 테두리도 지움 (없으면 Esc 등 키를 누를 때 기본 테두리가 생김)
+    '&[data-pointer-focus]': { outline: 'none' },
     '&:focus-visible:not([data-pointer-focus])': {
       outline: `2px solid ${colors.main}`,
       outlineOffset: 2,

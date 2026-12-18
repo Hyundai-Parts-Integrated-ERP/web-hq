@@ -449,6 +449,33 @@ const changeWarehouseActiveSchema = z.object({
 const concurrentModification = () =>
   errorResponse(409, 'CONCURRENT_MODIFICATION', '다른 사용자가 먼저 수정했습니다.')
 
+// 대시보드 KPI (salesHandlers에서 부름): 고유 SKU 기준 부족, 없음 수 + 최근 7일 조정 건수
+export function getInventoryKpi() {
+  const countSkus = (list: MockStock[]) => new Set(list.map((stock) => stock.sku)).size
+  const since = dayjs().subtract(6, 'day').startOf('day')
+  return {
+    totalSku: countSkus(stocks),
+    lowStockCount: countSkus(stocks.filter((stock) => getStatus(stock) === 'LOW')),
+    outOfStockCount: countSkus(stocks.filter((stock) => getStatus(stock) === 'OUT')),
+    adjustmentCountLast7Days: movements.filter(
+      (movement) => movement.type === 'ADJUST' && !dayjs(movement.occurredAt).isBefore(since),
+    ).length,
+  }
+}
+
+// 대시보드 일별 입출고 이력 건수: 오늘 포함 days일, 오래된 날부터
+export function getDailyMovements(days: number) {
+  return Array.from({ length: days }, (_, index) => {
+    const date = dayjs().subtract(days - 1 - index, 'day')
+    const onDate = movements.filter((movement) => dayjs(movement.occurredAt).isSame(date, 'day'))
+    return {
+      date: date.format('YYYY-MM-DD'),
+      inbound: onDate.filter((movement) => movement.type === 'INBOUND').length,
+      outbound: onDate.filter((movement) => movement.type === 'OUTBOUND').length,
+    }
+  })
+}
+
 // 지점 발주 승인 전 재고 확인 (salesHandlers에서 부름): 재고 행이 없으면 0
 export function getStockLevel(sku: string, warehouseCode: string) {
   const stock = findStock(sku, warehouseCode)

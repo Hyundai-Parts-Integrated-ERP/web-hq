@@ -9,6 +9,7 @@ const PROCUREMENT_BASE = '/api/v1/procurement'
 const VENDOR_BASE = `${PROCUREMENT_BASE}/vendors`
 const PURCHASE_ORDER_BASE = `${PROCUREMENT_BASE}/purchase-orders`
 const SALES_ORDER_BASE = '/api/v1/sales/sales-orders' // 지점 발주 요청 (SO)
+const DASHBOARD_BASE = '/api/v1/sales/dashboard' // 대시보드 (Sales가 재고, 구매를 모아서 줌)
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -82,5 +83,11 @@ export const ENDPOINTS = {
     approve: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/approve`, // 본문 없음
     reject: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/reject`,
     cancel: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/cancel`,
+  },
+  dashboard: {
+    summary: `${DASHBOARD_BASE}/summary`, // 본사 KPI 카드
+    charts: `${DASHBOARD_BASE}/charts`, // 일별 입출고, 발주·구매 상태별 건수 (days 1~30)
+    todos: `${DASHBOARD_BASE}/todos`, // 할 일 3탭 (승인 대기, 입고 대기, 지연)
+    branch: `${DASHBOARD_BASE}/branch`, // 지점 계정 운영 요약
   },
 } as const

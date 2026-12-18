@@ -2,8 +2,19 @@ import dayjs from 'dayjs'
 import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { ENDPOINTS } from '../endpoints'
-import { changeReservation, findWarehouse, getStockLevel } from './inventoryHandlers'
+import {
+  changeReservation,
+  findWarehouse,
+  getDailyMovements,
+  getInventoryKpi,
+  getStockLevel,
+} from './inventoryHandlers'
 import { findItem } from './itemHandlers'
+import {
+  getDelayedPurchaseOrders,
+  getPurchaseOrderKpi,
+  getPurchaseOrderStatusCounts,
+} from './procurementHandlers'
 import {
   errorResponse,
   findUserByAccessToken,
@@ -478,5 +489,119 @@ export const salesHandlers = [
     }
     Object.assign(order, { status: 'CANCELED', cancelReason: parsed.data.reason })
     return HttpResponse.json(toResponse(order))
+  }),
+
+  // 대시보드 KPI: 재고, 구매는 다른 서비스 값, 발주는 Sales 자체 값
+  http.get(ENDPOINTS.dashboard.summary, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    return HttpResponse.json({
+      inventory: getInventoryKpi(),
+      procurement: getPurchaseOrderKpi(),
+      sales: {
+        requestedCount: salesOrders.filter((order) => order.status === 'REQUESTED').length,
+        approvedCount: salesOrders.filter((order) => order.status === 'APPROVED').length,
+      },
+      generatedAt: dayjs().format(),
+      unavailableServices: [],
+    })
+  }),
+
+  // 대시보드 차트: days(1~30, 기본 7) 동안 일별 입출고 + 발주·구매 상태별 건수
+  http.get(ENDPOINTS.dashboard.charts, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const days = Number(new URL(request.url).searchParams.get('days') ?? 7)
+    if (!Number.isInteger(days) || days < 1 || days > 30) return validationError()
+    const since = day(-(days - 1))
+    const recent = salesOrders.filter((order) => order.requestedAt >= since)
+    return HttpResponse.json({
+      dailyMovements: getDailyMovements(days),
+      salesOrderStatus: Object.fromEntries(
+        STATUSES.map((status) => [
+          status,
+          recent.filter((order) => order.status === status).length,
+        ]),
+      ),
+      purchaseOrderStatus: getPurchaseOrderStatusCounts(days),
+      unavailableServices: [],
+    })
+  }),
+
+  // 대시보드 할 일: 승인 대기(요청일 최신순), 입고 대기(승인일 최신순), 지연(지난 일수 큰 순) 각 7건
+  http.get(ENDPOINTS.dashboard.todos, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const TODO_LIMIT = 7
+    const toTodo = (order: MockSalesOrder, date: string) => ({
+      soNumber: order.soNumber,
+      toWarehouseCode: order.toWarehouseCode,
+      branchName: findWarehouse(order.toWarehouseCode)?.name ?? null,
+      summary:
+        order.lines.length > 1
+          ? `${order.lines[0].name} 외 ${order.lines.length - 1}건`
+          : (order.lines[0]?.name ?? ''),
+      date,
+    })
+    const byStatus = (status: SalesOrderStatus) =>
+      salesOrders.filter((order) => order.status === status)
+    const delayedSales = salesOrders.filter(isDelayed).map((order) => ({
+      type: 'SALES_ORDER',
+      no: order.soNumber,
+      counterpart: findWarehouse(order.toWarehouseCode)?.name ?? null,
+      delayDays: dayjs().startOf('day').diff(dayjs(order.desiredDate), 'day'),
+    }))
+    const delayedPurchases = getDelayedPurchaseOrders().map((order) => ({
+      type: 'PURCHASE_ORDER',
+      ...order,
+    }))
+    return HttpResponse.json({
+      approvalPending: byStatus('REQUESTED')
+        .toSorted((a, b) => b.requestedAt.localeCompare(a.requestedAt))
+        .slice(0, TODO_LIMIT)
+        .map((order) => toTodo(order, order.requestedAt)),
+      receiptPending: byStatus('APPROVED')
+        .toSorted((a, b) => (b.approvedAt ?? '').localeCompare(a.approvedAt ?? ''))
+        .slice(0, TODO_LIMIT)
+        .map((order) => toTodo(order, order.approvedAt ?? order.requestedAt)),
+      delayed: [...delayedSales, ...delayedPurchases]
+        .toSorted((a, b) => b.delayDays - a.delayDays)
+        .slice(0, TODO_LIMIT),
+      unavailableServices: [],
+    })
+  }),
+
+  // 지점 운영 요약: 지점 계정만 (자기 지점 창고 기준)
+  http.get(ENDPOINTS.dashboard.branch, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    if (!user) return unauthorized()
+    if (user.tenancyType !== 'BRANCH') {
+      return errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.')
+    }
+    const params = new URL(request.url).searchParams
+    const from = params.get('from') ?? dayjs().startOf('month').format(DATE_FORMAT)
+    const to = params.get('to') ?? day(0)
+    const mine = salesOrders.filter((order) => order.toWarehouseCode === user.tenancyCode)
+    const received = mine.filter(
+      (order) =>
+        order.status === 'RECEIVED' &&
+        !!order.receivedAt &&
+        order.receivedAt >= from &&
+        order.receivedAt <= to,
+    )
+    return HttpResponse.json({
+      // 재고 부족, 없음 수는 예시 값 (지점 창고별 상태 계산은 재고 mock에만 있어서 고정)
+      lowStockSkuCount: 3,
+      outOfStockSkuCount: 1,
+      awaitingReceiptCount: mine.filter((order) => order.status === 'APPROVED').length,
+      receivedOrderCount: received.length,
+      receivedSupplyAmount: received.reduce((sum, order) => sum + totalAmount(order), 0),
+      asOf: dayjs().format(),
+      unavailableServices: [],
+    })
   }),
 ]
