@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { getErrorCode, getErrorDetails } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
-import { confirmModalStyles, Modal, ModalClose } from '@/shared/ui/modal'
+import { confirmModalStyles, Modal, ModalClose, ModalNote } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { purchaseOrderDetailQueryOptions } from '../api/purchaseOrderQuery'
 import { getPurchaseOrderErrorMessage } from '../model/errorMessage'
@@ -109,9 +109,16 @@ export default function ConfirmPurchaseOrderModal({ poNumber, onClose, onEdit }:
             <dt className={styles.summaryLabel}>총 금액</dt>
             <dd className={styles.summaryValue}>{formatAmount(order.totalAmount)}</dd>
             <dt className={styles.summaryLabel}>도착 예정일</dt>
-            <dd className={styles.summaryValue}>{order.expectedDate ?? '-'}</dd>
+            <dd className={styles.summaryValue}>
+              {order.expectedDate ?? <span className={styles.missingValue}>없음</span>}
+            </dd>
           </dl>
-          <p className={styles.note}>{blockedReason ?? '확정하면 수정할 수 없습니다.'}</p>
+          {/* 확정할 수 없는 이유는 연한 코랄 상자로 따로 (평소 안내 문단과 구분) */}
+          {blockedReason ? (
+            <ModalNote tone="warning">{blockedReason}</ModalNote>
+          ) : (
+            <ModalNote>확정하면 수정할 수 없습니다.</ModalNote>
+          )}
         </div>
       )}
       {!order && (

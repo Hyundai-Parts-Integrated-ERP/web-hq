@@ -1,6 +1,6 @@
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
-import { confirmModalStyles, Modal, ModalClose } from '@/shared/ui/modal'
+import { confirmModalStyles, Modal, ModalClose, ModalNote } from '@/shared/ui/modal'
 import * as styles from './PurchaseOrderActionModal/PurchaseOrderActionModal.css'
 
 const CLOSE_ICON_SIZE_PX = 18
@@ -47,7 +47,7 @@ export default function PriceChangedModal({ changes, isPending, error, onApply, 
             </li>
           ))}
         </ul>
-        <p className={styles.note}>확인하면 변동된 가격으로 확정합니다.</p>
+        <ModalNote>확인하면 변동된 가격으로 확정합니다.</ModalNote>
       </div>
       {error && (
         <p role="alert" className={styles.error}>

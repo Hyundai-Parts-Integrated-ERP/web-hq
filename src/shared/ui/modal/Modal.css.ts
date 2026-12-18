@@ -38,12 +38,14 @@ export const content = style({
   // 내용이 화면보다 길어질 경우 모달 안에서 스크롤이 가능하게 설정
   maxHeight: `calc(100dvh - ${space.s32})`,
   overflowY: 'auto',
+  scrollbarWidth: 'none', // 스크롤 막대는 숨김 (휠, 터치, 키보드 스크롤은 그대로, 서랍 본문과 같음)
   padding: space.s32,
   borderRadius: radius.r16,
   background: colors.surface,
   boxShadow: MODAL_SHADOW,
   selectors: {
     '&:focus': { outline: 'none' },
+    '&::-webkit-scrollbar': { display: 'none' }, // Safari, 이전 Chrome
     ...openCloseSelectors(modalIn, modalOut),
   },
   ...noMotion,

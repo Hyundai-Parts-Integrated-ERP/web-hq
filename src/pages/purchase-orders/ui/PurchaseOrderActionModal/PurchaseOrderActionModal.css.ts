@@ -119,12 +119,10 @@ export const changeBox = style([
   { display: 'flex', flexDirection: 'column', gap: space.s8, listStyle: 'none' },
 ])
 
-// 요약 아래 안내 문단 (확정하면 수정 불가, 확정할 수 없는 이유 등)
-export const note = style({
-  ...typography.body,
-  margin: 0,
-  color: colors.text2,
-  whiteSpace: 'pre-line',
+// 요약 안 빠진 값 ("없음"): 코랄 (취소 배지와 같은 색) => 무엇이 문제인지 바로 보이게
+export const missingValue = style({
+  color: colors.coral,
+  fontWeight: 600,
 })
 
 export const error = style({
