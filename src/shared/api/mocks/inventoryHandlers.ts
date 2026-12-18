@@ -264,7 +264,8 @@ const idempotencyRecords = new Map<string, { body: string; movement: MockMovemen
 
 const now = () => dayjs().format()
 
-const findWarehouse = (code: string) => warehouses.find((warehouse) => warehouse.code === code)
+export const findWarehouse = (code: string) =>
+  warehouses.find((warehouse) => warehouse.code === code)
 const findStock = (sku: string, warehouseCode: string) =>
   stocks.find((stock) => stock.sku === sku && stock.warehouseCode === warehouseCode)
 

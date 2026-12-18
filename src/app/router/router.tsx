@@ -10,13 +10,18 @@ import GuestGuard from './guards/GuestGuard'
 import AuthGuard from './guards/AuthGuard'
 import { InventoryHistoryPage, InventoryPage } from '@/pages/inventory'
 import { PartsPage } from '@/pages/parts'
+import {
+  EditPurchaseOrderPage,
+  NewPurchaseOrderPage,
+  PurchaseOrdersPage,
+} from '@/pages/purchase-orders'
 import { UsersPage } from '@/pages/users'
 import { VendorsPage } from '@/pages/vendors'
 import { WarehousesPage } from '@/pages/warehouses'
 import RoleGuard from './guards/RoleGuard'
 
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면
-const PREPARING_PATHS = [ROUTES.branchOrders, ROUTES.purchaseOrders]
+const PREPARING_PATHS = [ROUTES.branchOrders]
 
 export const router = createBrowserRouter([
   {
@@ -41,6 +46,15 @@ export const router = createBrowserRouter([
           { path: ROUTES.inventory, element: <InventoryPage /> },
           // 전원 조회 가능 (지점은 자기 지점 이력만)
           { path: ROUTES.inventoryHistory, element: <InventoryHistoryPage /> },
+          // 구매 주문: 본사 3역할 모두 조회, 작성, 수정, 확정 (기획 PO-01: 지점 차단)
+          {
+            element: <RoleGuard allowedRoles={['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']} />,
+            children: [
+              { path: ROUTES.purchaseOrders, element: <PurchaseOrdersPage /> },
+              { path: ROUTES.purchaseOrderNew, element: <NewPurchaseOrderPage /> },
+              { path: ROUTES.purchaseOrderEdit, element: <EditPurchaseOrderPage /> },
+            ],
+          },
           // 관리자 전용
           {
             element: <RoleGuard allowedRoles={['ADMIN']} />,

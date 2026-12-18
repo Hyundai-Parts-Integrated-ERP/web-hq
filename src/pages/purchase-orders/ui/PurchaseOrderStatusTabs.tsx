@@ -1,0 +1,47 @@
+import { Tabs as RadixTabs } from 'radix-ui'
+import { DEFAULT_STATUS, PURCHASE_ORDER_STATUSES, STATUS_LABEL } from '../model/constants'
+import { formatCount } from '../model/format'
+import type { PurchaseOrderSearchParams } from '../model/types'
+import { usePurchaseOrderStatusCounts } from '../model/usePurchaseOrderStatusCounts'
+import * as styles from './PurchaseOrdersPage/PurchaseOrdersPage.css'
+
+type Props = {
+  params: PurchaseOrderSearchParams // 지금 표 조건 (숫자는 상태만 빼고 같은 조건으로 셈)
+  enabled: boolean // 기간이 거꾸로면 숫자도 받지 않음
+  onStatusChange: (status: string | undefined) => void
+}
+
+// 표 위 상태 탭: 전체 | 작성 중 | 입고 대기 | 입고 완료 | 취소 + 건수 (재고 현황과 같은 구성)
+// 탭을 바꾸면 상태 필터만 바뀌고 검색어, 공급사, 기간은 유지
+export default function PurchaseOrderStatusTabs({ params, enabled, onStatusChange }: Props) {
+  const { counts, total } = usePurchaseOrderStatusCounts(params, enabled)
+  const items = [
+    { value: DEFAULT_STATUS, label: '전체', count: total },
+    ...PURCHASE_ORDER_STATUSES.map((value) => ({
+      value,
+      label: STATUS_LABEL[value],
+      count: counts[value],
+    })),
+  ]
+
+  return (
+    <RadixTabs.Root
+      value={params.status}
+      // 기본값이 "전체"라 전체를 고르면 주소에서 지움
+      onValueChange={(value) => onStatusChange(value === DEFAULT_STATUS ? undefined : value)}
+      activationMode="manual" // 방향키로 옮기기만 하고 Enter, Space로 고름 => 탭마다 목록을 다시 받지 않게
+    >
+      <RadixTabs.List className={styles.statusTabs} aria-label="구매 주문 상태">
+        {items.map((item) => (
+          <RadixTabs.Trigger key={item.value} value={item.value} className={styles.statusTab}>
+            {item.label}
+            {/* 받기 전에는 숫자를 비워 둠 => 0으로 잘못 보이지 않게 */}
+            <span className={styles.statusTabCount}>
+              {item.count === undefined ? '' : formatCount(item.count)}
+            </span>
+          </RadixTabs.Trigger>
+        ))}
+      </RadixTabs.List>
+    </RadixTabs.Root>
+  )
+}

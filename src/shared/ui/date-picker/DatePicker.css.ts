@@ -33,6 +33,10 @@ export const trigger = style({
   },
 })
 
+export const placeholder = style({
+  color: colors.text3,
+})
+
 // 아래 화살표: 열리면 위로 (공통 Select와 같음)
 export const chevron = style({
   display: 'flex',

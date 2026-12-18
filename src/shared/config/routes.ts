@@ -10,6 +10,8 @@ export const ROUTES = {
   parts: '/parts',
   branchOrders: '/branch-orders',
   purchaseOrders: '/purchase-orders',
+  purchaseOrderNew: '/purchase-orders/new',
+  purchaseOrderEdit: '/purchase-orders/:poNumber/edit', // generatePath로 PO 번호를 채움
   suppliers: '/suppliers',
   users: '/users',
 } as const

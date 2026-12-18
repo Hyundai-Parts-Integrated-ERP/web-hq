@@ -67,5 +67,9 @@ export const ENDPOINTS = {
   },
   purchaseOrder: {
     list: PURCHASE_ORDER_BASE,
+    create: PURCHASE_ORDER_BASE,
+    detail: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}`,
+    update: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}`, // 상세와 같은 주소, PUT
+    confirm: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}/confirm`,
   },
 } as const
