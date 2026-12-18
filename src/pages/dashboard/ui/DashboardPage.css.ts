@@ -214,6 +214,14 @@ export const moreLink = style({
 })
 
 // 밑줄 탭 (기간 7일 | 14일 | 30일, 할 일): 고른 탭만 파란 글자 + 아래 선 (목록 상태 탭과 같은 모양)
+// 기간 탭 아래 차트 패널: 탭과 떨어지게 (카드 안 다른 줄 간격과 같은 20)
+export const chartPanel = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s20,
+  marginTop: space.s20,
+})
+
 // 회색 바탕선 없이 고른 탭에만 파란 밑줄 (기간 탭, 할 일 탭 공통)
 export const tabs = style({
   display: 'flex',
