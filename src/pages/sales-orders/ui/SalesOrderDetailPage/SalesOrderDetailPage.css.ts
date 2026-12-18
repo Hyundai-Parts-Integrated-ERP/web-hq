@@ -246,3 +246,9 @@ export const shortReceived = style({
   color: colors.coral,
   fontWeight: 600,
 })
+
+// 긴급: 목록과 같은 코랄 굵은 글자
+export const urgentText = style({
+  color: colors.coral,
+  fontWeight: 600,
+})

@@ -92,11 +92,10 @@ export default function SalesOrderDetailPage() {
             <DesiredDate order={order} />
           </InfoItem>
           <InfoItem label="긴급도">
-            {order.priority === 'URGENT' ? (
-              <span className={styles.lateDate}>{PRIORITY_LABEL.URGENT}</span>
-            ) : (
-              PRIORITY_LABEL.NORMAL
-            )}
+            {/* 목록과 같이 긴급은 코랄 굵은 글자 */}
+            <span className={order.priority === 'URGENT' ? styles.urgentText : undefined}>
+              {PRIORITY_LABEL[order.priority]}
+            </span>
           </InfoItem>
           <InfoItem label="요청자">{order.requestedBy}</InfoItem>
           <InfoItem label="메모" isWide>

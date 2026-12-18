@@ -4,6 +4,7 @@ import { field as fieldStyle } from '@/shared/ui/field/Field.css'
 
 const MODAL_WIDTH_PX = 520
 const LINES_MAX_HEIGHT_PX = 220 // 품목이 많으면 상자 안에서 스크롤
+const STOCK_NUMBER_WIDTH_PX = 72 // 요청, 가용, 부족 칸 (6자리 + 좌우 여백)
 
 // 승인, 거절, 취소 모달: 왼쪽 정렬 (구매 주문 입고, 취소 모달과 같은 방식)
 export const content = style({
@@ -56,42 +57,6 @@ export const summaryValue = style({
   overflowWrap: 'anywhere',
 })
 
-// 승인할 부품의 재고: 요약과 같은 회색 상자, 줄 사이 선 없이 간격으로 구분
-export const linesBox = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s12,
-  padding: space.s16,
-  borderRadius: radius.r8,
-  backgroundColor: colors.tile,
-})
-
-// "부품 | 요청 / 가용" 작은 회색 제목
-export const linesHeader = style({
-  ...typography.label,
-  display: 'flex',
-  justifyContent: 'space-between',
-  color: colors.text3,
-})
-
-export const lines = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space.s12,
-  maxHeight: LINES_MAX_HEIGHT_PX,
-  margin: 0,
-  padding: 0,
-  overflowY: 'auto', // 품목이 많으면 상자 안에서 스크롤
-  listStyle: 'none',
-})
-
-export const line = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.s12,
-})
-
 export const lineName = style({
   ...typography.label,
   display: 'flex',
@@ -103,13 +68,6 @@ export const lineName = style({
 export const lineSku = style({
   ...typography.caption,
   color: colors.text3,
-})
-
-export const lineQuantity = style({
-  ...typography.label,
-  flexShrink: 0,
-  color: colors.text1,
-  fontVariantNumeric: 'tabular-nums',
 })
 
 export const error = style({
@@ -133,11 +91,56 @@ export const message = style({
   color: colors.text2,
 })
 
-// 부족한 부품: 요청 / 가용 옆 "부족 N" (취소 배지와 같은 코랄)
-export const shortage = style({
-  marginLeft: space.s8,
-  color: colors.coral,
+// 승인 재고 표: 부품이 많으면 표 안에서 스크롤 (제목 줄은 위에 고정)
+export const stockTableWrap = style({
+  maxHeight: LINES_MAX_HEIGHT_PX,
+  overflowY: 'auto',
+  borderTop: `1px solid ${colors.tile}`,
+})
+
+export const stockTable = style({
+  width: '100%',
+  borderCollapse: 'separate',
+  borderSpacing: 0,
+  tableLayout: 'fixed',
+  fontVariantNumeric: 'tabular-nums',
+})
+
+// 제목 줄: 상세 품목 표와 같은 회색 면 + 진한 회색 굵은 글자
+globalStyle(`${stockTable} th`, {
+  ...typography.label,
+  position: 'sticky',
+  top: 0,
+  padding: `${space.s8} ${space.s12}`,
+  backgroundColor: colors.tile,
+  color: colors.text2,
   fontWeight: 600,
+  textAlign: 'center',
+})
+
+globalStyle(`${stockTable} td`, {
+  ...typography.label,
+  padding: `${space.s8} ${space.s12}`,
+  borderBottom: `1px solid ${colors.tile}`,
+  color: colors.text1,
+  textAlign: 'center',
+  verticalAlign: 'middle',
+})
+
+// 부품 칸은 왼쪽 정렬, 숫자 칸은 같은 폭
+globalStyle(`${stockTable} th:first-child, ${stockTable} td:first-child`, {
+  textAlign: 'left',
+})
+
+globalStyle(`${stockTable} th:not(:first-child)`, {
+  width: STOCK_NUMBER_WIDTH_PX,
+})
+
+// 부족 수량: 취소 배지와 같은 코랄 (표 글자색보다 우선하도록 표 안 선택자로)
+export const shortage = style({
+  selectors: {
+    [`${stockTable} &`]: { color: colors.coral, fontWeight: 600 },
+  },
 })
 
 // 거절 사유 Select: 모달 폭 전체

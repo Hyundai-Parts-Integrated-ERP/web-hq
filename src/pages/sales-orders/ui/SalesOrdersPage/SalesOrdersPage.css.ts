@@ -267,37 +267,18 @@ export const subCode = style({
   color: colors.text3,
 })
 
-// 도착 희망일이 지난 입고 대기 발주: 코랄 날짜(지연 카드와 같은 색) + (D+N)
+// 도착 희망일이 지난 입고 대기 발주: 코랄 날짜(지연 카드와 같은 색), D+N은 말풍선
 export const lateDate = style({
   color: colors.coral,
 })
 
-// 날짜 + 옆 안내: 안내는 날짜 오른쪽에 떠 있음 => 날짜만 가운데 정렬되어 다른 줄 날짜와 줄이 맞음
-export const dateWithNote = style({
-  position: 'relative',
-})
-
-// (D+N), (오늘): 평소에는 숨기고 그 줄에 마우스를 올리거나 키보드로 왔을 때만 보임 (정렬 아이콘과 같음)
-export const dateNote = style({
-  ...typography.caption,
-  position: 'absolute',
-  top: '50%',
-  left: '100%',
-  transform: 'translateY(-50%)',
-  marginLeft: space.s4,
-  whiteSpace: 'nowrap',
-  color: colors.text3,
-  opacity: 0,
-  transition: 'opacity 0.15s',
-  selectors: {
-    'tr:hover &, tr:focus-within &': { opacity: 1 },
-  },
-})
-
-// 긴급 발주: SO 번호 옆 작은 코랄 글자 (배지 대신 => 상태 배지와 겹쳐 보이지 않게)
-export const urgentMark = style({
-  ...typography.caption,
-  marginLeft: space.s4,
+// 긴급: 코랄 굵은 글자 (지연 날짜와 같은 색)
+export const urgentText = style({
   color: colors.coral,
   fontWeight: 600,
+})
+
+// 일반 긴급도: 흐린 글자 (긴급만 눈에 띄게)
+export const mutedText = style({
+  color: colors.text3,
 })

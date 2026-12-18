@@ -126,36 +126,40 @@ function StockBox({ order, shortages, isError, failedSkus }: StockBoxProps) {
   if (!shortages) return <p className={styles.message}>재고 확인 중</p>
 
   const nameOf = (sku: string) => order.lines.find((line) => line.sku === sku)?.name ?? sku
+  // 부품 | 요청 | 가용 | 부족 표 (상세 화면 품목 표와 같은 회색 제목 줄, 연한 줄 선)
   return (
-    <div className={styles.linesBox}>
-      <div className={styles.linesHeader}>
-        <span>부품</span>
-        <span>요청 / 가용</span>
-      </div>
-      <ul className={styles.lines}>
-        {shortages.map((part) => {
-          // 그사이 재고가 줄어 서버가 막은 부품도 표시 (수량은 다시 받은 재고로)
-          const isShort = part.shortageQuantity > 0 || failedSkus.includes(part.sku)
-          return (
-            <li key={part.sku} className={styles.line}>
-              <span className={styles.lineName}>
-                {nameOf(part.sku)}
-                <span className={styles.lineSku}>{part.sku}</span>
-              </span>
-              <span className={styles.lineQuantity}>
-                {formatCount(part.requestedQuantity)} / {formatCount(part.availableQuantity)}
-                {isShort && (
-                  <span className={styles.shortage}>
-                    {part.shortageQuantity > 0
-                      ? `부족 ${formatCount(part.shortageQuantity)}`
-                      : '부족'}
+    <div className={styles.stockTableWrap}>
+      <table className={styles.stockTable}>
+        <thead>
+          <tr>
+            <th>부품</th>
+            <th>요청</th>
+            <th>가용</th>
+            <th>부족</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shortages.map((part) => {
+            // 그사이 재고가 줄어 서버가 막은 부품도 표시 (수량은 다시 받은 재고로)
+            const isShort = part.shortageQuantity > 0 || failedSkus.includes(part.sku)
+            return (
+              <tr key={part.sku}>
+                <td>
+                  <span className={styles.lineName}>
+                    {nameOf(part.sku)}
+                    <span className={styles.lineSku}>{part.sku}</span>
                   </span>
-                )}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+                </td>
+                <td>{formatCount(part.requestedQuantity)}</td>
+                <td>{formatCount(part.availableQuantity)}</td>
+                <td className={isShort ? styles.shortage : undefined}>
+                  {isShort ? formatCount(part.shortageQuantity) : '-'}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }
