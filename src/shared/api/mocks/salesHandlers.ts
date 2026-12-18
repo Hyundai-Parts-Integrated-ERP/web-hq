@@ -238,6 +238,20 @@ const salesOrders: MockSalesOrder[] = SEEDS.map(
   },
 )
 
+// 줄을 부품별로 합침 (같은 부품 여러 줄은 합친 수량을 예약)
+function toPartQuantities(order: MockSalesOrder) {
+  const bySku = new Map<string, number>()
+  for (const line of order.lines) bySku.set(line.sku, (bySku.get(line.sku) ?? 0) + line.quantity)
+  return [...bySku].map(([sku, quantity]) => ({ sku, quantity }))
+}
+
+// 예시의 입고 대기 발주는 승인 때 예약한 재고를 출고 창고에 미리 반영 => 취소하면 그만큼 풀림 (새로 승인한 발주와 같게)
+// 입고 완료 발주는 예약이 이미 풀려서 제외
+for (const order of salesOrders) {
+  if (order.status === 'APPROVED')
+    changeReservation(order.fromWarehouseCode, toPartQuantities(order), 1)
+}
+
 const findSalesOrder = (soNumber: string) =>
   salesOrders.find((order) => order.soNumber === soNumber)
 
@@ -265,13 +279,6 @@ const toSummary = (order: MockSalesOrder) => ({
   approvedAt: order.approvedAt,
   receivedAt: order.receivedAt,
 })
-
-// 줄을 부품별로 합침 (같은 부품 여러 줄은 합친 수량을 예약)
-function toPartQuantities(order: MockSalesOrder) {
-  const bySku = new Map<string, number>()
-  for (const line of order.lines) bySku.set(line.sku, (bySku.get(line.sku) ?? 0) + line.quantity)
-  return [...bySku].map(([sku, quantity]) => ({ sku, quantity }))
-}
 
 const available = (sku: string, warehouseCode: string) => {
   const { currentQuantity, reservedQuantity } = getStockLevel(sku, warehouseCode)

@@ -42,7 +42,9 @@ export default function ApproveSalesOrderModal({ soNumber, onClose }: Props) {
       },
     })
 
-  const shortages = availability.data ? toPartShortages(availability.data) : undefined
+  // 다시 받기가 실패하면 이전 재고 결과는 쓰지 않음 => 안내("서버가 다시 확인")와 버튼 상태를 같게 (서버 판단에 맡김)
+  const shortages =
+    availability.data && !availability.isError ? toPartShortages(availability.data) : undefined
   const isShort = !!shortages && hasShortage(shortages)
   const isBlocked = !!order && order.status !== 'REQUESTED'
 

@@ -2,7 +2,6 @@ import { globalStyle, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const BACK_BUTTON_SIZE_PX = 32
-const TOTAL_VALUE_SIZE_PX = 24
 const PART_COLUMN_WIDTH_PX = 240 // 부품명 + SKU 두 줄 (넓으면 짧은 이름 뒤가 비어 보임)
 const INFO_LABEL_WIDTH_PX = 120
 const INFO_ROW_HEIGHT_PX = 52
@@ -96,7 +95,7 @@ export const totalLabel = style({
 })
 
 export const totalValue = style({
-  fontSize: TOTAL_VALUE_SIZE_PX,
+  fontSize: typography.heading.fontSize, // 제목과 같은 24px
   fontWeight: 700,
   color: colors.text1,
   fontVariantNumeric: 'tabular-nums',

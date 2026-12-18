@@ -229,6 +229,12 @@ export const dateInput = style({
   },
 })
 
+// 지연만 체크: 줄바꿈 없이 (필터 줄이 좁아져도 글자가 두 줄로 안 나뉘게)
+export const delayedCheck = style({
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+})
+
 // 필터 줄 아래 한 줄: 기간 오류(빨강)
 export const rangeError = style({
   ...typography.label,

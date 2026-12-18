@@ -28,6 +28,16 @@ export default function SidebarGroup({ group }: Props) {
 
   if (!group.title) return <MenuList group={group} />
 
+  // 접을 때 목록 안 메뉴에 포커스가 있으면 제목 버튼으로 옮김
+  // => 마우스로 누르면 제목이 포커스를 가져가지 않아서, 포커스된 메뉴가 사라지면 포커스가 화면 맨 처음으로 빠짐
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    const list = document.getElementById(listId)
+    if (isOpen && list?.contains(document.activeElement)) {
+      event.currentTarget.focus({ focusVisible: false })
+    }
+    setIsOpen((prev) => !prev)
+  }
+
   // 그룹을 접어도 지금 화면이 이 그룹 안에 있으면 제목으로 알려줌
   const buttonClassName =
     !isOpen && hasActiveMenu
@@ -41,7 +51,7 @@ export default function SidebarGroup({ group }: Props) {
         className={buttonClassName}
         aria-expanded={isOpen}
         aria-controls={listId}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggle}
         onMouseDown={keepFocusOnMouseDown}
       >
         {group.title}

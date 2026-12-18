@@ -88,6 +88,7 @@ export type SalesOrderSearchParams = {
   status: SalesOrderStatusFilter
   branchCode?: string
   priority?: SalesOrderPriority
+  delayed?: true // 지연 건만 (도착 희망일이 지난 입고 대기), 안 고르면 전체
   from: string // YYYY-MM-DD, 요청일
   to: string
   page: number
@@ -100,6 +101,7 @@ export type SalesOrderListQuery = {
   statuses: string // "REQUESTED,APPROVED" 처럼 쉼표로
   branchCode?: string
   priority?: SalesOrderPriority
+  delayed?: true
   from: string
   to: string
   page: number

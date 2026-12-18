@@ -42,6 +42,7 @@ export function useSalesOrderSearchParams() {
     status: isStatus(status) ? status : DEFAULT_STATUS,
     branchCode: searchParams.get('branchCode') || undefined,
     priority: isPriority(priority) ? priority : undefined,
+    delayed: searchParams.get('delayed') === 'true' ? true : undefined,
     from: toDate(searchParams.get('from')) ?? defaultFrom(),
     to: toDate(searchParams.get('to')) ?? today(),
     page: toPage(searchParams.get('page')),
