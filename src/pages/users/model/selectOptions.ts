@@ -13,8 +13,10 @@ export const POSITION_SELECT_OPTIONS = POSITION_OPTIONS.map((position) => ({
   label: position,
 }))
 
+export type RoleOption = { value: string; label: string }
+
 // 소속을 고르면 그 소속에서 가능한 역할만 보여줌 => 서버의 소속, 역할 불일치 오류를 막음
-export function getRoleOptions(tenancyCode: string | undefined) {
+export function getRoleOptions(tenancyCode: string | undefined): RoleOption[] {
   const tenancy = tenancyCode ? findTenancy(tenancyCode) : undefined
   if (!tenancy) return []
   return CREATABLE_ROLES_BY_TENANCY[tenancy.type].map((role) => ({
