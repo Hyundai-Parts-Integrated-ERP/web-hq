@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type MouseEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import downIcon from '@/shared/assets/icons/line/down.svg'
 import { isExactMatchMenu, isMenuActive, type MenuGroup } from '../model/menu'
@@ -42,6 +42,7 @@ export default function SidebarGroup({ group }: Props) {
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setIsOpen((prev) => !prev)}
+        onMouseDown={keepFocusOnMouseDown}
       >
         {group.title}
         <img
@@ -57,6 +58,11 @@ export default function SidebarGroup({ group }: Props) {
   )
 }
 
+// 마우스로 누를 때는 메뉴로 포커스를 옮기지 않음 (이동, 접고 펴기는 그대로)
+// => 누른 뒤 Esc 등 키를 누르면 브라우저가 흰 테두리(:focus-visible)를 그리던 문제
+// 키보드(Tab)로 온 경우는 테두리 그대로
+const keepFocusOnMouseDown = (event: MouseEvent) => event.preventDefault()
+
 function MenuList({ group, id }: { group: MenuGroup; id?: string }) {
   return (
     <div id={id}>
@@ -67,6 +73,7 @@ function MenuList({ group, id }: { group: MenuGroup; id?: string }) {
           // 대시보드('/')가 모든 경로에서 선택된 것처럼 보이지 않게 정확히 일치할 때만 선택
           // 재고 현황('/inventory')도 재고 변동 이력('/inventory/history')에서 같이 선택되지 않게 같은 처리
           end={isExactMatchMenu(item.path)}
+          onMouseDown={keepFocusOnMouseDown}
           className={({ isActive }) =>
             isActive ? `${styles.menuItem} ${styles.menuItemActive}` : styles.menuItem
           }

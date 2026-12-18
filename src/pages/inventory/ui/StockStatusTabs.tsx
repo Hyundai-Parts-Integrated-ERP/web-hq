@@ -1,4 +1,5 @@
 import { Tabs as RadixTabs } from 'radix-ui'
+import { pointerFocusProps } from '@/shared/lib'
 import { STOCK_STATUS_LABEL, STOCK_STATUSES } from '../model/constants'
 import { formatQuantity } from '../model/format'
 import type { StockListQuery, StockStatus } from '../model/types'
@@ -35,7 +36,12 @@ export default function StockStatusTabs({ query, status, onStatusChange }: Props
     >
       <RadixTabs.List className={styles.statusTabs} aria-label="재고 상태">
         {items.map((item) => (
-          <RadixTabs.Trigger key={item.value} value={item.value} className={styles.statusTab}>
+          <RadixTabs.Trigger
+            key={item.value}
+            value={item.value}
+            className={styles.statusTab}
+            {...pointerFocusProps}
+          >
             {item.label}
             {/* 받기 전에는 숫자를 비워 둠 => 0으로 잘못 보이지 않게 */}
             <span className={styles.statusTabCount}>
