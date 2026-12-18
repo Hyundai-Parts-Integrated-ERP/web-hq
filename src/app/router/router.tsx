@@ -13,6 +13,7 @@ import { PartsPage } from '@/pages/parts'
 import {
   EditPurchaseOrderPage,
   NewPurchaseOrderPage,
+  PurchaseOrderDetailPage,
   PurchaseOrdersPage,
 } from '@/pages/purchase-orders'
 import { UsersPage } from '@/pages/users'
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
             children: [
               { path: ROUTES.purchaseOrders, element: <PurchaseOrdersPage /> },
               { path: ROUTES.purchaseOrderNew, element: <NewPurchaseOrderPage /> },
+              { path: ROUTES.purchaseOrderDetail, element: <PurchaseOrderDetailPage /> },
               { path: ROUTES.purchaseOrderEdit, element: <EditPurchaseOrderPage /> },
             ],
           },

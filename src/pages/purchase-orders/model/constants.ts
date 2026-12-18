@@ -8,7 +8,8 @@ export const DEFAULT_STATUS: PurchaseOrderStatusFilter = 'ALL'
 
 // 서버 제한 (Swagger)
 export const KEYWORD_MAX_LENGTH = 20
-export const MEMO_MAX_LENGTH = 500
+export const MEMO_MAX_LENGTH = 500 // 작성 메모, 입고 메모
+export const CANCEL_REASON_MAX_LENGTH = 255
 export const DEFAULT_PERIOD_DAYS = 90 // 기간을 안 고르면 최근 90일 (서버 기본과 같음)
 export const MAX_PERIOD_DAYS = 365 // 양 끝 날짜 포함
 export const MAX_LINE_COUNT = 50 // 기획: 한 주문에 50줄까지 (서버는 제한 없음)

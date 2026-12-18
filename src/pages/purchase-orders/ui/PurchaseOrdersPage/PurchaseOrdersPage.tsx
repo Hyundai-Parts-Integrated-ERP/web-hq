@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { generatePath, useLocation, useNavigate } from 'react-router'
+import { userAtom } from '@/entities/session'
 import plusIcon from '@/shared/assets/icons/line/plus.svg'
 import { ROUTES } from '@/shared/config'
 import { Button } from '@/shared/ui/button'
@@ -9,11 +11,14 @@ import { Select } from '@/shared/ui/select'
 import { purchaseOrderKeys, purchaseOrdersQueryOptions } from '../../api/purchaseOrderQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { isReversedRange } from '../../model/period'
+import { canCancelPurchaseOrder } from '../../model/permission'
 import { toPurchaseOrderListQuery } from '../../model/toPurchaseOrderListQuery'
 import { usePurchaseOrderSearchParams } from '../../model/usePurchaseOrderSearchParams'
 import ConfirmPurchaseOrderModal from '../ConfirmPurchaseOrderModal'
 import PurchaseOrderFilters from '../PurchaseOrderFilters'
-import type { PurchaseOrderRowAction } from '../PurchaseOrderRowMenu/PurchaseOrderRowMenu'
+import CancelPurchaseOrderModal from '../PurchaseOrderActionModal/CancelPurchaseOrderModal'
+import ReceivePurchaseOrderModal from '../PurchaseOrderActionModal/ReceivePurchaseOrderModal'
+import type { PurchaseOrderRowAction } from '../PurchaseOrderRowMenu/rowMenuItems'
 import PurchaseOrderStatusTabs from '../PurchaseOrderStatusTabs'
 import PurchaseOrderTable from '../PurchaseOrderTable'
 import * as styles from './PurchaseOrdersPage.css'
@@ -25,12 +30,14 @@ const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
   label: `${size}개씩`,
 }))
 
-// 구매 주문 관리 (PO-01): 본사 3역할 모두 조회, 작성, 수정, 확정 가능 => 화면 안 권한 분기 없음
-// (취소만 ADMIN, HQ_MANAGER => 상세 화면 작업에서 추가)
+// 구매 주문 관리 (PO-01): 본사 3역할 모두 조회, 작성, 수정, 확정, 입고 가능
+// 취소만 ADMIN, HQ_MANAGER => 행 메뉴의 취소를 역할로 나눔
 export default function PurchaseOrdersPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { params, updateParams, resetParams } = usePurchaseOrderSearchParams()
+  const user = useAtomValue(userAtom)
+  const canCancel = canCancelPurchaseOrder(user?.role)
 
   // 시작일이 종료일보다 늦으면 조회하지 않음 (재고 변동 이력과 같음)
   const isRangeReversed = isReversedRange(params.from, params.to)
@@ -53,7 +60,12 @@ export default function PurchaseOrdersPage() {
     if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
   }, [isPageOutOfRange, lastPage, updateParams])
 
-  const [confirmPoNumber, setConfirmPoNumber] = useState<string | null>(null)
+  // 행 메뉴에서 연 모달 (확정, 입고, 취소) + 대상 PO 번호
+  const [modal, setModal] = useState<{
+    action: Exclude<PurchaseOrderRowAction, 'edit'>
+    poNumber: string
+  } | null>(null)
+  const closeModal = () => setModal(null)
 
   // 새로고침: 목록과 상태별 건수를 함께 다시 받음 (건수는 별도 쿼리라 목록만 받으면 숫자가 남음)
   // 기간이 거꾸로면 버튼이 막혀 있음 => 잘못된 기간으로 요청하지 않음
@@ -68,9 +80,12 @@ export default function PurchaseOrdersPage() {
   const goToEdit = (poNumber: string) =>
     navigate(generatePath(ROUTES.purchaseOrderEdit, { poNumber }), { state: listState })
 
+  const goToDetail = (poNumber: string) =>
+    navigate(generatePath(ROUTES.purchaseOrderDetail, { poNumber }), { state: listState })
+
   const handleAction = (action: PurchaseOrderRowAction, poNumber: string) => {
     if (action === 'edit') goToEdit(poNumber)
-    else setConfirmPoNumber(poNumber)
+    else setModal({ action, poNumber })
   }
 
   return (
@@ -123,6 +138,8 @@ export default function PurchaseOrdersPage() {
           sort={params.sort}
           onSortChange={(sort) => updateParams({ sort })}
           onAction={(action, order) => handleAction(action, order.poNumber)}
+          onOpenDetail={(order) => goToDetail(order.poNumber)}
+          canCancel={canCancel}
         />
 
         {/* 왼쪽 총 건수 | 가운데 페이지 번호 | 오른쪽 개수 선택 */}
@@ -144,15 +161,21 @@ export default function PurchaseOrdersPage() {
         </footer>
       </section>
 
-      {confirmPoNumber && (
+      {modal?.action === 'confirm' && (
         <ConfirmPurchaseOrderModal
-          poNumber={confirmPoNumber}
-          onClose={() => setConfirmPoNumber(null)}
+          poNumber={modal.poNumber}
+          onClose={closeModal}
           onEdit={(poNumber) => {
-            setConfirmPoNumber(null)
+            closeModal()
             goToEdit(poNumber)
           }}
         />
+      )}
+      {modal?.action === 'receive' && (
+        <ReceivePurchaseOrderModal poNumber={modal.poNumber} onClose={closeModal} />
+      )}
+      {modal?.action === 'cancel' && (
+        <CancelPurchaseOrderModal poNumber={modal.poNumber} onClose={closeModal} />
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 // 구매 주문 표: 칸 정의만 하고 그리기, 정렬 버튼은 공통 DataTable이 담당
+import { createContext, use } from 'react'
 import { formatDate } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { createDataTableColumnHelper, DataTable } from '@/shared/ui/data-table'
@@ -6,9 +7,8 @@ import { STATUS_LABEL, STATUS_TONE } from '../model/constants'
 import { formatAmount, formatCount } from '../model/format'
 import { daysUntil } from '../model/period'
 import type { PurchaseOrderSummary } from '../model/types'
-import PurchaseOrderRowMenu, {
-  type PurchaseOrderRowAction,
-} from './PurchaseOrderRowMenu/PurchaseOrderRowMenu'
+import PurchaseOrderRowMenu from './PurchaseOrderRowMenu/PurchaseOrderRowMenu'
+import { getRowMenuItems, type PurchaseOrderRowAction } from './PurchaseOrderRowMenu/rowMenuItems'
 import * as styles from './PurchaseOrdersPage/PurchaseOrdersPage.css'
 
 const column = createDataTableColumnHelper<PurchaseOrderSummary>()
@@ -20,6 +20,28 @@ const COUNT_COLUMN_WIDTH_PX = 82 // 품목 수, 총 수량: 제목 사이가 붙
 const WAREHOUSE_COLUMN_WIDTH_PX = 90 // "서울 창고"처럼 짧은 창고명
 const AMOUNT_COLUMN_WIDTH_PX = 120
 const STATUS_COLUMN_WIDTH_PX = 90
+
+type PurchaseOrderTableActions = {
+  onOpenDetail: (order: PurchaseOrderSummary) => void
+  isUpdating: boolean
+}
+const PurchaseOrderTableActionsContext = createContext<PurchaseOrderTableActions | null>(null)
+
+// PO 번호를 누르면 상세 (줄 아무 곳을 눌러도 열림)
+// 버튼이라 키보드(Tab, Enter)로도 열 수 있음 => 메뉴가 없는 입고 완료, 취소 주문도 상세를 볼 수 있음
+function PoNumberButton({ order }: { order: PurchaseOrderSummary }) {
+  const actions = use(PurchaseOrderTableActionsContext)
+  return (
+    <button
+      type="button"
+      className={styles.poNumberButton}
+      onClick={() => actions?.onOpenDetail(order)}
+      disabled={actions?.isUpdating}
+    >
+      {order.poNumber}
+    </button>
+  )
+}
 
 // 도착 예정일: 입고 대기인데 날짜가 지났으면 빨간 날짜 + (D+N), 오늘이면 (오늘)
 // 작성 중, 입고 완료, 취소는 늦어도 표시하지 않음 (서버 지연 건수와 같은 기준)
@@ -52,7 +74,7 @@ const COLUMNS = column.columns([
   column.accessor('poNumber', {
     header: 'PO 번호',
     meta: { width: PO_NUMBER_COLUMN_WIDTH_PX },
-    cell: ({ getValue }) => <span className={styles.poNumber}>{getValue()}</span>,
+    cell: ({ row }) => <PoNumberButton order={row.original} />,
   }),
   column.accessor('vendorName', {
     header: '공급사',
@@ -125,6 +147,8 @@ type Props = {
   sort: string
   onSortChange: (sort: string | undefined) => void // undefined면 주소에서 sort를 지워 기본 정렬
   onAction: (action: PurchaseOrderRowAction, order: PurchaseOrderSummary) => void
+  onOpenDetail: (order: PurchaseOrderSummary) => void
+  canCancel: boolean // ADMIN, HQ_MANAGER만 메뉴에 취소가 있음
 }
 
 export default function PurchaseOrderTable({
@@ -135,26 +159,39 @@ export default function PurchaseOrderTable({
   sort,
   onSortChange,
   onAction,
+  onOpenDetail,
+  canCancel,
 }: Props) {
   return (
-    <div className={styles.centeredTable}>
-      <DataTable
-        columns={COLUMNS}
-        data={orders}
-        getRowId={(order) => order.poNumber}
-        isPending={isPending}
-        isError={isError}
-        isUpdating={isUpdating}
-        emptyMessage="조건에 맞는 구매 주문이 없습니다."
-        sort={sort}
-        onSortChange={onSortChange}
-        // 작성 중인 주문만 수정, 확정할 수 있음 => 나머지 줄은 메뉴 없음
-        renderRowActions={(order) =>
-          order.status === 'DRAFT' && (
-            <PurchaseOrderRowMenu order={order} onAction={onAction} disabled={isUpdating} />
-          )
-        }
-      />
-    </div>
+    <PurchaseOrderTableActionsContext value={{ onOpenDetail, isUpdating }}>
+      <div className={styles.centeredTable}>
+        <DataTable
+          columns={COLUMNS}
+          data={orders}
+          getRowId={(order) => order.poNumber}
+          isPending={isPending}
+          isError={isError}
+          isUpdating={isUpdating}
+          emptyMessage="조건에 맞는 구매 주문이 없습니다."
+          sort={sort}
+          onSortChange={onSortChange}
+          onRowClick={onOpenDetail}
+          // 상태별 메뉴 (입고 완료, 취소 주문은 메뉴 없음)
+          renderRowActions={(order) => {
+            const items = getRowMenuItems(order.status, canCancel)
+            return (
+              items && (
+                <PurchaseOrderRowMenu
+                  order={order}
+                  items={items}
+                  onAction={onAction}
+                  disabled={isUpdating}
+                />
+              )
+            )
+          }}
+        />
+      </div>
+    </PurchaseOrderTableActionsContext>
   )
 }
