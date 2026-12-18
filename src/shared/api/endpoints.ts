@@ -8,6 +8,7 @@ const WAREHOUSE_BASE = `${INVENTORY_BASE}/warehouses`
 const PROCUREMENT_BASE = '/api/v1/procurement'
 const VENDOR_BASE = `${PROCUREMENT_BASE}/vendors`
 const PURCHASE_ORDER_BASE = `${PROCUREMENT_BASE}/purchase-orders`
+const SALES_ORDER_BASE = '/api/v1/sales/sales-orders' // 지점 발주 요청 (SO)
 
 // API 경로 모음 = 경로가 수정 될 경우 해당 파일만 수정하는 방향
 export const ENDPOINTS = {
@@ -73,5 +74,13 @@ export const ENDPOINTS = {
     confirm: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}/confirm`,
     receive: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}/receive`,
     cancel: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}/cancel`,
+  },
+  salesOrder: {
+    list: SALES_ORDER_BASE,
+    detail: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}`,
+    availability: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/availability`, // 승인 전 출고 창고 재고
+    approve: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/approve`, // 본문 없음
+    reject: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/reject`,
+    cancel: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/cancel`,
   },
 } as const

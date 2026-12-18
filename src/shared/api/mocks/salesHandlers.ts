@@ -1,0 +1,475 @@
+import dayjs from 'dayjs'
+import { delay, http, HttpResponse } from 'msw'
+import { z } from 'zod'
+import { ENDPOINTS } from '../endpoints'
+import { changeReservation, findWarehouse, getStockLevel } from './inventoryHandlers'
+import { findItem } from './itemHandlers'
+import {
+  errorResponse,
+  findUserByAccessToken,
+  MOCK_DELAY_MS,
+  unauthorized,
+  validationError,
+} from './handlers'
+
+// 실제 서버(server-sales)의 발주 요청(SO)과 같은 요청·응답 형식으로 흉내 냄 (개발 서버 Swagger 기준)
+// 본사 화면만 씀 => 지점 작성, 입고 확인 API는 흉내 내지 않음 (입고 완료 건은 예시 데이터로만)
+const DEFAULT_PAGE_SIZE = 20
+const MAX_PAGE_SIZE = 100
+const MAX_PERIOD_DAYS = 365
+const DEFAULT_PERIOD_DAYS = 90
+const DATE_FORMAT = 'YYYY-MM-DD'
+
+type SalesOrderStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'RECEIVED' | 'CANCELED'
+type Priority = 'NORMAL' | 'URGENT'
+
+const STATUSES: SalesOrderStatus[] = ['REQUESTED', 'APPROVED', 'REJECTED', 'RECEIVED', 'CANCELED']
+const SORTABLE_FIELDS = ['requestedAt', 'desiredDate', 'totalQuantity', 'priority'] as const
+type SortField = (typeof SORTABLE_FIELDS)[number]
+const isSortField = (value: string): value is SortField =>
+  SORTABLE_FIELDS.some((field) => field === value)
+
+type MockLine = {
+  lineNo: number
+  sku: string
+  name: string
+  unit: string | null
+  unitPrice: number
+  quantity: number
+  receivedQuantity: number | null
+}
+
+type MockSalesOrder = {
+  soNumber: string
+  status: SalesOrderStatus
+  priority: Priority
+  requestedBy: string
+  requestedAt: string
+  desiredDate: string
+  fromWarehouseCode: string
+  toWarehouseCode: string
+  approvedBy: string | null
+  approvedAt: string | null
+  note: string | null
+  rejectReasonCode: string | null
+  rejectMemo: string | null
+  cancelReason: string | null
+  receivedBy: string | null
+  receivedAt: string | null
+  receivingWarehouseCode: string | null
+  discrepancyReasonCode: string | null
+  receiveMemo: string | null
+  lines: MockLine[]
+}
+
+const day = (offset: number) => dayjs().add(offset, 'day').format(DATE_FORMAT)
+
+// [SO 번호, 지점, 상태, 긴급도, 요청일(오늘 기준 며칠 전), 도착 희망일(오늘 기준), 품목 [부품, 수량, 받은 수량?], 추가 값]
+// 승인 대기 중 SO-0014는 수량이 많아 출고 창고 재고 부족, SO-0013은 같은 부품 두 줄 (합치면 모자람)
+// 입고 대기 중 SO-0006은 도착 희망일이 지난 지연 건
+type Seed = [
+  string,
+  string,
+  SalesOrderStatus,
+  Priority,
+  number,
+  number,
+  [string, number, number?][],
+  Partial<MockSalesOrder>?,
+]
+const SEEDS: Seed[] = [
+  [
+    'SO-2026-0001',
+    'WH-BR-001',
+    'RECEIVED',
+    'NORMAL',
+    -30,
+    -20,
+    [
+      ['ENG-OIL-5W30-1L', 20, 20],
+      ['OIL-FLT-001', 10, 10],
+    ],
+  ],
+  [
+    'SO-2026-0002',
+    'WH-BR-002',
+    'RECEIVED',
+    'URGENT',
+    -25,
+    -18,
+    [
+      ['BRK-PAD-FR-001', 8, 6],
+      ['BRK-FLU-DOT4-1L', 12, 12],
+    ],
+    { discrepancyReasonCode: 'DAMAGED', receiveMemo: '박스 1개 파손' },
+  ],
+  [
+    'SO-2026-0003',
+    'WH-BR-003',
+    'REJECTED',
+    'NORMAL',
+    -20,
+    -10,
+    [['BAT-12V-80', 30]],
+    { rejectReasonCode: 'OUT_OF_STOCK', rejectMemo: '본사 재고 없음' },
+  ],
+  [
+    'SO-2026-0004',
+    'WH-BR-001',
+    'CANCELED',
+    'NORMAL',
+    -18,
+    -8,
+    [['WPR-BLD-24', 5]],
+    { cancelReason: '중복 작성' },
+  ],
+  [
+    'SO-2026-0005',
+    'WH-BR-002',
+    'RECEIVED',
+    'NORMAL',
+    -15,
+    -9,
+    [['AIR-FLT-001', 6, 0]],
+    { discrepancyReasonCode: 'MISSING', receiveMemo: '물건이 오지 않음' },
+  ],
+  [
+    'SO-2026-0006',
+    'WH-BR-003',
+    'APPROVED',
+    'URGENT',
+    -12,
+    -3,
+    [
+      ['SPK-PLG-IRD-04', 4],
+      ['RLY-12V-30A-01', 6],
+    ],
+  ],
+  ['SO-2026-0007', 'WH-BR-001', 'APPROVED', 'NORMAL', -6, 3, [['WSH-FLU-2L', 10]]],
+  ['SO-2026-0008', 'WH-BR-016', 'RECEIVED', 'NORMAL', -40, -33, [['CLT-DSC-01', 2, 2]]],
+  [
+    'SO-2026-0009',
+    'WH-BR-002',
+    'REJECTED',
+    'URGENT',
+    -9,
+    -2,
+    [['BAT-12V-60', 3]],
+    { rejectReasonCode: 'OTHER', rejectMemo: '다음 주 정기 발주에 합쳐서 요청해 주세요.' },
+  ],
+  [
+    'SO-2026-0010',
+    'WH-BR-001',
+    'REQUESTED',
+    'URGENT',
+    -2,
+    5,
+    [
+      ['ENG-OIL-5W30-4L', 3],
+      ['OIL-FLT-001', 2],
+    ],
+  ],
+  ['SO-2026-0011', 'WH-BR-002', 'REQUESTED', 'NORMAL', -1, 10, [['BRK-PAD-RR-001', 2]]],
+  [
+    'SO-2026-0012',
+    'WH-BR-003',
+    'REQUESTED',
+    'NORMAL',
+    -1,
+    14,
+    [
+      ['AIR-FLT-002', 1],
+      ['WSH-FLU-2L', 2],
+    ],
+  ],
+  [
+    'SO-2026-0013',
+    'WH-BR-001',
+    'REQUESTED',
+    'NORMAL',
+    0,
+    7,
+    [
+      ['RLY-12V-30A-01', 40],
+      ['RLY-12V-30A-01', 40],
+    ],
+  ],
+  ['SO-2026-0014', 'WH-BR-002', 'REQUESTED', 'URGENT', 0, 4, [['BAT-12V-80', 500]]],
+]
+
+const salesOrders: MockSalesOrder[] = SEEDS.map(
+  ([soNumber, branch, status, priority, requestedOffset, desiredOffset, lines, extra]) => {
+    const isApproved = status === 'APPROVED' || status === 'RECEIVED'
+    const isReceived = status === 'RECEIVED'
+    return {
+      soNumber,
+      status,
+      priority,
+      requestedBy: 'BR001',
+      requestedAt: day(requestedOffset),
+      desiredDate: day(desiredOffset),
+      fromWarehouseCode: findWarehouse(branch)?.supplyWarehouseCode ?? 'WH-HQ-001',
+      toWarehouseCode: branch,
+      approvedBy: isApproved ? 'HQ002' : null,
+      approvedAt: isApproved ? day(requestedOffset + 1) : null,
+      note: priority === 'URGENT' ? '재고가 바닥나 급히 필요합니다.' : null,
+      rejectReasonCode: null,
+      rejectMemo: null,
+      cancelReason: null,
+      receivedBy: isReceived ? 'BR001' : null,
+      receivedAt: isReceived ? day(desiredOffset) : null,
+      receivingWarehouseCode: isReceived ? branch : null,
+      discrepancyReasonCode: null,
+      receiveMemo: null,
+      lines: lines.map(([sku, quantity, receivedQuantity], index) => {
+        const item = findItem(sku)
+        return {
+          lineNo: index + 1,
+          sku,
+          name: item?.name ?? sku,
+          unit: item?.unit ?? null,
+          unitPrice: item?.unitPrice ?? 0,
+          quantity,
+          receivedQuantity: isReceived ? (receivedQuantity ?? quantity) : null,
+        }
+      }),
+      ...extra,
+    }
+  },
+)
+
+const findSalesOrder = (soNumber: string) =>
+  salesOrders.find((order) => order.soNumber === soNumber)
+
+const totalAmount = (order: MockSalesOrder) =>
+  order.lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+
+const isDelayed = (order: MockSalesOrder) =>
+  order.status === 'APPROVED' && dayjs(order.desiredDate).isBefore(dayjs(), 'day')
+
+const toResponse = (order: MockSalesOrder) => ({ ...order, totalAmount: totalAmount(order) })
+
+const toSummary = (order: MockSalesOrder) => ({
+  soNumber: order.soNumber,
+  name: order.lines[0]?.name ?? '',
+  toWarehouseCode: order.toWarehouseCode,
+  requestedBy: order.requestedBy,
+  status: order.status,
+  priority: order.priority,
+  requestedAt: order.requestedAt,
+  desiredDate: order.desiredDate,
+  delayed: isDelayed(order),
+  lineCount: order.lines.length,
+  totalQuantity: order.lines.reduce((sum, line) => sum + line.quantity, 0),
+  totalAmount: totalAmount(order),
+  approvedAt: order.approvedAt,
+  receivedAt: order.receivedAt,
+})
+
+// 줄을 부품별로 합침 (같은 부품 여러 줄은 합친 수량을 예약)
+function toPartQuantities(order: MockSalesOrder) {
+  const bySku = new Map<string, number>()
+  for (const line of order.lines) bySku.set(line.sku, (bySku.get(line.sku) ?? 0) + line.quantity)
+  return [...bySku].map(([sku, quantity]) => ({ sku, quantity }))
+}
+
+const available = (sku: string, warehouseCode: string) => {
+  const { currentQuantity, reservedQuantity } = getStockLevel(sku, warehouseCode)
+  return currentQuantity - reservedQuantity
+}
+
+// 본사만 (지점 화면은 이 웹에 없음), 승인·거절·취소 역할은 서버가 보지 않음 => 화면에서 막음
+function checkHq(request: Request) {
+  const user = findUserByAccessToken(request)
+  if (!user) return { error: unauthorized() }
+  if (user.tenancyType !== 'HQ') {
+    return { error: errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.') }
+  }
+  return { user }
+}
+
+const notFound = () => errorResponse(404, 'SALES_ORDER_NOT_FOUND', '발주 요청을 찾을 수 없습니다.')
+const invalidTransition = () =>
+  errorResponse(409, 'INVALID_STATUS_TRANSITION', '현재 상태에서는 처리할 수 없습니다.')
+
+const rejectSchema = z
+  .object({
+    reasonCode: z.enum(['OUT_OF_STOCK', 'POLICY_VIOLATION', 'DUPLICATE_REQUEST', 'OTHER']),
+    memo: z.string().max(200).nullable().optional(),
+  })
+  .refine((body) => body.reasonCode !== 'OTHER' || !!body.memo?.trim())
+
+const cancelSchema = z.object({ reason: z.string().trim().min(1).max(500) })
+
+export const salesHandlers = [
+  // 발주 요청 목록: 상태(없으면 거절·취소 제외), 지점, 긴급도, 지연, 검색어, 요청일 기간 + 정렬 + 페이지
+  http.get(ENDPOINTS.salesOrder.list, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+
+    const params = new URL(request.url).searchParams
+    const keyword = params.get('keyword')?.trim().toLowerCase() ?? ''
+    const statusParam = params.get('statuses')
+    const statuses = statusParam
+      ? statusParam.split(',')
+      : STATUSES.filter((status) => status !== 'REJECTED' && status !== 'CANCELED')
+    if (statuses.some((status) => !STATUSES.some((value) => value === status))) {
+      return validationError()
+    }
+    const branchCode = params.get('branchCode')
+    const priority = params.get('priority')
+    const delayed = params.get('delayed')
+    const to = params.get('to') ?? day(0)
+    const from =
+      params.get('from') ?? dayjs(to).subtract(DEFAULT_PERIOD_DAYS, 'day').format(DATE_FORMAT)
+    if (dayjs(from).isAfter(dayjs(to))) return validationError()
+    if (dayjs(to).diff(dayjs(from), 'day') + 1 > MAX_PERIOD_DAYS) {
+      return errorResponse(400, 'PERIOD_TOO_LONG', '조회 기간은 최대 365일입니다.')
+    }
+    const [field, direction] = (params.get('sort') ?? 'requestedAt,desc').split(',')
+    if (!isSortField(field)) return validationError()
+    const sign = direction?.toLowerCase() === 'desc' ? -1 : 1
+
+    const page = Number(params.get('page') ?? 0)
+    const size = Math.min(Number(params.get('size') ?? DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE)
+    if (!Number.isInteger(page) || page < 0 || !Number.isInteger(size) || size < 1) {
+      return validationError()
+    }
+
+    const rows = salesOrders
+      .filter(
+        (order) =>
+          statuses.includes(order.status) &&
+          (!keyword ||
+            order.soNumber.toLowerCase().includes(keyword) ||
+            order.toWarehouseCode.toLowerCase().includes(keyword)) &&
+          (!branchCode || order.toWarehouseCode === branchCode) &&
+          (!priority || order.priority === priority) &&
+          (delayed === null || String(isDelayed(order)) === delayed) &&
+          order.requestedAt >= from &&
+          order.requestedAt <= to,
+      )
+      .map(toSummary)
+      .toSorted((a, b) => {
+        const diff = String(a[field]).localeCompare(String(b[field]), 'ko', { numeric: true })
+        return sign * diff || b.soNumber.localeCompare(a.soNumber)
+      })
+
+    return HttpResponse.json({
+      content: rows.slice(page * size, (page + 1) * size),
+      page,
+      size,
+      totalElements: rows.length,
+      totalPages: Math.ceil(rows.length / size),
+    })
+  }),
+
+  // 발주 요청 상세
+  http.get(ENDPOINTS.salesOrder.detail(':soNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const order = findSalesOrder(String(params.soNumber))
+    return order ? HttpResponse.json(toResponse(order)) : notFound()
+  }),
+
+  // 승인 전 가용 재고: 줄마다 출고 창고 재고 (상태는 보지 않음)
+  http.get(ENDPOINTS.salesOrder.availability(':soNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const order = findSalesOrder(String(params.soNumber))
+    if (!order) return notFound()
+    const warehouseCode =
+      new URL(request.url).searchParams.get('warehouseCode') ?? order.fromWarehouseCode
+    return HttpResponse.json({
+      warehouseCode,
+      asOf: dayjs().format(),
+      lines: order.lines.map((line) => {
+        const { currentQuantity, reservedQuantity } = getStockLevel(line.sku, warehouseCode)
+        const availableQuantity = currentQuantity - reservedQuantity
+        return {
+          lineNo: line.lineNo,
+          sku: line.sku,
+          requestedQuantity: line.quantity,
+          currentQuantity,
+          reservedQuantity,
+          availableQuantity,
+          shortageQuantity: Math.max(line.quantity - availableQuantity, 0),
+        }
+      }),
+    })
+  }),
+
+  // 승인: 승인 대기만, 부품별(합친 수량) 가용 재고가 모자라면 409 INSUFFICIENT_STOCK
+  http.post(ENDPOINTS.salesOrder.approve(':soNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error, user } = checkHq(request)
+    if (error) return error
+    const order = findSalesOrder(String(params.soNumber))
+    if (!order) return notFound()
+    if (order.status !== 'REQUESTED') return invalidTransition()
+
+    const parts = toPartQuantities(order)
+    const short = parts.filter(
+      ({ sku, quantity }) => quantity > available(sku, order.fromWarehouseCode),
+    )
+    if (short.length > 0) {
+      return HttpResponse.json(
+        {
+          code: 'INSUFFICIENT_STOCK',
+          message: '가용 재고가 부족합니다.',
+          traceId: crypto.randomUUID(),
+          errors: short.map(({ sku }) => ({
+            field: `${sku}@${order.fromWarehouseCode}`,
+            reason: '가용 재고가 부족합니다.',
+          })),
+        },
+        { status: 409 },
+      )
+    }
+    changeReservation(order.fromWarehouseCode, parts, 1)
+    Object.assign(order, {
+      status: 'APPROVED',
+      approvedBy: user.employeeNumber,
+      approvedAt: day(0),
+    })
+    return HttpResponse.json(toResponse(order))
+  }),
+
+  // 거절: 승인 대기만, 기타면 메모 필수
+  http.post(ENDPOINTS.salesOrder.reject(':soNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const parsed = rejectSchema.safeParse(await request.json())
+    if (!parsed.success) return validationError()
+    const order = findSalesOrder(String(params.soNumber))
+    if (!order) return notFound()
+    if (order.status !== 'REQUESTED') return invalidTransition()
+    Object.assign(order, {
+      status: 'REJECTED',
+      rejectReasonCode: parsed.data.reasonCode,
+      rejectMemo: parsed.data.memo?.trim() || null,
+    })
+    return HttpResponse.json(toResponse(order))
+  }),
+
+  // 취소: 본사는 승인 대기, 입고 대기 모두 가능 (사유 필수), 승인 건은 예약을 풀어 줌
+  http.post(ENDPOINTS.salesOrder.cancel(':soNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const { error } = checkHq(request)
+    if (error) return error
+    const parsed = cancelSchema.safeParse(await request.json())
+    if (!parsed.success) return validationError()
+    const order = findSalesOrder(String(params.soNumber))
+    if (!order) return notFound()
+    if (order.status !== 'REQUESTED' && order.status !== 'APPROVED') return invalidTransition()
+    if (order.status === 'APPROVED') {
+      changeReservation(order.fromWarehouseCode, toPartQuantities(order), -1)
+    }
+    Object.assign(order, { status: 'CANCELED', cancelReason: parsed.data.reason })
+    return HttpResponse.json(toResponse(order))
+  }),
+]
