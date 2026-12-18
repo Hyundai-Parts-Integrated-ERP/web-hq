@@ -58,15 +58,16 @@ export const getNotificationIcon = ({ type, read }: NotificationItem) =>
 
 const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
-// 알림을 누르면 갈 화면: 구매 주문, 지점 발주 상세는 본사만 들어갈 수 있음 => 지점 계정은 읽음만
-// 번호가 없는 이전 알림도 읽음만 (undefined)
+// 알림을 누르면 갈 화면: 번호가 없는 이전 알림은 종류와 상관없이 읽음만 (undefined)
+// 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동, 구매 주문·지점 발주 상세는 본사만
 export function getNotificationLink(
   { sourceType, sourceNo }: NotificationItem,
   role: Role | undefined,
 ) {
-  const isHq = !!role && HQ_ROLES.includes(role)
+  if (!sourceNo) return undefined
   if (sourceType === 'STOCK') return ROUTES.inventory
-  if (!sourceNo || !isHq) return undefined
+  const isHq = !!role && HQ_ROLES.includes(role)
+  if (!isHq) return undefined
   if (sourceType === 'PO') return generatePath(ROUTES.purchaseOrderDetail, { poNumber: sourceNo })
   return generatePath(ROUTES.branchOrderDetail, { soNumber: sourceNo })
 }

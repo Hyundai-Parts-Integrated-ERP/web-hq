@@ -39,18 +39,26 @@ export default function NotificationMenu() {
   const [isOpen, setIsOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('unread')
 
-  const { data: unreadCount = 0 } = useQuery(unreadCountQueryOptions())
+  // 안 읽은 수를 처음부터 못 받았으면 0으로 숨기지 않고 실패로 표시 (모두 읽음도 막지 않음)
+  const unread = useQuery(unreadCountQueryOptions())
+  const unreadCount = unread.data ?? 0
+  const isCountUnknown = unread.isError && unread.data === undefined
   // 목록은 메뉴가 열려 있을 때만 받음 (열 때마다 새로)
   const list = useInfiniteQuery({ ...notificationsQueryOptions(), enabled: isOpen })
   // 서버 목록은 읽음 여부로 거르지 못함 => 받은 알림에서 화면이 거름 (안 읽은 게 많으면 더 보기로 다음 20건)
   const notifications = (list.data?.pages.flatMap((page) => page.content) ?? []).filter(
     (notification) => filter === 'all' || !notification.read,
   )
-  // 안 읽음 보기에서는 안 읽은 알림을 서버 숫자만큼 다 받았으면 더 보기를 숨김 (뒤 페이지는 읽은 알림뿐)
-  const loadedUnread = notifications.filter((notification) => !notification.read).length
-  const canLoadMore = list.hasNextPage && (filter === 'all' || loadedUnread < unreadCount)
-  const { mutate: read } = useReadNotification()
-  const { mutate: readAll, isPending: isReadingAll } = useReadAllNotifications()
+  // 다음 페이지가 있으면 더 보기 유지 (숫자와 목록은 받은 시점이 달라 숫자로 막지 않음)
+  // 단, 안 읽음 보기에서 서버가 안 읽은 알림이 0건이라고 하면 뒤 페이지는 읽은 알림뿐이라 숨김
+  const isUnreadEmpty = filter === 'unread' && unread.isSuccess && unreadCount === 0
+  const canLoadMore = list.hasNextPage && !isUnreadEmpty
+  const { mutate: read, isError: isReadError } = useReadNotification()
+  const {
+    mutate: readAll,
+    isPending: isReadingAll,
+    isError: isReadAllError,
+  } = useReadAllNotifications()
 
   const open = (notification: NotificationItem) => {
     if (!notification.read) read(notification.id)
@@ -96,7 +104,7 @@ export default function NotificationMenu() {
             <DropdownMenu.Label className={styles.title}>알림</DropdownMenu.Label>
             <DropdownMenu.Item
               className={styles.readAll}
-              disabled={unreadCount === 0 || isReadingAll}
+              disabled={(unreadCount === 0 && !isCountUnknown) || isReadingAll}
               onSelect={(event) => {
                 event.preventDefault()
                 readAll()
@@ -124,12 +132,24 @@ export default function NotificationMenu() {
             ))}
           </DropdownMenu.RadioGroup>
 
+          {/* 실패는 말없이 넘기지 않음: 안 읽은 수 조회, 읽음 처리 (다시 누르면 다시 시도) */}
+          {isCountUnknown && (
+            <p role="alert" className={styles.error}>
+              안 읽은 알림 수를 불러오지 못했습니다.
+            </p>
+          )}
+          {(isReadError || isReadAllError) && (
+            <p role="alert" className={styles.error}>
+              읽음 처리를 하지 못했습니다. 다시 시도해 주세요.
+            </p>
+          )}
+
           <div className={styles.list}>
             {list.isPending && <p className={styles.message}>불러오는 중</p>}
             {list.isError && <p className={styles.message}>알림을 불러오지 못했습니다.</p>}
             {list.isSuccess && notifications.length === 0 && (
               <p className={styles.message}>
-                {filter === 'unread' ? '안 읽은 알림이 없습니다.' : '알림이 없습니다.'}
+                <EmptyMessage filter={filter} canLoadMore={canLoadMore} />
               </p>
             )}
             {notifications.map((notification) => (
@@ -156,4 +176,11 @@ export default function NotificationMenu() {
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
+}
+
+// 빈 목록 문구: 안 읽음 보기에서 아직 안 불러온 페이지가 있으면 "없다"고 단정하지 않음
+function EmptyMessage({ filter, canLoadMore }: { filter: Filter; canLoadMore: boolean }) {
+  if (filter === 'all') return '알림이 없습니다.'
+  if (canLoadMore) return '불러온 알림에는 안 읽은 알림이 없습니다.' // 아래 더 보기로 이어서
+  return '안 읽은 알림이 없습니다.'
 }
