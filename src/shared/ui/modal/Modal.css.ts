@@ -1,4 +1,12 @@
 import { style } from '@vanilla-extract/css'
+import {
+  modalIn,
+  modalOut,
+  fadeIn,
+  fadeOut,
+  noMotion,
+  openCloseSelectors,
+} from '@/shared/styles/motion.css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const MODAL_WIDTH_PX = 400
@@ -12,6 +20,8 @@ export const overlay = style({
   inset: 0,
   backgroundColor: OVERLAY_COLOR,
   zIndex: OVERLAY_Z_INDEX,
+  selectors: openCloseSelectors(fadeIn, fadeOut), // 배경은 흐려지기만
+  ...noMotion,
 })
 
 export const content = style({
@@ -34,7 +44,9 @@ export const content = style({
   boxShadow: MODAL_SHADOW,
   selectors: {
     '&:focus': { outline: 'none' },
+    ...openCloseSelectors(modalIn, modalOut),
   },
+  ...noMotion,
 })
 
 export const title = style({
