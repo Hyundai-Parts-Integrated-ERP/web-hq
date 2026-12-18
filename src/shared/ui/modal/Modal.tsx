@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
+import { rememberFocusSource, returnFocus } from '../../lib/returnFocus'
 import * as styles from './Modal.css'
 
 type Props = {
@@ -40,6 +41,7 @@ export default function Modal({
     if (trigger) return
     const active = document.activeElement
     returnFocusRef.current = active instanceof HTMLElement ? active : null
+    if (returnFocusRef.current) rememberFocusSource(returnFocusRef.current)
     event.preventDefault()
     contentRef.current?.focus()
   }
@@ -47,7 +49,7 @@ export default function Modal({
   const handleCloseAutoFocus = (event: Event) => {
     if (trigger) return
     event.preventDefault()
-    returnFocusRef.current?.focus()
+    returnFocus(returnFocusRef.current)
   }
 
   return (
