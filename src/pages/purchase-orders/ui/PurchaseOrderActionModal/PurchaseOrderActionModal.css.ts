@@ -4,7 +4,7 @@ import { field as fieldStyle } from '@/shared/ui/field/Field.css'
 
 const MODAL_WIDTH_PX = 520
 const LABEL_GAP_PX = 12 // 문항 이름과 입력 칸 사이 (재고 조정 모달과 같음)
-const LINES_MAX_HEIGHT_PX = 220 // 품목이 많으면 목록 안에서 스크롤
+const LINES_MAX_HEIGHT_PX = 220 // 품목이 많으면 상자 안에서 스크롤
 
 // 입고 처리, 주문 취소 모달: 왼쪽 정렬 입력 폼 (재고 조정 모달과 같은 방식)
 export const content = style({
@@ -57,26 +57,33 @@ export const summaryValue = style({
   overflowWrap: 'anywhere',
 })
 
-// 입고할 품목: 부품 | 남은 수량 (읽기 전용, 전량 입고)
+// 입고할 품목: 요약과 같은 회색 상자, 줄 사이 선 없이 간격으로 구분
 export const linesBox = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: LABEL_GAP_PX,
+  gap: space.s12,
+  padding: space.s16,
+  borderRadius: radius.r8,
+  backgroundColor: colors.tile,
 })
 
-export const linesLabel = style({
+// "부품 | 입고 수량" 작은 회색 제목
+export const linesHeader = style({
   ...typography.label,
-  color: colors.text2,
+  display: 'flex',
+  justifyContent: 'space-between',
+  color: colors.text3,
 })
 
 export const lines = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s12,
   maxHeight: LINES_MAX_HEIGHT_PX,
   margin: 0,
   padding: 0,
-  overflowY: 'auto',
+  overflowY: 'auto', // 품목이 많으면 상자 안에서 스크롤
   listStyle: 'none',
-  border: `1px solid ${colors.border}`,
-  borderRadius: radius.r8,
 })
 
 export const line = style({
@@ -84,10 +91,6 @@ export const line = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: space.s12,
-  padding: `${space.s8} ${space.s12}`,
-  selectors: {
-    '&:not(:last-child)': { borderBottom: `1px solid ${colors.border}` },
-  },
 })
 
 export const lineName = style({
@@ -108,6 +111,20 @@ export const lineQuantity = style({
   flexShrink: 0,
   color: colors.text1,
   fontVariantNumeric: 'tabular-nums',
+})
+
+// 단가가 바뀐 품목 목록: 요약과 같은 회색 상자, 한 줄씩
+export const changeBox = style([
+  summary,
+  { display: 'flex', flexDirection: 'column', gap: space.s8, listStyle: 'none' },
+])
+
+// 요약 아래 안내 문단 (확정하면 수정 불가, 확정할 수 없는 이유 등)
+export const note = style({
+  ...typography.body,
+  margin: 0,
+  color: colors.text2,
+  whiteSpace: 'pre-line',
 })
 
 export const error = style({

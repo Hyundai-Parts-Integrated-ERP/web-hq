@@ -113,15 +113,19 @@ export default function ReceivePurchaseOrderModal({ poNumber, onClose }: Props) 
           <form className={styles.form} onSubmit={receive(order)} noValidate>
             <dl className={styles.summary}>
               <dt className={styles.summaryLabel}>구매 주문</dt>
-              <dd className={styles.summaryValue}>
-                {order.poNumber} · {order.vendorName}
-              </dd>
+              <dd className={styles.summaryValue}>{order.poNumber}</dd>
+              <dt className={styles.summaryLabel}>공급사</dt>
+              <dd className={styles.summaryValue}>{order.vendorName}</dd>
               <dt className={styles.summaryLabel}>입고 창고</dt>
               <dd className={styles.summaryValue}>{order.warehouseName}</dd>
             </dl>
 
+            {/* 입고할 품목: 남은 수량 그대로 (읽기 전용) => 위 요약과 같은 회색 상자 */}
             <div className={styles.linesBox}>
-              <span className={styles.linesLabel}>입고 품목 {order.lines.length}개</span>
+              <div className={styles.linesHeader}>
+                <span>부품</span>
+                <span>입고 수량</span>
+              </div>
               <ul className={styles.lines}>
                 {order.lines.map((line) => (
                   <li key={line.lineNo} className={styles.line}>
@@ -156,6 +160,7 @@ export default function ReceivePurchaseOrderModal({ poNumber, onClose }: Props) 
                       max={today()}
                       aria-label="입고 일자"
                       aria-invalid={!!fieldState.error}
+                      isAlwaysBelow
                     />
                   </Field>
                 )}
@@ -181,15 +186,7 @@ export default function ReceivePurchaseOrderModal({ poNumber, onClose }: Props) 
             )}
 
             <div className={styles.actions}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="medium"
-                onClick={() => handleOpenChange(false)}
-                disabled={isPending}
-              >
-                닫기
-              </Button>
+              {/* 닫기는 오른쪽 위 X로 => 버튼은 할 일 하나만 (확정 모달과 같음) */}
               <Button type="submit" size="medium" isLoading={isPending} disabled={isNotReceivable}>
                 입고 처리
               </Button>

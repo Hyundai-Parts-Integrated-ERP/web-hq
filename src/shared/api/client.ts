@@ -104,8 +104,11 @@ export function getErrorCode(error: unknown): string {
   return error.response.data?.code ?? `HTTP_${error.response.status}`
 }
 
-// 서버가 오류와 함께 보낸 항목별 사유 (예: 구매 주문 확정 때 단가가 바뀐 품목들), 없으면 빈 배열
-export function getErrorReasons(error: unknown): string[] {
+// 서버가 오류와 함께 보낸 항목별 값과 사유 (예: 구매 주문 확정 때 단가가 바뀐 품목들), 없으면 빈 배열
+export function getErrorDetails(error: unknown): { field: string; reason: string }[] {
   if (!axios.isAxiosError<ApiError>(error)) return []
-  return error.response?.data?.errors?.map((item) => item.reason) ?? []
+  return error.response?.data?.errors ?? []
 }
+
+// 사유 글만
+export const getErrorReasons = (error: unknown) => getErrorDetails(error).map((item) => item.reason)

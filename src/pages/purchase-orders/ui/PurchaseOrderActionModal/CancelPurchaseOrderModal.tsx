@@ -89,15 +89,15 @@ export default function CancelPurchaseOrderModal({ poNumber, onClose }: Props) {
           <form className={styles.form} onSubmit={cancel(order)} noValidate>
             <dl className={styles.summary}>
               <dt className={styles.summaryLabel}>구매 주문</dt>
-              <dd className={styles.summaryValue}>
-                {order.poNumber} · {order.vendorName}
-              </dd>
+              <dd className={styles.summaryValue}>{order.poNumber}</dd>
+              <dt className={styles.summaryLabel}>공급사</dt>
+              <dd className={styles.summaryValue}>{order.vendorName}</dd>
               <dt className={styles.summaryLabel}>상태</dt>
               <dd className={styles.summaryValue}>{STATUS_LABEL[order.status]}</dd>
               <dt className={styles.summaryLabel}>품목</dt>
-              <dd className={styles.summaryValue}>
-                {order.lines.length}개, {formatAmount(order.totalAmount)}
-              </dd>
+              <dd className={styles.summaryValue}>{order.lines.length}개</dd>
+              <dt className={styles.summaryLabel}>총 금액</dt>
+              <dd className={styles.summaryValue}>{formatAmount(order.totalAmount)}</dd>
             </dl>
 
             <fieldset className={styles.fields} disabled={isPending}>
@@ -123,15 +123,7 @@ export default function CancelPurchaseOrderModal({ poNumber, onClose }: Props) {
             )}
 
             <div className={styles.actions}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="medium"
-                onClick={() => handleOpenChange(false)}
-                disabled={isPending}
-              >
-                닫기
-              </Button>
+              {/* 닫기는 오른쪽 위 X로 => 버튼은 할 일 하나만 (확정 모달과 같음) */}
               <Button
                 type="submit"
                 variant="dangerWeak"
