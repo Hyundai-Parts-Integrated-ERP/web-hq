@@ -16,13 +16,14 @@ import {
   PurchaseOrderDetailPage,
   PurchaseOrdersPage,
 } from '@/pages/purchase-orders'
+import { SalesOrderDetailPage, SalesOrdersPage } from '@/pages/sales-orders'
 import { UsersPage } from '@/pages/users'
 import { VendorsPage } from '@/pages/vendors'
 import { WarehousesPage } from '@/pages/warehouses'
 import RoleGuard from './guards/RoleGuard'
 
-// 사이드바 메뉴에 있지만 아직 만들지 않은 화면
-const PREPARING_PATHS = [ROUTES.branchOrders]
+// 사이드바 메뉴에 있지만 아직 만들지 않은 화면 (지금은 없음)
+const PREPARING_PATHS: string[] = []
 
 export const router = createBrowserRouter([
   {
@@ -55,6 +56,14 @@ export const router = createBrowserRouter([
               { path: ROUTES.purchaseOrderNew, element: <NewPurchaseOrderPage /> },
               { path: ROUTES.purchaseOrderDetail, element: <PurchaseOrderDetailPage /> },
               { path: ROUTES.purchaseOrderEdit, element: <EditPurchaseOrderPage /> },
+            ],
+          },
+          // 지점 발주: 본사 3역할 모두 조회, 승인·거절·취소는 화면 안에서 ADMIN, HQ_MANAGER만 (기획 SO-01: 지점 차단)
+          {
+            element: <RoleGuard allowedRoles={['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']} />,
+            children: [
+              { path: ROUTES.branchOrders, element: <SalesOrdersPage /> },
+              { path: ROUTES.branchOrderDetail, element: <SalesOrderDetailPage /> },
             ],
           },
           // 관리자 전용

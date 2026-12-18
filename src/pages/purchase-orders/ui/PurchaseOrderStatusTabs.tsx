@@ -1,4 +1,5 @@
 import { Tabs as RadixTabs } from 'radix-ui'
+import { pointerFocusProps } from '@/shared/lib'
 import { DEFAULT_STATUS, PURCHASE_ORDER_STATUSES, STATUS_LABEL } from '../model/constants'
 import { formatCount } from '../model/format'
 import type { PurchaseOrderSearchParams } from '../model/types'
@@ -33,7 +34,12 @@ export default function PurchaseOrderStatusTabs({ params, enabled, onStatusChang
     >
       <RadixTabs.List className={styles.statusTabs} aria-label="구매 주문 상태">
         {items.map((item) => (
-          <RadixTabs.Trigger key={item.value} value={item.value} className={styles.statusTab}>
+          <RadixTabs.Trigger
+            key={item.value}
+            value={item.value}
+            className={styles.statusTab}
+            {...pointerFocusProps}
+          >
             {item.label}
             {/* 받기 전에는 숫자를 비워 둠 => 0으로 잘못 보이지 않게 */}
             <span className={styles.statusTabCount}>

@@ -449,6 +449,29 @@ const changeWarehouseActiveSchema = z.object({
 const concurrentModification = () =>
   errorResponse(409, 'CONCURRENT_MODIFICATION', '다른 사용자가 먼저 수정했습니다.')
 
+// 지점 발주 승인 전 재고 확인 (salesHandlers에서 부름): 재고 행이 없으면 0
+export function getStockLevel(sku: string, warehouseCode: string) {
+  const stock = findStock(sku, warehouseCode)
+  return {
+    currentQuantity: stock?.currentQuantity ?? 0,
+    reservedQuantity: stock?.reservedQuantity ?? 0,
+  }
+}
+
+// 지점 발주 승인(+), 승인 건 취소(-): 출고 창고 예약 재고만 바꿈 (현재고는 그대로)
+export function changeReservation(
+  warehouseCode: string,
+  lines: { sku: string; quantity: number }[],
+  sign: 1 | -1,
+) {
+  for (const { sku, quantity } of lines) {
+    const stock = findStock(sku, warehouseCode)
+    if (!stock) continue
+    stock.reservedQuantity = Math.max(stock.reservedQuantity + sign * quantity, 0)
+    stock.version += 1
+  }
+}
+
 // 구매 주문 입고: 입고 창고 재고를 늘리고 변동 이력(입고, PO 번호)을 남김 (procurementHandlers에서 부름)
 // 서버는 PO 번호로 한 번만 반영함 => 이미 반영한 PO는 다시 늘리지 않음
 // (예시 이력에도 PO 번호가 있어 이력으로 판단하지 않고 따로 기억함)

@@ -182,11 +182,16 @@ export const statusTab = style({
   background: 'none',
   color: colors.text3,
   whiteSpace: 'nowrap',
+  userSelect: 'none', // 두 번 눌러도 탭 글자가 파랗게 선택되지 않게
   cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
     '&:hover': { color: colors.text2 },
     '&[data-state="active"]': { color: colors.main, borderBottomColor: colors.main },
-    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+    // 마우스로 누른 탭은 테두리 없음 (shared/lib pointerFocus)
+    '&:focus-visible:not([data-pointer-focus])': {
+      outline: `2px solid ${colors.main}`,
+      outlineOffset: 2,
+    },
   },
 })
 
