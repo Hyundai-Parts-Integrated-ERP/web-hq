@@ -3,7 +3,6 @@ import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 import { field as fieldStyle } from '@/shared/ui/field/Field.css'
 
 const MODAL_WIDTH_PX = 520
-const LABEL_GAP_PX = 12 // 문항 이름과 입력 칸 사이 (재고 조정 모달과 같음)
 const LINES_MAX_HEIGHT_PX = 220 // 품목이 많으면 상자 안에서 스크롤
 
 // 입고 처리, 주문 취소 모달: 왼쪽 정렬 입력 폼 (재고 조정 모달과 같은 방식)
@@ -21,7 +20,7 @@ export const form = style({
 })
 
 globalStyle(`${form} ${fieldStyle}`, {
-  gap: LABEL_GAP_PX,
+  gap: space.s12, // 문항 이름과 입력 칸 사이 (재고 조정 모달과 같음)
 })
 
 // 입력 칸 묶음: 처리 중 한 번에 막는 용도라 모양은 없음

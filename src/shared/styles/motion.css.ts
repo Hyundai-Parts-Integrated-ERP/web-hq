@@ -43,6 +43,8 @@ export function openCloseSelectors(open: string, close: string) {
   }
 }
 
+// openCloseSelectors와 같은 [data-state] 선택자로 덮음
+// => 클래스만 쓰면 .class[data-state]가 더 강해서 움직임이 꺼지지 않음
 export const noMotion = {
-  '@media': { [REDUCED_MOTION]: { animation: 'none' } },
+  '@media': { [REDUCED_MOTION]: { selectors: { '&[data-state]': { animation: 'none' } } } },
 }

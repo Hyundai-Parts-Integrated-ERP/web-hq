@@ -458,19 +458,24 @@ export function receivePurchaseOrderStock(receipt: {
   poNumber: string
   warehouseCode: string
   lines: { sku: string; quantity: number }[]
+  receivedDate: string // 물건이 실제 도착한 날 (YYYY-MM-DD)
   performedBy: string
   memo: string | null
 }) {
   if (receivedPurchaseOrders.has(receipt.poNumber)) return
   receivedPurchaseOrders.add(receipt.poNumber)
-  const occurredAt = now()
+  // 발생 시각(occurredAt)은 입고 일자, 기록 시각(recordedAt)은 처리한 지금
+  // => 지난 날짜로 입고해도 재고 이력을 그 날짜로 조회하면 나옴 (오늘 입고는 지금 시각)
+  const recordedAt = now()
+  const receivedDay = dayjs(receipt.receivedDate)
+  const occurredAt = receivedDay.isSame(dayjs(), 'day') ? recordedAt : receivedDay.format()
   for (const { sku, quantity } of receipt.lines) {
     const stock = findStock(sku, receipt.warehouseCode) ?? emptyStock(sku, receipt.warehouseCode)
     if (!findStock(sku, receipt.warehouseCode)) stocks.push(stock)
     const after = stock.currentQuantity + quantity
     Object.assign(stock, {
       currentQuantity: after,
-      lastMovedAt: occurredAt,
+      lastMovedAt: recordedAt,
       version: stock.version + 1,
     })
     movements.push({
@@ -486,7 +491,7 @@ export function receivePurchaseOrderStock(receipt: {
       reasonCode: null,
       memo: receipt.memo,
       performedBy: receipt.performedBy,
-      recordedAt: occurredAt,
+      recordedAt,
     })
     nextMovementId += 1
   }

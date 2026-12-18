@@ -809,6 +809,7 @@ export const procurementHandlers = [
         sku: line.sku,
         quantity: line.quantity - line.receivedQuantity,
       })),
+      receivedDate: parsed.data.receivedDate,
       performedBy: user.employeeNumber,
       memo,
     })
