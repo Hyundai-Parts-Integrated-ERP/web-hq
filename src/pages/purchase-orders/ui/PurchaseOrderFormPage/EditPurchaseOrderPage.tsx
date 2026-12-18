@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { getErrorReasons } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { useToast } from '@/shared/ui/toast'
 import { purchaseOrderDetailQueryOptions } from '../../api/purchaseOrderQuery'
+import { getPurchaseOrderErrorMessage } from '../../model/errorMessage'
 import {
   toPurchaseOrderRequest,
   type PurchaseOrderFormValue,
@@ -35,6 +37,12 @@ function toFormValue(order: PurchaseOrder): PurchaseOrderFormValue {
 // 확정은 저장한 뒤 바로 확정 => 그 사이 단가가 바뀌어도 새 단가로 확정됨
 export default function EditPurchaseOrderPage() {
   const { poNumber = '' } = useParams()
+  // 주소의 PO 번호가 바뀌면(뒤로 가기 등) 이전 주문의 폼과 기준을 버리고 새로 읽음
+  // => A 주문 화면 값이 B 주문에 저장되지 않게
+  return <EditPurchaseOrder key={poNumber} poNumber={poNumber} />
+}
+
+function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
   const backToList = useBackToList()
   const { showToast } = useToast()
   const { data: latest, isError } = useQuery(purchaseOrderDetailQueryOptions(poNumber))
@@ -45,6 +53,8 @@ export default function EditPurchaseOrderPage() {
   // => 최신 version에 예전 화면 값을 붙여 보내 다른 사람의 수정을 덮어쓰지 않게 (창고, 공급사와 같음)
   const [baseOrder, setBaseOrder] = useState<PurchaseOrder | null>(null)
   if (!baseOrder && latest) setBaseOrder(latest)
+  // 저장은 됐는데 확정이 실패한 경우: 폼이 새 기준으로 다시 만들어져도 안내가 남게 페이지에 둠
+  const [confirmError, setConfirmError] = useState<unknown>(null)
 
   if (!baseOrder) {
     return (
@@ -67,6 +77,7 @@ export default function EditPurchaseOrderPage() {
   const isNotDraft = (latest ?? baseOrder).status !== 'DRAFT'
 
   const handleSave = async (value: PurchaseOrderFormValue, shouldConfirm: boolean) => {
+    setConfirmError(null)
     const updated = await update.mutateAsync({
       ...toPurchaseOrderRequest(value),
       poNumber,
@@ -74,7 +85,14 @@ export default function EditPurchaseOrderPage() {
     })
     // 내가 저장한 것은 새 기준 => 확정이 실패해도 "다른 사람이 수정함"으로 보이지 않게
     setBaseOrder(updated)
-    if (shouldConfirm) await confirm.mutateAsync({ poNumber, version: updated.version })
+    if (shouldConfirm) {
+      try {
+        await confirm.mutateAsync({ poNumber, version: updated.version })
+      } catch (error) {
+        setConfirmError(error)
+        return
+      }
+    }
     backToList()
     showToast({
       title: shouldConfirm ? '구매 주문을 확정했습니다.' : '구매 주문을 저장했습니다.',
@@ -90,14 +108,33 @@ export default function EditPurchaseOrderPage() {
         </p>
       )
     }
-    if (!hasNewerContent || !latest) return undefined
+    if (hasNewerContent && latest) {
+      return (
+        <p role="alert" className={styles.saveError}>
+          다른 사용자가 이 주문을 수정했습니다. 최신 정보를 불러온 뒤 다시 수정해 주세요.{' '}
+          <Button
+            type="button"
+            variant="outline"
+            size="medium"
+            onClick={() => setBaseOrder(latest)}
+          >
+            최신 정보 불러오기
+          </Button>
+        </p>
+      )
+    }
+    if (!confirmError) return undefined
     return (
-      <p role="alert" className={styles.saveError}>
-        다른 사용자가 이 주문을 수정했습니다. 최신 정보를 불러온 뒤 다시 수정해 주세요.{' '}
-        <Button type="button" variant="outline" size="medium" onClick={() => setBaseOrder(latest)}>
-          최신 정보 불러오기
-        </Button>
-      </p>
+      <div role="alert" className={styles.saveError}>
+        내용은 저장했지만 확정하지 못했습니다. {getPurchaseOrderErrorMessage(confirmError)}
+        {getErrorReasons(confirmError).length > 0 && (
+          <ul className={styles.reasons}>
+            {getErrorReasons(confirmError).map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     )
   }
 

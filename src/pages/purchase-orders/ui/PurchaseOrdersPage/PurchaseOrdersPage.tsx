@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { generatePath, useLocation, useNavigate } from 'react-router'
 import plusIcon from '@/shared/assets/icons/line/plus.svg'
@@ -6,7 +6,7 @@ import { ROUTES } from '@/shared/config'
 import { Button } from '@/shared/ui/button'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { purchaseOrdersQueryOptions } from '../../api/purchaseOrderQuery'
+import { purchaseOrderKeys, purchaseOrdersQueryOptions } from '../../api/purchaseOrderQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { isReversedRange } from '../../model/period'
 import { toPurchaseOrderListQuery } from '../../model/toPurchaseOrderListQuery'
@@ -35,7 +35,9 @@ export default function PurchaseOrdersPage() {
   // 시작일이 종료일보다 늦으면 조회하지 않음 (재고 변동 이력과 같음)
   const isRangeReversed = isReversedRange(params.from, params.to)
   const query = toPurchaseOrderListQuery(params)
-  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useQuery({
+  // 365일을 넘긴 기간은 시작일을 당겨 조회하고, 날짜 칸에도 당긴 날짜를 보여 줌 (재고 변동 이력과 같음)
+  const isClamped = !isRangeReversed && query.from !== params.from
+  const { data, isPending, isError, isFetching, isPlaceholderData } = useQuery({
     ...purchaseOrdersQueryOptions(query),
     enabled: !isRangeReversed,
   })
@@ -52,6 +54,14 @@ export default function PurchaseOrdersPage() {
   }, [isPageOutOfRange, lastPage, updateParams])
 
   const [confirmPoNumber, setConfirmPoNumber] = useState<string | null>(null)
+
+  // 새로고침: 목록과 상태별 건수를 함께 다시 받음 (건수는 별도 쿼리라 목록만 받으면 숫자가 남음)
+  // 기간이 거꾸로면 버튼이 막혀 있음 => 잘못된 기간으로 요청하지 않음
+  const queryClient = useQueryClient()
+  const refresh = () => {
+    if (isRangeReversed) return
+    void queryClient.refetchQueries({ queryKey: purchaseOrderKeys.all, type: 'active' })
+  }
 
   // 작성, 수정 화면에 지금 검색 조건을 넘김 => 저장하거나 취소하고 돌아오면 같은 목록
   const listState = { listSearch: location.search }
@@ -89,13 +99,19 @@ export default function PurchaseOrdersPage() {
           params={params}
           onChange={updateParams}
           onReset={resetParams}
-          onRefresh={() => refetch()}
+          shownFrom={query.from}
+          onRefresh={refresh}
           isRefreshing={isFetching}
           isRangeReversed={isRangeReversed}
         />
         {isRangeReversed && (
           <p role="alert" className={styles.rangeError}>
             시작일이 종료일보다 늦습니다. 기간을 다시 골라 주세요.
+          </p>
+        )}
+        {isClamped && (
+          <p role="status" className={styles.rangeNotice}>
+            조회 기간은 최대 365일입니다. 시작일을 {query.from}로 맞춰 조회했습니다.
           </p>
         )}
 

@@ -15,6 +15,7 @@ type Props = {
   value: PickedPart | null // 아직 안 골랐으면 null
   excludedSkus: string[] // 다른 줄에 이미 넣은 부품 => 목록에서 고를 수 없게
   onPick: (item: ItemOption) => void
+  disabled?: boolean // 저장 중 => 보낸 요청과 화면의 부품이 달라지지 않게
   'aria-label': string
   'aria-invalid'?: boolean
   'aria-describedby'?: string
@@ -27,6 +28,7 @@ export default function PartPicker({
   value,
   excludedSkus,
   onPick,
+  disabled = false,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedby,
@@ -42,12 +44,21 @@ export default function PartPicker({
   // 입력이 멈춘 뒤에만 물어봄 => 글자마다 요청하지 않음
   const trimmed = keyword.trim()
   useEffect(() => {
-    const timer = window.setTimeout(() => setSearchKeyword(trimmed), SEARCH_DELAY_MS)
+    // 검색어가 바뀌면 고르고 있던 줄도 풀어 줌 => 새 결과에 없는 줄을 Enter로 고르지 않게
+    const timer = window.setTimeout(() => {
+      setSearchKeyword(trimmed)
+      setActiveIndex(-1)
+    }, SEARCH_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [trimmed])
 
   const canSearch = searchKeyword.length >= SEARCH_MIN_LENGTH
-  const { data: items = [], isFetching } = useQuery({
+  const {
+    data: items = [],
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
     ...itemSearchQueryOptions(searchKeyword),
     enabled: isOpen && canSearch,
   })
@@ -90,7 +101,8 @@ export default function PartPicker({
     // Enter는 폼 제출 대신 목록에서 고름
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (isListShown && activeIndex >= 0) pick(items[activeIndex])
+      const item = items[activeIndex]
+      if (isListShown && item) pick(item)
     }
   }
 
@@ -100,6 +112,7 @@ export default function PartPicker({
         type="button"
         className={styles.picked}
         onClick={() => setIsSearching(true)}
+        disabled={disabled}
         aria-label={`${ariaLabel} ${value.itemName}, 다시 고르기`}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedby}
@@ -123,6 +136,7 @@ export default function PartPicker({
         onFocus={() => setIsOpen(true)}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
+        disabled={disabled}
         // 고른 부품을 바꾸려고 누른 경우 바로 입력할 수 있게
         autoFocus={!!value}
         maxLength={KEYWORD_MAX_LENGTH}
@@ -147,7 +161,16 @@ export default function PartPicker({
           // 누르는 순간 검색 칸 포커스가 빠져 목록이 닫히지 않게
           onMouseDown={(event) => event.preventDefault()}
         >
-          {items.length === 0 && (
+          {/* 조회 실패는 빈 결과와 다르게 안내하고 다시 찾을 수 있게 */}
+          {isError && !isFetching && (
+            <li className={styles.message}>
+              부품을 불러오지 못했습니다.{' '}
+              <button type="button" className={styles.retryButton} onClick={() => refetch()}>
+                다시 찾기
+              </button>
+            </li>
+          )}
+          {items.length === 0 && (!isError || isFetching) && (
             <li className={styles.message}>
               {isFetching ? '찾는 중' : '조건에 맞는 활성 부품이 없습니다.'}
             </li>

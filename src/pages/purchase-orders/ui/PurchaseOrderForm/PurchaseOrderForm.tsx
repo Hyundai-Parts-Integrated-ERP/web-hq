@@ -9,8 +9,8 @@ import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
 import { LeaveConfirmModal } from '@/shared/ui/modal'
-import { Select } from '@/shared/ui/select'
-import { Table, TableHeaderCell } from '@/shared/ui/table'
+import { Select, type SelectOption } from '@/shared/ui/select'
+import { TableHeaderCell } from '@/shared/ui/table'
 import { Textarea } from '@/shared/ui/textarea'
 import { hqWarehousesQueryOptions, vendorOptionsQueryOptions } from '../../api/purchaseOrderQuery'
 import { MAX_LINE_COUNT, MAX_QUANTITY, MEMO_MAX_LENGTH } from '../../model/constants'
@@ -97,12 +97,25 @@ export default function PurchaseOrderForm({
   const totalAmount = lines.reduce((sum, line) => sum + lineAmount(line), 0)
   const pickedSkus = lines.map((line) => line.sku).filter(Boolean)
 
-  const { data: vendors = [] } = useQuery(vendorOptionsQueryOptions(true))
-  const { data: warehouses = [] } = useQuery(hqWarehousesQueryOptions())
+  const vendorQuery = useQuery(vendorOptionsQueryOptions(true))
+  const warehouseQuery = useQuery(hqWarehousesQueryOptions())
+  const vendors = vendorQuery.data ?? []
+  const warehouses = warehouseQuery.data ?? []
+  // 목록을 못 받으면 빈 선택지 대신 안내 + 다시 불러오기
+  const isOptionsError = vendorQuery.isError || warehouseQuery.isError
+  const retryOptions = () => {
+    if (vendorQuery.isError) void vendorQuery.refetch()
+    if (warehouseQuery.isError) void warehouseQuery.refetch()
+  }
+  // 고를 수 없게 된 기존 값: 이름은 보이되 막아 둠 => 다른 값을 고른 뒤 다시 고를 수 없게
   const toOptions = (items: SelectFallback[], fallback?: SelectFallback) => {
-    const options = items.map((item) => ({ value: item.code, label: item.name }))
+    const options: SelectOption[] = items.map((item) => ({ value: item.code, label: item.name }))
     if (fallback && !items.some((item) => item.code === fallback.code)) {
-      options.unshift({ value: fallback.code, label: `${fallback.name} (선택 불가)` })
+      options.unshift({
+        value: fallback.code,
+        label: `${fallback.name} (선택 불가)`,
+        disabled: true,
+      })
     }
     return options
   }
@@ -253,6 +266,14 @@ export default function PurchaseOrderForm({
             }}
           />
         </fieldset>
+        {isOptionsError && (
+          <p role="alert" className={styles.linesError}>
+            공급사, 창고 목록을 불러오지 못했습니다.{' '}
+            <button type="button" className={styles.retryButton} onClick={retryOptions}>
+              다시 불러오기
+            </button>
+          </p>
+        )}
       </section>
 
       <section className={styles.section}>
@@ -274,7 +295,8 @@ export default function PurchaseOrderForm({
           </Button>
         </div>
 
-        <Table className={styles.linesTable}>
+        {/* 공통 Table은 가로 스크롤 틀이 있어 부품 검색 목록이 잘림 => 품목 표는 틀 없이 */}
+        <table className={styles.linesTable}>
           <thead>
             <tr>
               <TableHeaderCell>부품</TableHeaderCell>
@@ -300,6 +322,7 @@ export default function PurchaseOrderForm({
                       value={current.sku ? { sku: current.sku, itemName: current.itemName } : null}
                       excludedSkus={pickedSkus.filter((sku) => sku !== current.sku)}
                       onPick={(item) => pickPart(index, item)}
+                      disabled={isSaving}
                       aria-label={`${lineLabel} 부품`}
                       aria-invalid={!!lineErrors?.sku}
                       aria-describedby={lineErrors?.sku ? partErrorId : undefined}
@@ -362,7 +385,7 @@ export default function PurchaseOrderForm({
               )
             })}
           </tbody>
-        </Table>
+        </table>
 
         {errors.lines?.root && <p className={styles.linesError}>{errors.lines.root.message}</p>}
         {errors.lines?.message && <p className={styles.linesError}>{errors.lines.message}</p>}

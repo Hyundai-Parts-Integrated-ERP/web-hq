@@ -108,6 +108,10 @@ globalStyle(`${fields} textarea`, {
 
 // 품목 표: 부품, 삭제 칸만 폭을 정하고 단위, 수량, 단가, 금액은 남는 폭을 똑같이 나눔 (공통 표의 fixed)
 export const linesTable = style({
+  width: '100%',
+  borderCollapse: 'separate',
+  borderSpacing: 0,
+  tableLayout: 'fixed',
   fontVariantNumeric: 'tabular-nums',
 })
 
@@ -197,6 +201,17 @@ export const removeButton = style({
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&:disabled': { opacity: 0.4 },
   },
+})
+
+// 목록을 못 받았을 때 "다시 불러오기": 밑줄 글자 버튼
+export const retryButton = style({
+  ...typography.label,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: colors.main,
+  textDecoration: 'underline',
+  cursor: 'default',
 })
 
 // 품목이 하나도 없을 때 등 표 전체 오류

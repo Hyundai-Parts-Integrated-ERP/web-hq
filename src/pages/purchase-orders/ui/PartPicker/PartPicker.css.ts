@@ -28,6 +28,7 @@ export const picked = style({
     '&:hover:not(:disabled)': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
     '&[aria-invalid="true"]': { borderColor: colors.red },
+    '&:disabled': { opacity: 0.6 }, // 저장 중
   },
 })
 
@@ -58,6 +59,7 @@ export const input = style({
     '&::placeholder': { color: colors.text3 },
     '&:focus': { outline: 'none', borderColor: colors.main, background: colors.surface },
     '&[aria-invalid="true"]': { borderColor: colors.red },
+    '&:disabled': { opacity: 0.6 }, // 저장 중
   },
 })
 
@@ -103,6 +105,17 @@ export const optionMeta = style({
   marginLeft: 'auto',
   color: colors.text3,
   fontVariantNumeric: 'tabular-nums',
+})
+
+// 조회 실패 줄의 "다시 찾기": 밑줄 글자 버튼
+export const retryButton = style({
+  ...typography.label,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: colors.main,
+  textDecoration: 'underline',
+  cursor: 'default',
 })
 
 // 검색 결과가 없을 때, 불러오는 중일 때 한 줄

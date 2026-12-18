@@ -231,6 +231,13 @@ export const rangeError = style({
   color: colors.red,
 })
 
+// 365일을 넘겨 시작일을 당겼을 때 안내 (오류가 아니라 회색)
+export const rangeNotice = style({
+  ...typography.label,
+  margin: 0,
+  color: colors.text3,
+})
+
 // PO 번호: 진하게 (주문을 구분하는 값)
 export const poNumber = style({
   fontWeight: 600,

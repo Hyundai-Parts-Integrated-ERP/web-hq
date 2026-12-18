@@ -17,6 +17,7 @@ const ALL_VENDORS = '__ALL__'
 
 type Props = {
   params: PurchaseOrderSearchParams
+  shownFrom: string // 날짜 칸에 보이는 시작일 (365일을 넘으면 당긴 날짜)
   onChange: (changes: PurchaseOrderSearchChanges) => void
   onReset: () => void
   onRefresh: () => void
@@ -26,6 +27,7 @@ type Props = {
 
 export default function PurchaseOrderFilters({
   params,
+  shownFrom,
   onChange,
   onReset,
   onRefresh,
@@ -72,7 +74,7 @@ export default function PurchaseOrderFilters({
       <div className={styles.dateRange}>
         <DatePicker
           className={styles.dateInput}
-          value={params.from}
+          value={shownFrom}
           onChange={(from) => onChange({ from })}
           max={today()}
           aria-label="작성일 시작"
@@ -96,7 +98,7 @@ export default function PurchaseOrderFilters({
         type="button"
         className={styles.iconButton}
         onClick={onRefresh}
-        disabled={isRefreshing}
+        disabled={isRefreshing || isRangeReversed}
         aria-label="목록 새로고침"
       >
         <img src={refreshIcon} alt="" width={ICON_SIZE_PX} height={ICON_SIZE_PX} />
