@@ -243,6 +243,13 @@ export const more = style({
   },
 })
 
+// 조회, 읽음 처리 실패: 필터 아래 한 줄 빨간 글자
+export const error = style({
+  ...typography.label,
+  margin: `0 ${space.s16} ${space.s8}`,
+  color: colors.red,
+})
+
 // 불러오는 중, 불러오지 못함, 없음
 export const message = style({
   ...typography.label,

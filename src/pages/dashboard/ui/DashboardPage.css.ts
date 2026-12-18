@@ -229,7 +229,7 @@ export const tabs = style({
 })
 
 export const tab = style({
-  ...typography.bodyBold,
+  ...typography.bodyMedium, // 고르지 않은 탭은 보통 굵기 => 고른 탭만 굵게
   display: 'inline-flex',
   alignItems: 'center',
   gap: space.s4,
@@ -243,8 +243,8 @@ export const tab = style({
   cursor: 'default',
   selectors: {
     '&:hover': { color: colors.text2 },
-    // 고른 탭: 밑줄 대신 연한 회색 면 + 파란 글자 (마우스를 올린 것처럼 떠 보이게)
-    '&[data-state="active"]': { backgroundColor: colors.tile, color: colors.main },
+    // 고른 탭: 연한 회색 면 + 파란 굵은 글자 (면 대비가 낮아 색만이 아니라 굵기로도 구분)
+    '&[data-state="active"]': { backgroundColor: colors.tile, color: colors.main, fontWeight: 700 },
     // 마우스로 누른 탭은 브라우저 기본 테두리도 지움 (없으면 Esc 등 키를 누를 때 기본 테두리가 생김)
     '&[data-pointer-focus]': { outline: 'none' },
     '&:focus-visible:not([data-pointer-focus])': {

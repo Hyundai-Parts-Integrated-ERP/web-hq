@@ -60,14 +60,17 @@ type NotificationPages = InfiniteData<PageResponse<NotificationItem>, number>
 
 // 읽음, 모두 읽음: 누르자마자 목록의 파란 점과 종 위 숫자를 줄임 => 목록을 다시 받는 동안(페이지 수만큼 걸림) 남아 보이지 않게
 // 끝나면(실패 포함) 목록과 안 읽은 수를 서버 값으로 다시 받음
+// 늦게 끝난 이전 조회가 바꾼 값을 덮어쓰지 않게, 바꾸기 전에 진행 중인 알림 조회를 먼저 멈춤
 function useReadMutation<TVariables, TData>(
   mutationFn: (variables: TVariables) => Promise<TData>,
   isTarget: (notification: NotificationItem, variables: TVariables) => boolean,
+  isAll = false, // 모두 읽음: 불러온 개수와 상관없이 숫자를 0으로 (안 불러온 페이지의 안 읽음까지)
 ) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onMutate: (variables) => {
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({ queryKey: notificationKeys.all })
       let newlyRead = 0 // 이번에 읽음으로 바뀌는 수 => 종 위 숫자도 바로 줄임
       queryClient.setQueryData<NotificationPages>(notificationKeys.list(), (data) =>
         data
@@ -84,9 +87,10 @@ function useReadMutation<TVariables, TData>(
             }
           : data,
       )
-      queryClient.setQueryData<number>(notificationKeys.unreadCount(), (count) =>
-        count === undefined ? count : Math.max(count - newlyRead, 0),
-      )
+      queryClient.setQueryData<number>(notificationKeys.unreadCount(), (count) => {
+        if (count === undefined) return count
+        return isAll ? 0 : Math.max(count - newlyRead, 0)
+      })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: notificationKeys.all }),
   })
@@ -95,4 +99,4 @@ function useReadMutation<TVariables, TData>(
 export const useReadNotification = () =>
   useReadMutation(readNotification, (notification, id: number) => notification.id === id)
 
-export const useReadAllNotifications = () => useReadMutation(readAllNotifications, () => true)
+export const useReadAllNotifications = () => useReadMutation(readAllNotifications, () => true, true)
