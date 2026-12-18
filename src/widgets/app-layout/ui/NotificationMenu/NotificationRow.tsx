@@ -2,6 +2,7 @@ import { DropdownMenu } from 'radix-ui'
 import {
   formatNotificationTime,
   getNotificationIcon,
+  isUrgent,
   PRIORITY_LABEL,
   type NotificationItem,
 } from '../../model/notification'
@@ -15,10 +16,11 @@ type Props = {
 }
 
 // 알림 한 줄: 왼쪽 종류 아이콘 | 제목(중요도) + 시각, 아래 내용 두 줄까지
-// 안 읽음은 굵은 제목 + 파란 점, 읽음은 흐린 글자
+// 안 읽음은 굵은 제목 + 파란 점, 읽음은 흐린 글자 / 긴급은 빨간 제목 + 주의 아이콘
 export default function NotificationRow({ notification, onSelect }: Props) {
   const { title, body, priority, read, createdAt } = notification
   const priorityLabel = PRIORITY_LABEL[priority]
+  const urgent = isUrgent(notification)
   return (
     <DropdownMenu.Item
       className={read ? `${styles.item} ${styles.itemRead}` : styles.item}
@@ -34,7 +36,9 @@ export default function NotificationRow({ notification, onSelect }: Props) {
       </span>
       <span className={styles.text}>
         <span className={styles.itemHeader}>
-          <span className={styles.itemTitle}>
+          <span className={urgent ? `${styles.itemTitle} ${styles.urgentTitle}` : styles.itemTitle}>
+            {/* 글자 "긴급"은 보이지 않게 두고 화면 읽기 프로그램만 읽음 (색으로만 알리지 않게) */}
+            {urgent && <span className={styles.srOnly}>긴급 </span>}
             {priorityLabel && <span className={styles.priority}>{priorityLabel}</span>}
             {title}
           </span>

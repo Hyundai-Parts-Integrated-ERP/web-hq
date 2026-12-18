@@ -37,11 +37,15 @@ export type NotificationItem = {
   createdAt: string
 }
 
-// 중요도 표시: 일반은 표시 없음
+// 중요도 표시: 중요는 제목 앞 글자, 긴급은 글자 대신 빨간 제목 + 긴급 아이콘, 일반은 표시 없음
 export const PRIORITY_LABEL: Partial<Record<NotificationPriority, string>> = {
   HIGH: '중요',
-  URGENT: '긴급',
 }
+
+export const isUrgent = ({ priority }: NotificationItem) => priority === 'URGENT'
+
+// 긴급 알림 아이콘: 종류와 상관없이 주의 아이콘 (안 읽음 코랄, 읽음 회색)
+const URGENT_ICON = { unread: warningCoralIcon, read: warningGrayIcon }
 
 // 종류별 아이콘: 안 읽음은 파랑, 읽음은 회색 (사이드바 메뉴 아이콘과 같은 쌍)
 // 수량 차이 입고는 확인이 필요한 일이라 주의 아이콘
@@ -53,8 +57,10 @@ const ICONS: Record<NotificationType, { unread: string; read: string }> = {
   STOCK_LOW: { unread: boxBlueIcon, read: boxGrayIcon },
 }
 
-export const getNotificationIcon = ({ type, read }: NotificationItem) =>
-  read ? ICONS[type].read : ICONS[type].unread
+export function getNotificationIcon(notification: NotificationItem) {
+  const icons = isUrgent(notification) ? URGENT_ICON : ICONS[notification.type]
+  return notification.read ? icons.read : icons.unread
+}
 
 const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
