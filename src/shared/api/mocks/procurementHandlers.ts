@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { ENDPOINTS } from '../endpoints'
-import { findWarehouse } from './inventoryHandlers'
+import { findWarehouse, receivePurchaseOrderStock } from './inventoryHandlers'
 import { findItem } from './itemHandlers'
 import {
   errorResponse,
@@ -64,6 +64,7 @@ type MockPurchaseOrder = {
   receivedDate: string | null
   receivedBy: string | null
   receivedAt: string | null
+  receiveNote: string | null
   canceledBy: string | null
   canceledAt: string | null
   cancelReason: string | null
@@ -256,6 +257,7 @@ const purchaseOrders: MockPurchaseOrder[] = PURCHASE_ORDER_SEED.map(
       receivedDate: isReceived ? expectedDate : null,
       receivedBy: isReceived ? 'HQ002' : null,
       receivedAt: isReceived ? dayjs(expectedDate).format() : null,
+      receiveNote: isReceived ? '외관 이상 없음' : null,
       canceledBy: isCanceled ? 'HQ001' : null,
       canceledAt: isCanceled ? createdAt : null,
       cancelReason: isCanceled ? '공급사 재고 부족' : null,
@@ -338,6 +340,7 @@ const changeVendorActiveSchema = z.object({ active: z.boolean(), version: z.numb
 const PERIOD_MAX_DAYS = 365 // 작성일 기간 최대 (시작일, 종료일 포함)
 const IDEMPOTENCY_KEY_MAX_LENGTH = 100
 const MEMO_MAX_LENGTH = 500
+const CANCEL_REASON_MAX_LENGTH = 255
 
 const PURCHASE_ORDER_SORTABLE_FIELDS = [
   'createdAt',
@@ -391,7 +394,6 @@ const toPurchaseOrderSummary = (order: MockPurchaseOrder) => ({
 const toPurchaseOrderDetail = (order: MockPurchaseOrder) => ({
   ...order,
   ...toPurchaseOrderSummary(order),
-  receiveNote: null,
   lines: order.lines.map((line) => ({
     ...line,
     itemName: findItem(line.sku)?.name ?? line.sku,
@@ -432,6 +434,17 @@ const createPurchaseOrderSchema = z.object({
 })
 const updatePurchaseOrderSchema = z.object({ ...purchaseOrderShape, version: z.number().int() })
 const versionSchema = z.object({ version: z.number().int() })
+// 서버 ReceivePurchaseOrderRequest, CancelPurchaseOrderRequest
+const receiveSchema = z.object({
+  receivedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  memo: z.string().max(MEMO_MAX_LENGTH).nullable().optional(),
+  lines: z.array(z.object({ lineNo: z.number().int(), quantity: z.number().int() })).min(1),
+  version: z.number().int(),
+})
+const cancelSchema = z.object({
+  reason: z.string().trim().min(1).max(CANCEL_REASON_MAX_LENGTH),
+  version: z.number().int(),
+})
 
 // 공급사 활성, 권역 창고 활성, 부품 중복, 부품 활성 확인 (서버와 같은 순서)
 function checkPurchaseOrderRequest(
@@ -665,6 +678,7 @@ export const procurementHandlers = [
       receivedDate: null,
       receivedBy: null,
       receivedAt: null,
+      receiveNote: null,
       canceledBy: null,
       canceledAt: null,
       cancelReason: null,
@@ -754,6 +768,84 @@ export const procurementHandlers = [
     order.status = 'CONFIRMED'
     order.confirmedBy = user.employeeNumber
     order.confirmedAt = now
+    order.updatedAt = now
+    order.version += 1
+    return HttpResponse.json(toPurchaseOrderDetail(order))
+  }),
+
+  // 구매 주문 입고: 입고 대기만, 모든 줄을 남은 수량 그대로 (전량 입고), 입고 일자는 오늘까지
+  // 입고 창고 재고가 늘어나고 재고 변동 이력에 PO 번호로 남음
+  http.post(ENDPOINTS.purchaseOrder.receive(':poNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    const error = checkRole(request, VIEWER_ROLES)
+    if (error || !user) return error ?? unauthorized()
+
+    const parsed = receiveSchema.safeParse(await readJson(request))
+    if (!parsed.success) return validationError()
+    const order = findPurchaseOrder(String(params.poNumber))
+    if (!order) return purchaseOrderNotFound()
+    if (order.status !== 'CONFIRMED') return invalidStatusTransition()
+    if (parsed.data.version !== order.version) return concurrentModification()
+    if (dayjs(parsed.data.receivedDate).isAfter(dayjs(), 'day')) return validationError()
+
+    const sent = new Map(parsed.data.lines.map((line) => [line.lineNo, line.quantity]))
+    const isFullReceipt =
+      sent.size === parsed.data.lines.length &&
+      sent.size === order.lines.length &&
+      order.lines.every((line) => sent.get(line.lineNo) === line.quantity - line.receivedQuantity)
+    if (!isFullReceipt) {
+      return errorResponse(400, 'PARTIAL_RECEIPT_NOT_SUPPORTED', '전량 입고만 지원합니다.')
+    }
+    const warehouse = findWarehouse(order.warehouseCode)
+    if (!warehouse?.active) return errorResponse(422, 'INACTIVE_WAREHOUSE', '비활성 창고입니다.')
+
+    const now = dayjs().format()
+    const memo = parsed.data.memo?.trim() || null
+    receivePurchaseOrderStock({
+      poNumber: order.poNumber,
+      warehouseCode: order.warehouseCode,
+      lines: order.lines.map((line) => ({
+        sku: line.sku,
+        quantity: line.quantity - line.receivedQuantity,
+      })),
+      performedBy: user.employeeNumber,
+      memo,
+    })
+    order.status = 'RECEIVED'
+    order.receivedDate = parsed.data.receivedDate
+    order.receivedBy = user.employeeNumber
+    order.receivedAt = now
+    order.receiveNote = memo
+    order.lines = order.lines.map((line) => ({
+      ...line,
+      receivedQuantity: line.quantity,
+      updatedAt: now,
+    }))
+    order.updatedAt = now
+    order.version += 1
+    return HttpResponse.json(toPurchaseOrderDetail(order))
+  }),
+
+  // 구매 주문 취소: ADMIN, HQ_MANAGER만, 작성 중과 입고 대기만, 사유 필수
+  http.post(ENDPOINTS.purchaseOrder.cancel(':poNumber'), async ({ request, params }) => {
+    await delay(MOCK_DELAY_MS)
+    const user = findUserByAccessToken(request)
+    const error = checkRole(request, MANAGER_ROLES)
+    if (error || !user) return error ?? unauthorized()
+
+    const parsed = cancelSchema.safeParse(await readJson(request))
+    if (!parsed.success) return validationError()
+    const order = findPurchaseOrder(String(params.poNumber))
+    if (!order) return purchaseOrderNotFound()
+    if (order.status !== 'DRAFT' && order.status !== 'CONFIRMED') return invalidStatusTransition()
+    if (parsed.data.version !== order.version) return concurrentModification()
+
+    const now = dayjs().format()
+    order.status = 'CANCELED'
+    order.canceledBy = user.employeeNumber
+    order.canceledAt = now
+    order.cancelReason = parsed.data.reason.trim()
     order.updatedAt = now
     order.version += 1
     return HttpResponse.json(toPurchaseOrderDetail(order))

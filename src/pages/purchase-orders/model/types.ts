@@ -41,6 +41,13 @@ export type PurchaseOrder = {
   createdAt: string
   confirmedBy: string | null
   confirmedAt: string | null
+  receivedDate: string | null // 물건이 도착한 날 (입고할 때 고름, YYYY-MM-DD)
+  receivedBy: string | null
+  receivedAt: string | null // 입고 처리한 시각 (서버 시각)
+  receiveNote: string | null // 입고할 때 보낸 memo
+  canceledBy: string | null
+  canceledAt: string | null
+  cancelReason: string | null
   totalAmount: number
   lines: PurchaseOrderLine[]
   updatedAt: string
