@@ -5,6 +5,7 @@ import { getResetPasswordErrorMessage } from '../model/errorMessage'
 import type { AdminUserSummary } from '../model/types'
 import { useResetUserPassword } from '../model/useResetUserPassword'
 import TemporaryPassword from './TemporaryPassword/TemporaryPassword'
+import { resultContent } from './TemporaryPassword/TemporaryPassword.css'
 // 확인 모달 공통 모양(가운데 정렬, X 버튼, 버튼 줄)은 정지 모달과 같이 씀
 
 const CLOSE_ICON_SIZE_PX = 18
@@ -40,7 +41,8 @@ export default function ResetPasswordModal({ user, onClose }: Props) {
       onOpenChange={handleOpenChange}
       title={title}
       description={description}
-      className={modalStyles.content}
+      // 발급 뒤에는 왼쪽 정렬 결과 화면 (확인 단계는 가운데 정렬 확인 모달)
+      className={data ? `${modalStyles.content} ${resultContent}` : modalStyles.content}
     >
       <ModalClose asChild>
         <button

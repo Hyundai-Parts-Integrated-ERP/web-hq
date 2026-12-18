@@ -3,6 +3,7 @@ import { handlers } from './handlers'
 import { inventoryHandlers } from './inventoryHandlers'
 import { itemHandlers } from './itemHandlers'
 import { procurementHandlers } from './procurementHandlers'
+import { notificationHandlers } from './notificationHandlers'
 import { salesHandlers } from './salesHandlers'
 
 export const worker = setupWorker(
@@ -11,4 +12,5 @@ export const worker = setupWorker(
   ...inventoryHandlers,
   ...procurementHandlers,
   ...salesHandlers,
+  ...notificationHandlers,
 )

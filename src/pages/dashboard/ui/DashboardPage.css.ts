@@ -225,7 +225,7 @@ export const chartPanel = style({
 // 회색 바탕선 없이 고른 탭에만 파란 밑줄 (기간 탭, 할 일 탭 공통)
 export const tabs = style({
   display: 'flex',
-  gap: space.s24,
+  gap: space.s4,
 })
 
 export const tab = style({
@@ -233,9 +233,9 @@ export const tab = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: space.s4,
-  padding: `${space.s4} 0 ${space.s8}`,
+  padding: `${space.s8} ${space.s12}`,
   border: 'none',
-  borderBottom: '2px solid transparent',
+  borderRadius: radius.r8,
   background: 'none',
   color: colors.text3,
   whiteSpace: 'nowrap',
@@ -243,7 +243,8 @@ export const tab = style({
   cursor: 'default',
   selectors: {
     '&:hover': { color: colors.text2 },
-    '&[data-state="active"]': { color: colors.main, borderBottomColor: colors.main },
+    // 고른 탭: 밑줄 대신 연한 회색 면 + 파란 글자 (마우스를 올린 것처럼 떠 보이게)
+    '&[data-state="active"]': { backgroundColor: colors.tile, color: colors.main },
     // 마우스로 누른 탭은 브라우저 기본 테두리도 지움 (없으면 Esc 등 키를 누를 때 기본 테두리가 생김)
     '&[data-pointer-focus]': { outline: 'none' },
     '&:focus-visible:not([data-pointer-focus])': {

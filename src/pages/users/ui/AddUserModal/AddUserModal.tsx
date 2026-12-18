@@ -26,6 +26,9 @@ import {
 } from '../../model/selectOptions'
 import * as styles from './AddUserModal.css'
 import TemporaryPassword from '../TemporaryPassword/TemporaryPassword'
+import RoleCards from './RoleCards'
+import * as fieldStyles from '@/shared/ui/field/Field.css'
+import { resultContent } from '../TemporaryPassword/TemporaryPassword.css'
 
 const CLOSE_ICON_SIZE_PX = 18
 
@@ -85,7 +88,7 @@ export default function AddUserModal({ onClose }: Props) {
         onOpenChange={handleOpenChange}
         title="사용자를 등록했습니다."
         description={`${data.name}(${data.employeeNumber}) 님의 임시 비밀번호입니다.\n이 창을 닫으면 다시 볼 수 없습니다.`}
-        className={modalStyles.content}
+        className={`${modalStyles.content} ${resultContent}`}
       >
         <CloseButton />
         <TemporaryPassword password={data.temporaryPassword} onClose={onClose} />
@@ -259,24 +262,16 @@ function AddUserForm({ form, onSubmit, onCancel, isPending, error }: AddUserForm
           )}
         />
         <Controller
-          name="role"
+          name="position"
           control={control}
-          render={({ field, fieldState }) => (
-            <Field
-              label="역할"
-              htmlFor={FIELD_ID.role}
-              error={fieldState.error?.message}
-              isRequired
-            >
+          render={({ field }) => (
+            <Field label="직급" htmlFor={FIELD_ID.position}>
               <Select
-                id={FIELD_ID.role}
+                id={FIELD_ID.position}
                 value={field.value ?? ''}
                 onValueChange={field.onChange}
-                options={roleOptions}
-                placeholder="역할 선택"
-                disabled={roleOptions.length === 0}
-                aria-invalid={!!fieldState.error}
-                aria-describedby={fieldState.error ? getFieldMessageId(FIELD_ID.role) : undefined}
+                options={POSITION_SELECT_OPTIONS}
+                placeholder="직급 선택"
                 className={styles.select}
               />
             </Field>
@@ -284,20 +279,33 @@ function AddUserForm({ form, onSubmit, onCancel, isPending, error }: AddUserForm
         />
       </div>
 
+      {/* 역할: 소속을 고르면 그 소속의 역할 카드가 켜짐 */}
       <Controller
-        name="position"
+        name="role"
         control={control}
-        render={({ field }) => (
-          <Field label="직급" htmlFor={FIELD_ID.position}>
-            <Select
-              id={FIELD_ID.position}
-              value={field.value ?? ''}
-              onValueChange={field.onChange}
-              options={POSITION_SELECT_OPTIONS}
-              placeholder="직급 선택"
-              className={styles.select}
+        render={({ field, fieldState }) => (
+          <div className={styles.roleField}>
+            <span id={`${FIELD_ID.role}-label`} className={fieldStyles.label}>
+              역할
+              <span className={fieldStyles.required} aria-hidden>
+                *
+              </span>
+            </span>
+            <RoleCards
+              id={FIELD_ID.role}
+              labelledBy={`${FIELD_ID.role}-label`}
+              value={field.value}
+              onChange={field.onChange}
+              options={roleOptions}
+              isInvalid={!!fieldState.error}
+              describedBy={fieldState.error ? getFieldMessageId(FIELD_ID.role) : undefined}
             />
-          </Field>
+            {fieldState.error && (
+              <p id={getFieldMessageId(FIELD_ID.role)} className={styles.roleError}>
+                {fieldState.error.message}
+              </p>
+            )}
+          </div>
         )}
       />
 

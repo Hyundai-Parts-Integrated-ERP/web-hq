@@ -1,0 +1,85 @@
+import dayjs from 'dayjs'
+import { generatePath } from 'react-router'
+import type { Role } from '@/entities/session'
+import boxBlueIcon from '@/shared/assets/icons/tone/box-blue.svg'
+import boxGrayIcon from '@/shared/assets/icons/tone/box-gray.svg'
+import cartBlueIcon from '@/shared/assets/icons/tone/cart-blue.svg'
+import cartGrayIcon from '@/shared/assets/icons/tone/cart-gray.svg'
+import clipboardBlueIcon from '@/shared/assets/icons/tone/clipboard-blue.svg'
+import clipboardGrayIcon from '@/shared/assets/icons/tone/clipboard-gray.svg'
+import warningCoralIcon from '@/shared/assets/icons/tone/warning-coral.svg'
+import warningGrayIcon from '@/shared/assets/icons/tone/warning-gray.svg'
+import { ROUTES } from '@/shared/config'
+
+export type NotificationType =
+  | 'PO_APPROVED' // 구매 주문 확정
+  | 'SO_SHIPPED' // 지점 발주 승인 (서버 이름은 출고)
+  | 'STOCK_LOW' // 재고 부족
+  | 'SO_REQUESTED' // 지점 발주 요청
+  | 'SO_RECEIVED_WITH_DISCREPANCY' // 지점이 승인 수량과 다르게 받음
+
+export type NotificationPriority = 'NORMAL' | 'HIGH' | 'URGENT'
+export type NotificationSourceType = 'PO' | 'SALES_ORDER' | 'STOCK'
+
+// 서버 NotificationItem: 제목, 내용은 서버가 만들어 줌 => 화면은 그대로 보여줌
+export type NotificationItem = {
+  id: number
+  type: NotificationType
+  priority: NotificationPriority
+  title: string
+  body: string
+  sourceType: NotificationSourceType
+  sourceNo: string | null // 이전 알림에는 없을 수 있음 => 이동 없이 읽음만
+  sourceId: number | null
+  channels: string[]
+  read: boolean
+  readAt: string | null
+  createdAt: string
+}
+
+// 중요도 표시: 일반은 표시 없음
+export const PRIORITY_LABEL: Partial<Record<NotificationPriority, string>> = {
+  HIGH: '중요',
+  URGENT: '긴급',
+}
+
+// 종류별 아이콘: 안 읽음은 파랑, 읽음은 회색 (사이드바 메뉴 아이콘과 같은 쌍)
+// 수량 차이 입고는 확인이 필요한 일이라 주의 아이콘
+const ICONS: Record<NotificationType, { unread: string; read: string }> = {
+  PO_APPROVED: { unread: cartBlueIcon, read: cartGrayIcon },
+  SO_SHIPPED: { unread: clipboardBlueIcon, read: clipboardGrayIcon },
+  SO_REQUESTED: { unread: clipboardBlueIcon, read: clipboardGrayIcon },
+  SO_RECEIVED_WITH_DISCREPANCY: { unread: warningCoralIcon, read: warningGrayIcon },
+  STOCK_LOW: { unread: boxBlueIcon, read: boxGrayIcon },
+}
+
+export const getNotificationIcon = ({ type, read }: NotificationItem) =>
+  read ? ICONS[type].read : ICONS[type].unread
+
+const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
+
+// 알림을 누르면 갈 화면: 구매 주문, 지점 발주 상세는 본사만 들어갈 수 있음 => 지점 계정은 읽음만
+// 번호가 없는 이전 알림도 읽음만 (undefined)
+export function getNotificationLink(
+  { sourceType, sourceNo }: NotificationItem,
+  role: Role | undefined,
+) {
+  const isHq = !!role && HQ_ROLES.includes(role)
+  if (sourceType === 'STOCK') return ROUTES.inventory
+  if (!sourceNo || !isHq) return undefined
+  if (sourceType === 'PO') return generatePath(ROUTES.purchaseOrderDetail, { poNumber: sourceNo })
+  return generatePath(ROUTES.branchOrderDetail, { soNumber: sourceNo })
+}
+
+const MINUTE = 60
+const HOUR = 60 * MINUTE
+
+// 알림 시각: 방금 / N분 전 / N시간 전 / 어제 / 12-15 (오래된 건 날짜)
+export function formatNotificationTime(createdAt: string) {
+  const seconds = dayjs().diff(dayjs(createdAt), 'second')
+  if (seconds < MINUTE) return '방금'
+  if (seconds < HOUR) return `${Math.floor(seconds / MINUTE)}분 전`
+  if (dayjs(createdAt).isSame(dayjs(), 'day')) return `${Math.floor(seconds / HOUR)}시간 전`
+  if (dayjs(createdAt).isSame(dayjs().subtract(1, 'day'), 'day')) return '어제'
+  return dayjs(createdAt).format('MM-DD')
+}
