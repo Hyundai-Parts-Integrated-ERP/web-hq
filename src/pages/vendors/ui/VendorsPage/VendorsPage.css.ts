@@ -136,7 +136,7 @@ export const toolbarActions = style({
 export const toolbarError = style({
   ...typography.label,
   margin: 0,
-  color: colors.coral,
+  color: colors.red,
 })
 
 // "공급사 6"

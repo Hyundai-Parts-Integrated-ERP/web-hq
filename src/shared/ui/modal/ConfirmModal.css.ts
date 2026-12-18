@@ -30,7 +30,7 @@ export const actions = style({
 export const error = style({
   ...typography.label,
   margin: 0,
-  color: colors.coral,
+  color: colors.red,
 })
 // 오른쪽 위 X 닫기 버튼 (모달 상자가 기준 => absolute)
 export const closeButton = style({

@@ -27,7 +27,7 @@ export const picked = style({
   selectors: {
     '&:hover:not(:disabled)': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
   },
 })
 
@@ -57,7 +57,7 @@ export const input = style({
   selectors: {
     '&::placeholder': { color: colors.text3 },
     '&:focus': { outline: 'none', borderColor: colors.main, background: colors.surface },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
   },
 })
 

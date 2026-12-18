@@ -9,7 +9,7 @@ const ROW_GAP_PX = 6 // 날짜 줄 사이를 넉넉히 => 세로로 덜 빽빽�
 const NAV_BUTTON_SIZE_PX = 28
 const PANEL_Z_INDEX = 200 // Select 목록과 같음 => 모달 안에서 열어도 위에
 
-// 날짜 칸: 공통 Select와 같은 채움형 (회색 면, 열리면 한 단계 진하게, 오류일 때만 코랄 테두리)
+// 날짜 칸: 공통 Select와 같은 채움형 (회색 면, 열리면 한 단계 진하게, 오류일 때만 빨강 테두리)
 export const trigger = style({
   ...typography.body,
   display: 'inline-flex',
@@ -28,7 +28,7 @@ export const trigger = style({
   selectors: {
     '&:hover:not(:disabled), &[data-state="open"]': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
 })

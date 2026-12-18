@@ -224,11 +224,11 @@ export const dateInput = style({
   },
 })
 
-// 필터 줄 아래 한 줄: 기간 오류(코랄)
+// 필터 줄 아래 한 줄: 기간 오류(빨강)
 export const rangeError = style({
   ...typography.label,
   margin: `-${space.s8} 0 0`, // 필터 줄 바로 아래 붙게
-  color: colors.coral,
+  color: colors.red,
 })
 
 // PO 번호: 진하게 (주문을 구분하는 값)

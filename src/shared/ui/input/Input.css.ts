@@ -12,7 +12,7 @@ export const input = style({
   width: '100%',
   height: 48,
   padding: `0 ${space.s16}`,
-  // 채움형: 테두리 없이 연한 회색 면 => 마우스를 올리거나 누르면 면만 한 단계 진하게, 오류일 때만 코랄 테두리
+  // 채움형: 테두리 없이 연한 회색 면 => 마우스를 올리거나 누르면 면만 한 단계 진하게, 오류일 때만 빨강 테두리
   border: '1px solid transparent',
   borderRadius: radius.r8,
   backgroundColor: colors.tile,
@@ -20,7 +20,7 @@ export const input = style({
   selectors: {
     '&::placeholder': { color: colors.text3 },
     '&:hover:not(:disabled), &:focus': { outline: 'none', backgroundColor: colors.secondary },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled },
 
     //비밀번호 보기 버튼과 글자가 겹치지 않도록 설정

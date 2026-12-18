@@ -72,5 +72,5 @@ export const error = style({
   margin: 0,
   marginRight: 'auto', // 아래 버튼 줄에서 왼쪽 끝에 위치
   alignSelf: 'center',
-  color: colors.coral,
+  color: colors.red,
 })

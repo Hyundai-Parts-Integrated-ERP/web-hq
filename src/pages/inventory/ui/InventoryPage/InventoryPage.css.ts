@@ -137,7 +137,7 @@ export const toolbarActions = style({
 export const toolbarError = style({
   ...typography.label,
   margin: 0,
-  color: colors.coral,
+  color: colors.red,
 })
 
 // 상태 탭: 글자 + 숫자, 고른 탭만 글자 폭만큼 파랑 밑줄 + 파랑 글자

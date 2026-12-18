@@ -135,7 +135,7 @@ export const toolbarActions = style({
 export const toolbarError = style({
   ...typography.label,
   margin: 0,
-  color: colors.coral,
+  color: colors.red,
 })
 
 // "사용자 12"

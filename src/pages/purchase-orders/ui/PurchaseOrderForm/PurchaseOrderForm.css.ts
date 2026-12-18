@@ -166,7 +166,7 @@ export const quantityInput = style({
   textAlign: 'center',
   selectors: {
     '&:focus': { outline: 'none', borderColor: colors.main, background: colors.surface },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled },
   },
 })
@@ -175,7 +175,7 @@ export const quantityInput = style({
 export const lineError = style({
   ...typography.caption,
   margin: `${space.s4} 0 0`,
-  color: colors.coral,
+  color: colors.red,
   textAlign: 'left',
   whiteSpace: 'normal',
 })
@@ -203,7 +203,7 @@ export const removeButton = style({
 export const linesError = style({
   ...typography.label,
   margin: 0,
-  color: colors.coral,
+  color: colors.red,
 })
 
 // 총 금액: 오른쪽 아래 크게
@@ -238,7 +238,7 @@ export const footer = style({
 export const saveError = style({
   ...typography.label,
   margin: '0 auto 0 0',
-  color: colors.coral,
+  color: colors.red,
 })
 
 export const reasons = style({

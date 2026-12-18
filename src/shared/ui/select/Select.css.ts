@@ -15,7 +15,7 @@ export const trigger = style({
   minWidth: TRIGGER_MIN_WIDTH_PX,
   height: TRIGGER_HEIGHT_PX,
   padding: `0 ${space.s12}`,
-  // 채움형 (Input과 같음): 테두리 없이 회색 면, 오류일 때만 코랄 테두리
+  // 채움형 (Input과 같음): 테두리 없이 회색 면, 오류일 때만 빨강 테두리
   border: '1px solid transparent',
   borderRadius: radius.r8,
   background: colors.tile,
@@ -27,7 +27,7 @@ export const trigger = style({
       background: colors.secondary,
     },
     '&[data-placeholder]': { color: colors.text3 },
-    '&[aria-invalid="true"]': { borderColor: colors.coral },
+    '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled, cursor: 'not-allowed' },
   },
 })
