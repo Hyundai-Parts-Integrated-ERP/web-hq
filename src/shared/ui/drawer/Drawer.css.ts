@@ -1,4 +1,12 @@
 import { style } from '@vanilla-extract/css'
+import {
+  drawerIn,
+  drawerOut,
+  fadeIn,
+  fadeOut,
+  noMotion,
+  openCloseSelectors,
+} from '@/shared/styles/motion.css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const DRAWER_WIDTH_PX = 520
@@ -15,6 +23,8 @@ export const overlay = style({
   inset: 0,
   backgroundColor: OVERLAY_COLOR,
   zIndex: OVERLAY_Z_INDEX,
+  selectors: openCloseSelectors(fadeIn, fadeOut), // 배경은 흐려지기만
+  ...noMotion,
 })
 
 // 화면 오른쪽에 붙어서 화면 높이만큼 채움 => 머리, 본문(스크롤), 아래 버튼 줄 순서
@@ -32,7 +42,9 @@ export const content = style({
   boxShadow: DRAWER_SHADOW,
   selectors: {
     '&:focus': { outline: 'none' },
+    ...openCloseSelectors(drawerIn, drawerOut),
   },
+  ...noMotion,
 })
 
 export const header = style({

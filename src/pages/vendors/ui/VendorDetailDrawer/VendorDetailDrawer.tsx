@@ -61,7 +61,7 @@ export default function VendorDetailDrawer({ code, onClose, onEdit, onActiveActi
         <InfoItem label="공급사 코드" value={vendor.code} />
         <InfoItem label="담당자" value={vendor.contactPerson} />
         <InfoItem label="연락처" value={vendor.phone} />
-        <InfoItem label="주소" value={vendor.address} isWide />
+        <InfoItem label="주소" value={vendor.address} />
       </dl>
 
       <PurchaseOrderSection code={vendor.code} />
@@ -72,15 +72,14 @@ export default function VendorDetailDrawer({ code, onClose, onEdit, onActiveActi
 type InfoItemProps = {
   label: string
   value: string | null
-  isWide?: boolean // 긴 값(주소)은 두 칸 전체
 }
 
-function InfoItem({ label, value, isWide = false }: InfoItemProps) {
+function InfoItem({ label, value }: InfoItemProps) {
   return (
-    <div className={isWide ? `${styles.infoItem} ${styles.infoItemWide}` : styles.infoItem}>
+    <>
       <dt className={styles.infoLabel}>{label}</dt>
       <dd className={styles.infoValue}>{value || '-'}</dd>
-    </div>
+    </>
   )
 }
 

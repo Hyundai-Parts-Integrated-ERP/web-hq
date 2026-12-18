@@ -31,6 +31,7 @@ type Props = {
   'aria-invalid'?: boolean
   placeholder?: string // 고르기 전에 칸에 보이는 글자
   className?: string // 날짜 칸 크기 (필터 줄 등)
+  isAlwaysBelow?: boolean // 아래 공간이 좁아도 위로 뒤집지 않고 항상 칸 아래에 열림 (모달 안 등)
 }
 
 // 날짜 고르기: 브라우저 기본 달력 대신 우리 모양 (기본 달력은 브라우저, 언어마다 모양과 형식이 달라짐)
@@ -45,6 +46,7 @@ export default function DatePicker({
   'aria-invalid': ariaInvalid,
   placeholder,
   className,
+  isAlwaysBelow = false,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -68,8 +70,10 @@ export default function DatePicker({
         <Popover.Content
           ref={panelRef}
           className={styles.panel}
+          side="bottom"
           align="start"
           sideOffset={SIDE_OFFSET_PX}
+          avoidCollisions={!isAlwaysBelow}
           aria-label={ariaLabel}
           // 열리면 "이전 달" 대신 지금 고른 날에 포커스 => 바로 방향키로 옮길 수 있게
           onOpenAutoFocus={(event) => {

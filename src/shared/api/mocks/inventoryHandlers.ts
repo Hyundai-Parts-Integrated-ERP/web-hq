@@ -449,6 +449,54 @@ const changeWarehouseActiveSchema = z.object({
 const concurrentModification = () =>
   errorResponse(409, 'CONCURRENT_MODIFICATION', '다른 사용자가 먼저 수정했습니다.')
 
+// 구매 주문 입고: 입고 창고 재고를 늘리고 변동 이력(입고, PO 번호)을 남김 (procurementHandlers에서 부름)
+// 서버는 PO 번호로 한 번만 반영함 => 이미 반영한 PO는 다시 늘리지 않음
+// (예시 이력에도 PO 번호가 있어 이력으로 판단하지 않고 따로 기억함)
+const receivedPurchaseOrders = new Set<string>()
+
+export function receivePurchaseOrderStock(receipt: {
+  poNumber: string
+  warehouseCode: string
+  lines: { sku: string; quantity: number }[]
+  receivedDate: string // 물건이 실제 도착한 날 (YYYY-MM-DD)
+  performedBy: string
+  memo: string | null
+}) {
+  if (receivedPurchaseOrders.has(receipt.poNumber)) return
+  receivedPurchaseOrders.add(receipt.poNumber)
+  // 발생 시각(occurredAt)은 입고 일자, 기록 시각(recordedAt)은 처리한 지금
+  // => 지난 날짜로 입고해도 재고 이력을 그 날짜로 조회하면 나옴 (오늘 입고는 지금 시각)
+  const recordedAt = now()
+  const receivedDay = dayjs(receipt.receivedDate)
+  const occurredAt = receivedDay.isSame(dayjs(), 'day') ? recordedAt : receivedDay.format()
+  for (const { sku, quantity } of receipt.lines) {
+    const stock = findStock(sku, receipt.warehouseCode) ?? emptyStock(sku, receipt.warehouseCode)
+    if (!findStock(sku, receipt.warehouseCode)) stocks.push(stock)
+    const after = stock.currentQuantity + quantity
+    Object.assign(stock, {
+      currentQuantity: after,
+      lastMovedAt: recordedAt,
+      version: stock.version + 1,
+    })
+    movements.push({
+      id: nextMovementId,
+      occurredAt,
+      sku,
+      warehouseCode: receipt.warehouseCode,
+      type: 'INBOUND',
+      quantity,
+      balanceAfter: after,
+      sourceType: 'PURCHASE_ORDER',
+      sourceNo: receipt.poNumber,
+      reasonCode: null,
+      memo: receipt.memo,
+      performedBy: receipt.performedBy,
+      recordedAt,
+    })
+    nextMovementId += 1
+  }
+}
+
 export const inventoryHandlers = [
   // 창고 목록: 코드순 전체 (type, active로 거름)
   http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {

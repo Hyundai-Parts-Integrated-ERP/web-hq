@@ -28,7 +28,7 @@ import PartPicker from '../PartPicker/PartPicker'
 import * as styles from './PurchaseOrderForm.css'
 
 const REMOVE_ICON_SIZE_PX = 16
-const BACK_ICON_SIZE_PX = 16
+const BACK_ICON_SIZE_PX = 24
 
 const FIELD_ID = {
   vendor: 'po-vendor',
@@ -168,12 +168,19 @@ export default function PurchaseOrderForm({
 
   return (
     <form className={styles.page} onSubmit={save(false)} noValidate>
+      {/* 제목 왼쪽 ← 로 목록 (상세 화면과 같은 제목 줄) */}
       <header className={styles.header}>
-        <h1 className={styles.title}>{title}</h1>
-        <button type="button" className={styles.backLink} onClick={handleLeave}>
-          <img src={leftIcon} alt="" width={BACK_ICON_SIZE_PX} height={BACK_ICON_SIZE_PX} />
-          목록으로
-        </button>
+        <div className={styles.titleRow}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={handleLeave}
+            aria-label="목록으로"
+          >
+            <img src={leftIcon} alt="" width={BACK_ICON_SIZE_PX} height={BACK_ICON_SIZE_PX} />
+          </button>
+          <h1 className={styles.title}>{title}</h1>
+        </div>
       </header>
 
       <section className={styles.section}>
@@ -284,15 +291,18 @@ export default function PurchaseOrderForm({
               {fields.length} / {MAX_LINE_COUNT}줄
             </span>
           </h2>
-          <Button
+          {/* 버튼 모양 없이 + 표시와 글자만 (목록으로 링크와 같은 가벼운 동작) */}
+          <button
             type="button"
-            variant="outline"
-            size="medium"
+            className={styles.addLineButton}
             onClick={() => append(EMPTY_LINE)}
             disabled={isSaving || isLineLimit}
           >
+            <span className={styles.addLineMark} aria-hidden>
+              +
+            </span>
             줄 추가
-          </Button>
+          </button>
         </div>
 
         {/* 공통 Table은 가로 스크롤 틀이 있어 부품 검색 목록이 잘림 => 품목 표는 틀 없이 */}

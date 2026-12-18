@@ -53,6 +53,22 @@ globalStyle(`${table} th, ${table} td`, {
   textAlign: 'center',
 })
 
+// 제목 줄: 구매 주문 상세 표와 같은 회색 면 + 진한 회색 굵은 글자, 줄 사이 선은 연하게
+globalStyle(`${table} thead tr`, {
+  backgroundColor: colors.tile,
+})
+
+globalStyle(`${table} th`, {
+  ...typography.label,
+  color: colors.text2,
+  fontWeight: 600,
+  borderBottom: 'none',
+})
+
+globalStyle(`${table} td`, {
+  borderBottom: `1px solid ${colors.tile}`,
+})
+
 // 전체 합계 줄 (공통 TableRow는 className을 받으면 기본 모양이 사라져 data 속성으로 구분)
 globalStyle(`${table} tr[data-total] td`, {
   fontWeight: 700,

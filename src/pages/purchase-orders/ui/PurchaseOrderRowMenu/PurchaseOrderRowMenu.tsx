@@ -1,27 +1,24 @@
 import { useRef } from 'react'
 import { DropdownMenu } from 'radix-ui'
-import checkIcon from '@/shared/assets/icons/line/check.svg'
 import moreIcon from '@/shared/assets/icons/line/more.svg'
-import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { useMenuCloseFocus } from '@/shared/lib'
 import type { PurchaseOrderSummary } from '../../model/types'
 import * as styles from './PurchaseOrderRowMenu.css'
+import type { MenuItem, PurchaseOrderRowAction } from './rowMenuItems'
 
 const ICON_SIZE_PX = 18
 const MENU_ICON_SIZE_PX = 16
 const MENU_OFFSET_PX = 4
 
-export type PurchaseOrderRowAction = 'edit' | 'confirm'
-
 type Props = {
   order: PurchaseOrderSummary
+  items: MenuItem[]
   onAction: (action: PurchaseOrderRowAction, order: PurchaseOrderSummary) => void
   disabled?: boolean // 새 목록을 받는 중 => 이전 목록의 주문에 작업하지 않게
 }
 
-// 줄 끝 ⋯ 버튼 => 수정, 확정 (작성 중인 주문에만 그림)
-// 상세, 입고 처리, 취소는 상세 화면 작업(PO-03)에서 추가
-export default function PurchaseOrderRowMenu({ order, onAction, disabled = false }: Props) {
+// 줄 끝 ⋯ 버튼 => getRowMenuItems로 고른 동작 (상세는 줄이나 PO 번호를 누르면 열림)
+export default function PurchaseOrderRowMenu({ order, items, onAction, disabled = false }: Props) {
   // 마우스로 열고 닫으면 ⋯ 버튼에 포커스 테두리가 남지 않게 (키보드로 열었을 때는 남김)
   const { triggerProps, onCloseAutoFocus } = useMenuCloseFocus()
 
@@ -58,18 +55,18 @@ export default function PurchaseOrderRowMenu({ order, onAction, disabled = false
           sideOffset={MENU_OFFSET_PX}
           onCloseAutoFocus={handleCloseAutoFocus}
         >
-          <DropdownMenu.Item className={styles.item} onSelect={selectAction('edit')}>
-            <span className={styles.label}>
-              <img src={rightIcon} alt="" width={MENU_ICON_SIZE_PX} height={MENU_ICON_SIZE_PX} />
-              수정
-            </span>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item className={styles.item} onSelect={selectAction('confirm')}>
-            <span className={styles.label}>
-              <img src={checkIcon} alt="" width={MENU_ICON_SIZE_PX} height={MENU_ICON_SIZE_PX} />
-              확정
-            </span>
-          </DropdownMenu.Item>
+          {items.map((item) => (
+            <DropdownMenu.Item
+              key={item.action}
+              className={item.isDanger ? `${styles.item} ${styles.dangerItem}` : styles.item}
+              onSelect={selectAction(item.action)}
+            >
+              <span className={styles.label}>
+                <img src={item.icon} alt="" width={MENU_ICON_SIZE_PX} height={MENU_ICON_SIZE_PX} />
+                {item.label}
+              </span>
+            </DropdownMenu.Item>
+          ))}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

@@ -65,3 +65,8 @@ export const label = style({
 globalStyle(`${item}[data-disabled] img`, {
   opacity: 0.4,
 })
+
+// 취소처럼 되돌릴 수 없는 동작은 코랄 글자 (사용자 행 메뉴의 정지와 같음)
+export const dangerItem = style({
+  color: colors.coral,
+})

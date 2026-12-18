@@ -6,12 +6,14 @@ import { Button } from '@/shared/ui/button'
 import { useToast } from '@/shared/ui/toast'
 import { purchaseOrderDetailQueryOptions } from '../../api/purchaseOrderQuery'
 import { getPurchaseOrderErrorMessage } from '../../model/errorMessage'
+import { findPriceChanges, formatPriceChange } from '../../model/priceChange'
 import {
   toPurchaseOrderRequest,
   type PurchaseOrderFormValue,
 } from '../../model/purchaseOrderSchema'
 import type { PurchaseOrder } from '../../model/types'
 import { useConfirmPurchaseOrder, useUpdatePurchaseOrder } from '../../model/useSavePurchaseOrder'
+import PriceChangedModal from '../PriceChangedModal'
 import PurchaseOrderForm from '../PurchaseOrderForm/PurchaseOrderForm'
 import * as styles from '../PurchaseOrderForm/PurchaseOrderForm.css'
 import { useBackToList } from './useBackToList'
@@ -55,6 +57,10 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
   if (!baseOrder && latest) setBaseOrder(latest)
   // 저장은 됐는데 확정이 실패한 경우: 폼이 새 기준으로 다시 만들어져도 안내가 남게 페이지에 둠
   const [confirmError, setConfirmError] = useState<unknown>(null)
+  // 확정하려고 저장했더니 화면에서 보던 단가와 저장된 단가가 다름 => 확인 모달 (팀 결정)
+  const [priceCheck, setPriceCheck] = useState<{ changes: string[]; saved: PurchaseOrder } | null>(
+    null,
+  )
 
   if (!baseOrder) {
     return (
@@ -76,6 +82,20 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
   const hasNewerContent = !!latest && latest.version !== baseOrder.version
   const isNotDraft = (latest ?? baseOrder).status !== 'DRAFT'
 
+  const confirmAndLeave = async (saved: PurchaseOrder) => {
+    try {
+      await confirm.mutateAsync({ poNumber, version: saved.version })
+    } catch (error) {
+      setConfirmError(error)
+      return
+    }
+    backToList()
+    showToast({
+      title: '구매 주문을 확정했습니다.',
+      description: `${saved.poNumber} ${saved.vendorName}`,
+    })
+  }
+
   const handleSave = async (value: PurchaseOrderFormValue, shouldConfirm: boolean) => {
     setConfirmError(null)
     const updated = await update.mutateAsync({
@@ -86,16 +106,18 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
     // 내가 저장한 것은 새 기준 => 확정이 실패해도 "다른 사람이 수정함"으로 보이지 않게
     setBaseOrder(updated)
     if (shouldConfirm) {
-      try {
-        await confirm.mutateAsync({ poNumber, version: updated.version })
-      } catch (error) {
-        setConfirmError(error)
+      // 저장하면 서버가 지금 단가로 다시 잡음 => 보던 단가와 다르면 확정 전에 바뀐 가격을 보여줌
+      const changes = findPriceChanges(value.lines, updated.lines)
+      if (changes.length > 0) {
+        setPriceCheck({ changes: changes.map(formatPriceChange), saved: updated })
         return
       }
+      await confirmAndLeave(updated)
+      return
     }
     backToList()
     showToast({
-      title: shouldConfirm ? '구매 주문을 확정했습니다.' : '구매 주문을 저장했습니다.',
+      title: '구매 주문을 저장했습니다.',
       description: `${updated.poNumber} ${updated.vendorName}`,
     })
   }
@@ -139,18 +161,32 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
   }
 
   return (
-    <PurchaseOrderForm
-      // 최신 정보를 불러오면 폼을 새로 만들어 그 값으로 다시 채움
-      key={baseOrder.version}
-      title={`${baseOrder.poNumber} 수정`}
-      defaultValues={toFormValue(baseOrder)}
-      fallbackVendor={{ code: baseOrder.vendorCode, name: baseOrder.vendorName }}
-      fallbackWarehouse={{ code: baseOrder.warehouseCode, name: baseOrder.warehouseName }}
-      isSaving={update.isPending || confirm.isPending}
-      onSave={handleSave}
-      onLeave={backToList}
-      notice={renderNotice()}
-      isSaveBlocked={isNotDraft || hasNewerContent}
-    />
+    <>
+      <PurchaseOrderForm
+        // 최신 정보를 불러오면 폼을 새로 만들어 그 값으로 다시 채움
+        key={baseOrder.version}
+        title={`${baseOrder.poNumber} 수정`}
+        defaultValues={toFormValue(baseOrder)}
+        fallbackVendor={{ code: baseOrder.vendorCode, name: baseOrder.vendorName }}
+        fallbackWarehouse={{ code: baseOrder.warehouseCode, name: baseOrder.warehouseName }}
+        isSaving={update.isPending || confirm.isPending}
+        onSave={handleSave}
+        onLeave={backToList}
+        notice={renderNotice()}
+        isSaveBlocked={isNotDraft || hasNewerContent}
+      />
+      {/* 닫으면 확정하지 않고 새 단가로 저장된 작성 중 상태로 남음 (폼도 새 단가로 다시 채워짐) */}
+      {priceCheck && (
+        <PriceChangedModal
+          changes={priceCheck.changes}
+          isPending={confirm.isPending}
+          onApply={async () => {
+            await confirmAndLeave(priceCheck.saved)
+            setPriceCheck(null)
+          }}
+          onClose={() => setPriceCheck(null)}
+        />
+      )}
+    </>
   )
 }

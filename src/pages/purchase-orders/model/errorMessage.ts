@@ -1,12 +1,14 @@
 import { getErrorCode } from '@/shared/api'
 
-// 작성, 수정, 확정에서 같이 쓰는 오류 (개발 서버 Swagger 기준)
+// 작성, 수정, 확정, 입고, 취소에서 같이 쓰는 오류 (개발 서버 Swagger 기준)
 const ERROR_MESSAGE: Record<string, string> = {
   PURCHASE_ORDER_NOT_FOUND: '구매 주문을 찾을 수 없습니다.',
-  INVALID_STATUS_TRANSITION: '이미 확정되었거나 취소된 주문입니다. 목록에서 상태를 확인해 주세요.',
+  INVALID_STATUS_TRANSITION: '주문 상태가 이미 바뀌었습니다. 최신 상태를 확인해 주세요.',
+  PARTIAL_RECEIPT_NOT_SUPPORTED:
+    '남은 수량을 모두 입고해야 합니다. 최신 정보를 불러온 뒤 다시 시도해 주세요.',
   CONCURRENT_MODIFICATION:
     '다른 사용자가 먼저 수정했습니다. 최신 정보를 불러온 뒤 다시 시도해 주세요.',
-  PRICE_CHANGED: '작성 이후 단가가 바뀐 부품이 있습니다. 다시 저장한 뒤 확정해 주세요.',
+  PRICE_CHANGED: '작성 이후 단가가 바뀐 부품이 있습니다.',
   VENDOR_NOT_FOUND: '공급사를 찾을 수 없습니다. 공급사를 다시 골라 주세요.',
   INACTIVE_VENDOR: '거래하지 않는 공급사입니다. 공급사를 다시 골라 주세요.',
   WAREHOUSE_NOT_FOUND: '입고 창고를 찾을 수 없습니다. 창고를 다시 골라 주세요.',

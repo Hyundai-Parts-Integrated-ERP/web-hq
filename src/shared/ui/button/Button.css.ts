@@ -13,7 +13,7 @@ const base = style({
   border: '1px solid transparent',
   borderRadius: radius.r8,
   cursor: 'default',
-  transition: 'background 0.15s, border-color 0.15s',
+  transition: 'background 0.15s, border-color 0.15s, color 0.15s',
   selectors: {
     '&:focus-visible': {
       outline: `2px solid ${colors.main}`,
@@ -78,14 +78,15 @@ export const button = styleVariants({
       },
     },
   ],
+  // 테두리 없이 회색 면 (주 버튼 옆에서 덜 눈에 띄게)
   secondary: [
     base,
     {
-      background: colors.surface,
-      borderColor: colors.border,
+      background: colors.tile,
       color: colors.text2,
       selectors: {
-        '&:hover:not(:disabled)': { background: colors.tile },
+        '&:hover:not(:disabled)': { background: darken(colors.tile, 5) },
+        '&:active:not(:disabled)': { background: darken(colors.tile, 10) },
       },
     },
   ],
@@ -106,6 +107,18 @@ export const button = styleVariants({
       color: colors.red,
       selectors: {
         '&:hover:not(:disabled)': { background: darken(colors.redTint, 5) },
+      },
+    },
+  ],
+  // 평소엔 회색 면, 마우스를 올리면 꽉 찬 빨강 => 다른 버튼 옆에서 위험한 동작이 튀지 않게
+  hoverDanger: [
+    base,
+    {
+      background: colors.tile,
+      color: colors.text2,
+      selectors: {
+        '&:hover:not(:disabled)': { background: colors.red, color: colors.surface },
+        '&:active:not(:disabled)': { background: darken(colors.red, 10), color: colors.surface },
       },
     },
   ],

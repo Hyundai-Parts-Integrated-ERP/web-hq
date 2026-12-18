@@ -11,7 +11,8 @@ export const ROUTES = {
   branchOrders: '/branch-orders',
   purchaseOrders: '/purchase-orders',
   purchaseOrderNew: '/purchase-orders/new',
-  purchaseOrderEdit: '/purchase-orders/:poNumber/edit', // generatePath로 PO 번호를 채움
+  purchaseOrderDetail: '/purchase-orders/:poNumber', // generatePath로 PO 번호를 채움
+  purchaseOrderEdit: '/purchase-orders/:poNumber/edit',
   suppliers: '/suppliers',
   users: '/users',
 } as const

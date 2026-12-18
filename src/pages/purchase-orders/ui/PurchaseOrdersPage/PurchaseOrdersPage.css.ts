@@ -238,10 +238,21 @@ export const rangeNotice = style({
   color: colors.text3,
 })
 
-// PO 번호: 진하게 (주문을 구분하는 값)
-export const poNumber = style({
+// PO 번호: 진하게 (주문을 구분하는 값), 누르면 상세 (부품코드 버튼과 같은 모양)
+export const poNumberButton = style({
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: colors.sidebar,
+  font: 'inherit',
   fontWeight: 600,
   fontVariantNumeric: 'tabular-nums',
+  cursor: 'default', // 프로젝트 공통: 기본 커서
+  selectors: {
+    '&:hover:not(:disabled)': { textDecoration: 'underline' },
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+    '&:disabled': { color: colors.textDisabled },
+  },
 })
 
 // 공급사명 아래 작은 회색 코드

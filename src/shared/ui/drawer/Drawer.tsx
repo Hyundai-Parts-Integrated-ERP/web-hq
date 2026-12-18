@@ -1,6 +1,7 @@
 import { type ReactNode, useRef } from 'react'
 import { Dialog } from 'radix-ui'
 import closeIcon from '../../assets/icons/line/close.svg'
+import { rememberFocusSource, returnFocus } from '../../lib/returnFocus'
 import * as styles from './Drawer.css'
 
 const CLOSE_ICON_SIZE_PX = 20
@@ -44,6 +45,7 @@ export default function Drawer({
     // => 앞 서랍이 사라지며 포커스가 body로 빠진 뒤에 열려도 처음 위치로 돌아감
     const active = document.activeElement
     if (active instanceof HTMLElement && active !== document.body) {
+      rememberFocusSource(active)
       if (!onReturnFocusToChange) ownReturnFocusRef.current = active
       else if (!returnFocusTo) onReturnFocusToChange(active)
     }
@@ -55,7 +57,7 @@ export default function Drawer({
   const handleCloseAutoFocus = (event: Event) => {
     event.preventDefault()
     const target = onReturnFocusToChange ? returnFocusTo : ownReturnFocusRef.current
-    target?.focus()
+    returnFocus(target)
   }
 
   return (

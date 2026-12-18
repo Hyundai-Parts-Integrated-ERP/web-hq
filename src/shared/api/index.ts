@@ -1,6 +1,7 @@
 export {
   api,
   getErrorCode,
+  getErrorDetails,
   getErrorReasons,
   setAccessToken,
   setSessionExpiredHandler,
