@@ -8,6 +8,8 @@ const REMOVE_BUTTON_SIZE_PX = 32
 const REMOVE_COLUMN_WIDTH_PX = 56 // 삭제 버튼(32) + 좌우 여백
 const PART_COLUMN_WIDTH_PX = 320 // 긴 부품명(드라이브샤프트 (후륜) 등)이 한 줄에 들어가는 폭
 const TOTAL_VALUE_SIZE_PX = 24
+const BACK_BUTTON_SIZE_PX = 32
+const ADD_MARK_SIZE_PX = 18
 
 export const page = style({
   display: 'flex',
@@ -15,27 +17,37 @@ export const page = style({
   gap: space.s24,
 })
 
-// 왼쪽 제목 | 오른쪽 목록으로
+// 왼쪽 ← 제목 | 오른쪽 동작 버튼 (상세 화면)
 export const header = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
 })
 
-// 목록으로: 테두리, 면 없이 아이콘 + 회색 글자만
-export const backLink = style({
-  ...typography.label,
-  display: 'inline-flex',
+// 왼쪽 ← + 제목 (+ 상세 화면은 상태 배지)
+export const titleRow = style({
+  display: 'flex',
   alignItems: 'center',
-  gap: space.s4,
+  gap: space.s8,
+  minWidth: 0,
+})
+
+// ← 목록으로: 아이콘만, 마우스를 올리면 연한 면
+export const backButton = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: BACK_BUTTON_SIZE_PX,
+  height: BACK_BUTTON_SIZE_PX,
+  marginLeft: `-${space.s4}`, // 아이콘 선이 카드 왼쪽 끝과 맞게
   padding: 0,
   border: 'none',
+  borderRadius: radius.r8,
   background: 'none',
-  color: colors.text2,
-  cursor: 'pointer',
+  cursor: 'default',
   selectors: {
-    '&:hover': { color: colors.text1, textDecoration: 'underline' },
-    '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: radius.r8 },
+    '&:hover': { background: colors.secondary },
+    '&:focus-visible': { outline: `2px solid ${colors.main}` },
   },
 })
 
@@ -68,6 +80,31 @@ export const sectionTitle = style({
   gap: space.s8,
   margin: 0,
   color: colors.text1,
+})
+
+// 줄 추가: 테두리, 면 없이 + 표시와 파란 글자만 (50줄이면 흐리게)
+export const addLineButton = style({
+  ...typography.label,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: space.s4,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: colors.main,
+  fontWeight: 600,
+  cursor: 'default',
+  selectors: {
+    '&:hover:not(:disabled)': { textDecoration: 'underline' },
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: radius.r8 },
+    '&:disabled': { opacity: 0.4 },
+  },
+})
+
+// "+" 표시: 글자보다 조금 크게
+export const addLineMark = style({
+  fontSize: ADD_MARK_SIZE_PX,
+  lineHeight: 1,
 })
 
 // "3 / 50줄"
@@ -242,7 +279,7 @@ export const totalValue = style({
   fontVariantNumeric: 'tabular-nums',
 })
 
-// 맨 아래: 왼쪽 오류 | 오른쪽 임시저장, 확정 (나가기는 위의 "목록으로")
+// 맨 아래: 왼쪽 오류 | 오른쪽 임시저장, 확정 (나가기는 제목 왼쪽 ←)
 export const footer = style({
   display: 'flex',
   alignItems: 'center',

@@ -22,7 +22,7 @@ import * as formStyles from '../PurchaseOrderForm/PurchaseOrderForm.css'
 import { useBackToList } from '../PurchaseOrderFormPage/useBackToList'
 import * as styles from './PurchaseOrderDetailPage.css'
 
-const BACK_ICON_SIZE_PX = 16
+const BACK_ICON_SIZE_PX = 24
 
 type ModalKind = 'confirm' | 'receive' | 'cancel'
 
@@ -43,10 +43,14 @@ export default function PurchaseOrderDetailPage() {
   const goToEdit = () =>
     navigate(generatePath(ROUTES.purchaseOrderEdit, { poNumber }), { state: location.state })
 
-  const backLink = (
-    <button type="button" className={formStyles.backLink} onClick={backToList}>
+  const backButton = (
+    <button
+      type="button"
+      className={formStyles.backButton}
+      onClick={backToList}
+      aria-label="목록으로"
+    >
       <img src={leftIcon} alt="" width={BACK_ICON_SIZE_PX} height={BACK_ICON_SIZE_PX} />
-      목록으로
     </button>
   )
 
@@ -54,8 +58,10 @@ export default function PurchaseOrderDetailPage() {
     return (
       <div className={formStyles.page}>
         <header className={formStyles.header}>
-          <h1 className={formStyles.title}>구매 주문 상세</h1>
-          {backLink}
+          <div className={formStyles.titleRow}>
+            {backButton}
+            <h1 className={formStyles.title}>구매 주문 상세</h1>
+          </div>
         </header>
         <p className={formStyles.message}>
           {isError ? '구매 주문을 불러오지 못했습니다.' : '불러오는 중'}
@@ -70,29 +76,58 @@ export default function PurchaseOrderDetailPage() {
 
   return (
     <div className={formStyles.page}>
+      {/* 왼쪽 ← PO 번호 + 상태 | 오른쪽 상태별 버튼 (스크롤하지 않아도 할 일이 보이게) */}
       <header className={formStyles.header}>
-        <h1 className={`${formStyles.title} ${styles.title}`}>
-          {order.poNumber}
+        <div className={formStyles.titleRow}>
+          {backButton}
+          <h1 className={formStyles.title}>{order.poNumber}</h1>
           <Badge tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status]}</Badge>
-        </h1>
-        {backLink}
+        </div>
+        {/* 주문 취소 + 주 버튼 하나(확정 / 입고 처리), 수정은 주문 정보 제목 옆 글자 => 버튼이 셋 나란히 놓이지 않게 */}
+        {hasActions && (
+          <div className={styles.actions}>
+            {canCancel && (
+              <Button variant="hoverDanger" size="medium" onClick={() => setOpenModal('cancel')}>
+                주문 취소
+              </Button>
+            )}
+            {isDraft && (
+              <Button size="medium" onClick={() => setOpenModal('confirm')}>
+                확정
+              </Button>
+            )}
+            {isConfirmed && (
+              <Button size="medium" onClick={() => setOpenModal('receive')}>
+                입고 처리
+              </Button>
+            )}
+          </div>
+        )}
       </header>
 
       <section className={formStyles.section}>
-        <h2 className={formStyles.sectionTitle}>주문 정보</h2>
+        <div className={formStyles.sectionHeader}>
+          <h2 className={formStyles.sectionTitle}>주문 정보</h2>
+          {isDraft && (
+            <button type="button" className={styles.editLink} onClick={goToEdit}>
+              수정
+            </button>
+          )}
+        </div>
+        {/* 회색 이름 칸 | 값 칸을 두 쌍씩 한 줄에 (메모는 한 줄 전체) */}
         <dl className={styles.info}>
           <InfoItem label="공급사">
-            {order.vendorName}
-            <span className={styles.subValue}>{order.vendorCode}</span>
+            {order.vendorName} <span className={styles.subValue}>{order.vendorCode}</span>
           </InfoItem>
           <InfoItem label="입고 창고">
-            {order.warehouseName}
-            <span className={styles.subValue}>{order.warehouseCode}</span>
+            {order.warehouseName} <span className={styles.subValue}>{order.warehouseCode}</span>
           </InfoItem>
           <InfoItem label="도착 예정일">
             <ExpectedDate order={order} />
           </InfoItem>
           <InfoItem label="총 금액">{formatAmount(order.totalAmount)}</InfoItem>
+          <InfoItem label="작성일">{formatDateTime(order.createdAt)}</InfoItem>
+          <InfoItem label="작성자">{order.createdBy}</InfoItem>
           <InfoItem label="메모" isWide>
             {order.note || '-'}
           </InfoItem>
@@ -117,7 +152,7 @@ export default function PurchaseOrderDetailPage() {
           <tbody>
             {order.lines.map((line) => (
               <tr key={line.lineNo}>
-                <td className={styles.cell}>
+                <td className={`${styles.cell} ${styles.centerCell}`}>
                   <span className={styles.partName}>{line.itemName}</span>
                   <span className={styles.subValue}>{line.sku}</span>
                 </td>
@@ -151,31 +186,6 @@ export default function PurchaseOrderDetailPage() {
         <History order={order} />
       </section>
 
-      {hasActions && (
-        <footer className={formStyles.footer}>
-          {canCancel && (
-            <Button variant="dangerWeak" size="medium" onClick={() => setOpenModal('cancel')}>
-              주문 취소
-            </Button>
-          )}
-          {isDraft && (
-            <>
-              <Button variant="outline" size="medium" onClick={goToEdit}>
-                수정
-              </Button>
-              <Button size="medium" onClick={() => setOpenModal('confirm')}>
-                확정
-              </Button>
-            </>
-          )}
-          {isConfirmed && (
-            <Button size="medium" onClick={() => setOpenModal('receive')}>
-              입고 처리
-            </Button>
-          )}
-        </footer>
-      )}
-
       {openModal === 'confirm' && (
         <ConfirmPurchaseOrderModal
           poNumber={order.poNumber}
@@ -197,10 +207,12 @@ type InfoItemProps = { label: string; isWide?: boolean; children: ReactNode }
 
 function InfoItem({ label, isWide = false, children }: InfoItemProps) {
   return (
-    <div className={isWide ? `${styles.infoItem} ${styles.infoWide}` : styles.infoItem}>
+    <>
       <dt className={styles.infoLabel}>{label}</dt>
-      <dd className={styles.infoValue}>{children}</dd>
-    </div>
+      <dd className={isWide ? `${styles.infoValue} ${styles.infoWide}` : styles.infoValue}>
+        {children}
+      </dd>
+    </>
   )
 }
 
@@ -219,7 +231,7 @@ function ExpectedDate({ order }: { order: PurchaseOrder }) {
   )
 }
 
-// 처리 이력: 작성 => 확정 => 입고 / 취소 순서로 있었던 일만
+// 처리 이력 표: 작성 => 확정 => 입고 / 취소 순서로 있었던 일만 (단계 | 일시 | 처리자 | 입고 일자, 메모, 사유)
 function History({ order }: { order: PurchaseOrder }) {
   const events = [
     { label: '작성', by: order.createdBy, at: order.createdAt, details: [] },
@@ -247,22 +259,30 @@ function History({ order }: { order: PurchaseOrder }) {
   ].filter((event) => !!event)
 
   return (
-    <ol className={styles.history}>
-      {events.map((event) => (
-        <li key={event.label} className={styles.historyItem}>
-          <span className={styles.historyLabel}>{event.label}</span>
-          <span className={styles.historyBody}>
-            <span>
-              {formatDateTime(event.at)} · {event.by ?? '-'}
-            </span>
-            {event.details.filter(Boolean).map((detail) => (
-              <span key={detail} className={styles.historyDetail}>
-                {detail}
-              </span>
-            ))}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <table className={styles.historyTable}>
+      <thead>
+        <tr>
+          <TableHeaderCell>단계</TableHeaderCell>
+          <TableHeaderCell>처리 일시</TableHeaderCell>
+          <TableHeaderCell>처리자</TableHeaderCell>
+          <TableHeaderCell>내용</TableHeaderCell>
+        </tr>
+      </thead>
+      <tbody>
+        {events.map((event) => {
+          const details = event.details.filter(Boolean)
+          return (
+            <tr key={event.label}>
+              <td className={`${styles.cell} ${styles.historyLabel}`}>{event.label}</td>
+              <td className={styles.cell}>{formatDateTime(event.at)}</td>
+              <td className={styles.cell}>{event.by ?? '-'}</td>
+              <td className={`${styles.cell} ${styles.historyDetail}`}>
+                {details.length > 0 ? details.join('\n') : '-'}
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }

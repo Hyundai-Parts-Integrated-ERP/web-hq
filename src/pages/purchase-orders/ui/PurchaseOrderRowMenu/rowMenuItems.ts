@@ -1,6 +1,6 @@
-import checkIcon from '@/shared/assets/icons/line/check.svg'
+import checkIcon from '@/shared/assets/icons/line/check-gray.svg'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
-import downloadIcon from '@/shared/assets/icons/line/download.svg'
+import packageIcon from '@/shared/assets/icons/line/package.svg'
 import rightIcon from '@/shared/assets/icons/line/right.svg'
 import type { PurchaseOrderStatus } from '../../model/types'
 
@@ -15,7 +15,7 @@ export type MenuItem = {
 
 const EDIT_ITEM: MenuItem = { action: 'edit', label: '수정', icon: rightIcon }
 const CONFIRM_ITEM: MenuItem = { action: 'confirm', label: '확정', icon: checkIcon }
-const RECEIVE_ITEM: MenuItem = { action: 'receive', label: '입고 처리', icon: downloadIcon }
+const RECEIVE_ITEM: MenuItem = { action: 'receive', label: '입고 처리', icon: packageIcon }
 const CANCEL_ITEM: MenuItem = { action: 'cancel', label: '취소', icon: closeIcon, isDanger: true }
 
 // 작성 중은 수정, 확정 / 입고 대기는 입고 처리 (상세 화면 버튼과 같음)
