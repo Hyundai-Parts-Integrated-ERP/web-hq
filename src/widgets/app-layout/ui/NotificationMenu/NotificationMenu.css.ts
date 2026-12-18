@@ -195,7 +195,24 @@ export const itemTitle = style({
   },
 })
 
-// 중요, 긴급: 제목 앞 코랄 글자 (배지 없이, 지점 발주 긴급도와 같은 표시)
+// 긴급: 제목 전체를 코랄로 (지점 발주 긴급도와 같은 색), 읽은 뒤에도 긴급은 그대로 보임
+export const urgentTitle = style({
+  selectors: {
+    '&&': { color: colors.coral },
+  },
+})
+
+// 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글자
+export const srOnly = style({
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+})
+
+// 중요: 제목 앞 코랄 글자 (배지 없이)
 export const priority = style({
   marginRight: space.s4,
   color: colors.coral,

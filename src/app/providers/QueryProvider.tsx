@@ -1,14 +1,22 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { userAtom } from '@/entities/session'
+import { captureServerError } from '../sentry'
 
 type Props = {
   children: ReactNode
 }
 
 export default function QueryProvider({ children }: Props) {
-  const [queryClient] = useState(() => new QueryClient())
+  // 조회, 저장 실패는 화면이 문구로 안내하고, 그중 서버 오류(5xx)만 Sentry로도 보냄
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        queryCache: new QueryCache({ onError: captureServerError }),
+        mutationCache: new MutationCache({ onError: captureServerError }),
+      }),
+  )
 
   // 로그인 상태가 비면(토큰 재발급 실패로 세션 만료 등) 받아 둔 서버 데이터를 모두 지움
   // => 같은 탭에서 다른 계정으로 로그인해도 앞 계정의 목록, 상세가 잠깐이라도 보이지 않게

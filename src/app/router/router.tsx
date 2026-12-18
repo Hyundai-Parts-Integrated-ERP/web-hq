@@ -1,4 +1,5 @@
-import { createBrowserRouter } from 'react-router'
+import ErrorFallback from '../ErrorFallback'
+import { createSentryBrowserRouter } from '../sentry'
 import { ChangePasswordPage } from '@/pages/change-password'
 import { DashboardPage } from '@/pages/dashboard'
 import { LoginPage } from '@/pages/login'
@@ -25,13 +26,15 @@ import RoleGuard from './guards/RoleGuard'
 // 사이드바 메뉴에 있지만 아직 만들지 않은 화면 (지금은 없음)
 const PREPARING_PATHS: string[] = []
 
-export const router = createBrowserRouter([
+export const router = createSentryBrowserRouter([
   {
     element: <GuestGuard />,
+    errorElement: <ErrorFallback />, // 화면 오류는 하얀 화면 대신 안내 (Sentry로 보냄)
     children: [{ path: ROUTES.login, element: <LoginPage /> }],
   },
   {
     element: <AuthGuard />,
+    errorElement: <ErrorFallback />,
     children: [
       // 비밀 번호 변경 전에는 메뉴를 쓸 수 없어야 해서 AppLayout 밖에 둠
       { path: ROUTES.changePassword, element: <ChangePasswordPage /> },
