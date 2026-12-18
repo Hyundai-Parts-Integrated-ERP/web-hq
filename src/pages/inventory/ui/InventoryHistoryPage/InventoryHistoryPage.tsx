@@ -67,7 +67,8 @@ export default function InventoryHistoryPage() {
 
   // 지금 페이지가 결과 범위를 벗어나면 마지막 페이지로
   const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
-  const isPageOutOfRange = !!data && !isPlaceholderData && params.page > lastPage
+  // 다시 받는 중에는 기다림 => 캐시된 이전 전체 페이지 수로 맞는 페이지를 잘못 고치지 않게
+  const isPageOutOfRange = !!data && !isPlaceholderData && !isFetching && params.page > lastPage
   useEffect(() => {
     if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
   }, [isPageOutOfRange, lastPage, updateParams])

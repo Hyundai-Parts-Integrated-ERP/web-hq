@@ -51,7 +51,8 @@ export default function WarehousesPage() {
 
   // 지금 페이지가 결과 범위를 벗어나면 (마지막 페이지의 마지막 창고를 비활성으로 바꾼 경우 등) 마지막 페이지로
   const lastPage = Math.max(totalPages - 1, 0)
-  const isPageOutOfRange = !!data && params.page > lastPage
+  // 다시 받는 중에는 기다림 => 받기 전 목록으로 센 페이지 수로 맞는 페이지를 잘못 고치지 않게
+  const isPageOutOfRange = !!data && !isFetching && params.page > lastPage
   useEffect(() => {
     // replace => 뒤로 가기를 눌렀을 때 범위 밖 페이지로 돌아가 다시 보정되는 반복을 막음
     if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
