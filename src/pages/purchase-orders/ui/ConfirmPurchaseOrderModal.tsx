@@ -1,13 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { getErrorCode, getErrorDetails } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { confirmModalStyles, Modal, ModalClose, ModalNote } from '@/shared/ui/modal'
 import { useToast } from '@/shared/ui/toast'
 import { purchaseOrderDetailQueryOptions } from '../api/purchaseOrderQuery'
-import { getPurchaseOrderErrorMessage } from '../model/errorMessage'
+import { getPurchaseOrderErrorMessage, isConcurrentModification } from '../model/errorMessage'
 import { formatAmount } from '../model/format'
-import { toPriceChangeLines, toResaveRequest } from '../model/priceChange'
+import {
+  findPriceChanges,
+  formatPriceChange,
+  toApprovedLines,
+  toPriceChangeLines,
+  toResaveRequest,
+  type ErrorDetail,
+} from '../model/priceChange'
 import type { PurchaseOrder } from '../model/types'
 import { useConfirmPurchaseOrder, useUpdatePurchaseOrder } from '../model/useSavePurchaseOrder'
 import * as styles from './PurchaseOrderActionModal/PurchaseOrderActionModal.css'
@@ -39,6 +47,15 @@ export default function ConfirmPurchaseOrderModal({ poNumber, onClose, onEdit }:
   const resave = useUpdatePurchaseOrder()
   const isPending = isConfirming || resave.isPending
 
+  // PRICE_CHANGED를 받은 그 주문(사용자가 본 내용, version)과 서버가 알려 준 바뀐 품목
+  // => 다시 받은 최신 상세로 바꿔 끼우지 않음 (검토하지 않은 내용을 확정하지 않게)
+  const [reviewed, setReviewed] = useState<{
+    order: PurchaseOrder
+    details: ErrorDetail[]
+  } | null>(null)
+  // 다시 저장했더니 모달에서 본 단가와 또 달라진 경우 => 저장된 단가로 한 번 더 확인받음
+  const [recheck, setRecheck] = useState<{ saved: PurchaseOrder; changes: string[] } | null>(null)
+
   const handleOpenChange = (open: boolean) => {
     if (open || isPending) return
     onClose()
@@ -52,32 +69,71 @@ export default function ConfirmPurchaseOrderModal({ poNumber, onClose, onEdit }:
           onClose()
           showToast({ title: '구매 주문을 확정했습니다.', description: confirmed.poNumber })
         },
+        onError: (confirmError) => {
+          setRecheck(null)
+          if (getErrorCode(confirmError) === 'PRICE_CHANGED')
+            setReviewed({ order: target, details: getErrorDetails(confirmError) })
+        },
       },
     )
 
-  // 단가 변동 확인 => 같은 내용으로 다시 저장(서버가 지금 단가로 저장)하고 새 version으로 확정
-  const applyNewPrices = async (target: PurchaseOrder) => {
+  // 단가 변동 확인 => 같은 내용으로 다시 저장(서버가 지금 단가로 저장)
+  // 저장된 단가가 모달에서 본 단가와 같을 때만 확정, 그 사이 또 바뀌었으면 저장된 단가로 다시 확인받음
+  const applyNewPrices = async ({ order: target, details }: NonNullable<typeof reviewed>) => {
+    const approvedLines = toApprovedLines(target, details)
     try {
       const saved = await resave.mutateAsync(toResaveRequest(target))
       reset()
-      handleConfirm(saved)
-    } catch {
-      // 다시 저장 실패는 resave.error로 모달에 안내
+      const isSameAsApproved =
+        approvedLines !== undefined && findPriceChanges(approvedLines, saved.lines).length === 0
+      if (isSameAsApproved) {
+        handleConfirm(saved)
+        return
+      }
+      setReviewed(null)
+      setRecheck({
+        saved,
+        changes: findPriceChanges(target.lines, saved.lines).map(formatPriceChange),
+      })
+    } catch (saveError) {
+      // 다른 사람이 먼저 고침 => 다시 시도하지 않고 확정 모달로 돌아가 최신 내용을 보여줌 (오류 문구는 아래)
+      if (isConcurrentModification(saveError)) {
+        reset()
+        setReviewed(null)
+      }
+      // 그 밖의 실패는 resave.error로 가격 변동 모달에 안내
     }
   }
 
-  // 단가가 바뀐 품목: 서버가 품목마다 알려 줌 => 수정 화면과 같은 "부품명 ₩이전 → ₩지금" 으로
-  if (order && getErrorCode(error) === 'PRICE_CHANGED') {
+  // 다시 저장한 단가가 본 단가와 달라짐 => 저장된 단가로 한 번 더 확인 (확인하면 저장된 그대로 확정)
+  if (recheck) {
     return (
       <PriceChangedModal
-        changes={toPriceChangeLines(order, getErrorDetails(error))}
+        changes={recheck.changes}
         isPending={isPending}
-        error={resave.error ? getPurchaseOrderErrorMessage(resave.error) : undefined}
-        onApply={() => applyNewPrices(order)}
+        error={error ? getPurchaseOrderErrorMessage(error) : undefined}
+        onApply={() => handleConfirm(recheck.saved)}
         onClose={onClose}
       />
     )
   }
+
+  // 단가가 바뀐 품목: 서버가 품목마다 알려 줌 => 수정 화면과 같은 "부품명 ₩이전 → ₩지금" 으로
+  // 다시 저장 뒤 확정하는 동안에도 이 모달을 유지함 => 확정 모달이 잠깐 보였다 닫히지 않게
+  if (reviewed && (getErrorCode(error) === 'PRICE_CHANGED' || isConfirming)) {
+    return (
+      <PriceChangedModal
+        changes={toPriceChangeLines(reviewed.order, reviewed.details)}
+        isPending={isPending}
+        error={resave.error ? getPurchaseOrderErrorMessage(resave.error) : undefined}
+        onApply={() => applyNewPrices(reviewed)}
+        onClose={onClose}
+      />
+    )
+  }
+
+  // 다시 저장 중 다른 사람이 먼저 고친 경우도 확정 모달에 함께 안내
+  const shownError = error ?? (isConcurrentModification(resave.error) ? resave.error : null)
 
   const blockedReason = order && getBlockedReason(order)
   // 도착 예정일이 없으면 수정 화면에서 넣어야 풀림 => 확정 대신 수정 버튼
@@ -126,9 +182,9 @@ export default function ConfirmPurchaseOrderModal({ poNumber, onClose, onEdit }:
           {isLoadError ? '구매 주문을 불러오지 못했습니다.' : '불러오는 중'}
         </p>
       )}
-      {error && (
+      {shownError && (
         <p role="alert" className={styles.error}>
-          {getPurchaseOrderErrorMessage(error)}
+          {getPurchaseOrderErrorMessage(shownError)}
         </p>
       )}
 
