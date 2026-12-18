@@ -304,9 +304,15 @@ function checkRole(request: Request, roles: string[]) {
   return undefined
 }
 
-function toPage<T>(items: T[], params: URLSearchParams) {
+// page는 0 이상, size는 1 이상 정수만 (아니면 서버처럼 400), size는 100까지
+function readPaging(params: URLSearchParams) {
   const page = Number(params.get('page') ?? 0)
-  const size = Math.min(Number(params.get('size') ?? DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE)
+  const size = Number(params.get('size') ?? DEFAULT_PAGE_SIZE)
+  if (!Number.isInteger(page) || page < 0 || !Number.isInteger(size) || size < 1) return null
+  return { page, size: Math.min(size, MAX_PAGE_SIZE) }
+}
+
+function toPage<T>(items: T[], { page, size }: { page: number; size: number }) {
   return {
     content: items.slice(page * size, (page + 1) * size),
     page,
@@ -344,7 +350,20 @@ const isPurchaseOrderSortField = (value: string): value is PurchaseOrderSortFiel
   PURCHASE_ORDER_SORTABLE_FIELDS.some((field) => field === value)
 
 // 같은 키로 다시 보낸 작성 요청 => 처음 만든 주문을 돌려줌
-const purchaseOrderIdempotency = new Map<string, { body: string; poNumber: string }>()
+// 처음 201 응답을 그대로 저장 => 그 뒤 수정돼도 같은 키로 다시 보내면 처음 결과를 돌려줌
+const purchaseOrderIdempotency = new Map<
+  string,
+  { body: string; response: ReturnType<typeof toPurchaseOrderDetail> }
+>()
+
+// 본문 JSON 읽기: 문법이 틀리면 undefined => 스키마 검사에서 400 (서버처럼 입력 오류)
+async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.clone().json()
+  } catch {
+    return undefined
+  }
+}
 
 const findPurchaseOrder = (poNumber: string) =>
   purchaseOrders.find((order) => order.poNumber === poNumber)
@@ -421,20 +440,34 @@ function checkPurchaseOrderRequest(
   const vendor = findVendor(request.vendorCode)
   if (!vendor) return vendorNotFound()
   if (!vendor.active) return errorResponse(422, 'INACTIVE_VENDOR', '비활성 공급사입니다.')
-  const warehouse = findWarehouse(request.warehouseCode)
-  if (!warehouse) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다.')
-  if (warehouse.type !== 'HQ')
-    return errorResponse(422, 'NOT_HQ_WAREHOUSE', '권역 창고가 아닙니다.')
-  if (!warehouse.active) return errorResponse(422, 'INACTIVE_WAREHOUSE', '비활성 창고입니다.')
+  const invalidWarehouse = checkHqWarehouse(request.warehouseCode)
+  if (invalidWarehouse) return invalidWarehouse
   const skus = request.lines.map((line) => line.sku)
   if (new Set(skus).size !== skus.length) {
     return errorResponse(409, 'DUPLICATE_SKU', '같은 부품이 두 번 들어 있습니다.')
   }
   for (const sku of skus) {
-    const item = findItem(sku)
-    if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
-    if (!item.active) return errorResponse(422, 'INACTIVE_ITEM', '비활성 부품입니다.')
+    const invalidItem = checkActiveItem(sku)
+    if (invalidItem) return invalidItem
   }
+  return undefined
+}
+
+// 서버 requireHqWarehouse와 같은 순서: 없음 → 비활성 → 권역 창고 아님
+function checkHqWarehouse(code: string) {
+  const warehouse = findWarehouse(code)
+  if (!warehouse) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다.')
+  if (!warehouse.active) return errorResponse(422, 'INACTIVE_WAREHOUSE', '비활성 창고입니다.')
+  if (warehouse.type !== 'HQ') {
+    return errorResponse(422, 'NOT_HQ_WAREHOUSE', '권역 창고가 아닙니다.')
+  }
+  return undefined
+}
+
+function checkActiveItem(sku: string) {
+  const item = findItem(sku)
+  if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
+  if (!item.active) return errorResponse(422, 'INACTIVE_ITEM', '비활성 부품입니다.')
   return undefined
 }
 
@@ -464,7 +497,9 @@ export const procurementHandlers = [
     const sorted = filtered.toSorted(
       (a, b) => sign * String(a[field]).localeCompare(String(b[field]), 'ko', { numeric: true }),
     )
-    return HttpResponse.json(toPage(sorted.map(toSummary), params))
+    const paging = readPaging(params)
+    if (!paging) return validationError()
+    return HttpResponse.json(toPage(sorted.map(toSummary), paging))
   }),
 
   // 공급사 상세: 비활성도 조회됨
@@ -546,8 +581,10 @@ export const procurementHandlers = [
     if (error) return error
 
     const params = new URL(request.url).searchParams
-    const keyword = params.get('keyword')?.trim().toUpperCase() ?? ''
-    if (keyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    const rawKeyword = params.get('keyword')?.trim() ?? ''
+    if (rawKeyword.length > KEYWORD_MAX_LENGTH) return validationError()
+    // 길이는 원래 글자로 검사한 뒤 대문자로 (ß처럼 대문자가 되며 길어지는 글자가 있음)
+    const keyword = rawKeyword.toUpperCase()
     const vendorCode = params.get('vendorCode')
     const statuses = params.getAll('statuses').flatMap((value) => value.split(','))
     const to = params.get('to') ? dayjs(params.get('to')) : dayjs().startOf('day')
@@ -567,13 +604,17 @@ export const procurementHandlers = [
         !createdDate.isAfter(to)
       )
     })
-    const sortValue = (order: MockPurchaseOrder) =>
-      field === 'totalAmount' ? String(totalAmount(order)).padStart(15, '0') : (order[field] ?? '')
+    // 총 금액은 숫자로, 나머지는 글자로 비교 (같으면 PO 번호 최신순)
+    const compare = (a: MockPurchaseOrder, b: MockPurchaseOrder) =>
+      field === 'totalAmount'
+        ? totalAmount(a) - totalAmount(b)
+        : (a[field] ?? '').localeCompare(b[field] ?? '')
     const sorted = filtered.toSorted(
-      (a, b) =>
-        sign * sortValue(a).localeCompare(sortValue(b)) || b.poNumber.localeCompare(a.poNumber),
+      (a, b) => sign * compare(a, b) || b.poNumber.localeCompare(a.poNumber),
     )
-    return HttpResponse.json(toPage(sorted.map(toPurchaseOrderSummary), params))
+    const paging = readPaging(params)
+    if (!paging) return validationError()
+    return HttpResponse.json(toPage(sorted.map(toPurchaseOrderSummary), paging))
   }),
 
   // 구매 주문 상세: 취소된 주문도 조회됨
@@ -595,17 +636,16 @@ export const procurementHandlers = [
 
     const key = request.headers.get('Idempotency-Key')?.trim()
     if (!key || key.length > IDEMPOTENCY_KEY_MAX_LENGTH) return validationError()
-    const body = await request.text()
+    const body = await request.clone().text() // 키 비교용 원문 (본문은 아래 readJson이 다시 읽음)
     const record = purchaseOrderIdempotency.get(key)
     if (record) {
       if (record.body !== body) {
         return errorResponse(409, 'IDEMPOTENCY_KEY_REUSED', '같은 키로 다른 요청을 보냈습니다.')
       }
-      const existing = findPurchaseOrder(record.poNumber)
-      if (existing) return HttpResponse.json(toPurchaseOrderDetail(existing), { status: 201 })
+      return HttpResponse.json(record.response, { status: 201 })
     }
 
-    const parsed = createPurchaseOrderSchema.safeParse(JSON.parse(body))
+    const parsed = createPurchaseOrderSchema.safeParse(await readJson(request))
     if (!parsed.success) return validationError()
     const invalid = checkPurchaseOrderRequest(parsed.data)
     if (invalid) return invalid
@@ -633,8 +673,9 @@ export const procurementHandlers = [
       version: 0,
     }
     purchaseOrders.push(order)
-    purchaseOrderIdempotency.set(key, { body, poNumber: order.poNumber })
-    return HttpResponse.json(toPurchaseOrderDetail(order), { status: 201 })
+    const response = toPurchaseOrderDetail(order)
+    purchaseOrderIdempotency.set(key, { body, response })
+    return HttpResponse.json(response, { status: 201 })
   }),
 
   // 구매 주문 수정: 작성 중만, 보낸 내용으로 통째로 바뀌고 단가는 지금 단가로 다시 저장
@@ -643,7 +684,7 @@ export const procurementHandlers = [
     const error = checkRole(request, VIEWER_ROLES)
     if (error) return error
 
-    const parsed = updatePurchaseOrderSchema.safeParse(await request.json())
+    const parsed = updatePurchaseOrderSchema.safeParse(await readJson(request))
     if (!parsed.success) return validationError()
     const order = findPurchaseOrder(String(params.poNumber))
     if (!order) return purchaseOrderNotFound()
@@ -670,15 +711,23 @@ export const procurementHandlers = [
     const error = checkRole(request, VIEWER_ROLES)
     if (error || !user) return error ?? unauthorized()
 
-    const parsed = versionSchema.safeParse(await request.json())
+    const parsed = versionSchema.safeParse(await readJson(request))
     if (!parsed.success) return validationError()
     const order = findPurchaseOrder(String(params.poNumber))
     if (!order) return purchaseOrderNotFound()
     if (order.status !== 'DRAFT') return invalidStatusTransition()
     if (parsed.data.version !== order.version) return concurrentModification()
 
+    // 서버와 같이 확정 시점에 공급사 → 창고 → 부품(활성, 단가) 순서로 다시 확인
     const vendor = findVendor(order.vendorCode)
-    if (!vendor?.active) return errorResponse(422, 'INACTIVE_VENDOR', '비활성 공급사입니다.')
+    if (!vendor) return vendorNotFound()
+    if (!vendor.active) return errorResponse(422, 'INACTIVE_VENDOR', '비활성 공급사입니다.')
+    const invalidWarehouse = checkHqWarehouse(order.warehouseCode)
+    if (invalidWarehouse) return invalidWarehouse
+    for (const line of order.lines) {
+      const invalidItem = checkActiveItem(line.sku)
+      if (invalidItem) return invalidItem
+    }
     const changed = order.lines.flatMap((line, index) => {
       const price = findItem(line.sku)?.unitPrice ?? line.unitPrice
       if (price === line.unitPrice) return []
