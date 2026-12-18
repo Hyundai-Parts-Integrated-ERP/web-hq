@@ -12,17 +12,19 @@ type Props = {
   onStatusChange: (status: string | undefined) => void
 }
 
-// 표 위 상태 탭: 전체 | 승인 대기 | 입고 대기 | 입고 완료 | 거절 | 취소 + 건수 (구매 주문과 같은 구성)
+// 표 위 상태 탭: 전체 | 승인 대기 | 입고 대기 | 지연 | 입고 완료 | 거절 | 취소 + 건수 (구매 주문과 같은 구성)
 // 탭을 바꾸면 상태 필터만 바뀌고 검색어, 지점, 긴급도, 기간은 유지
 export default function SalesOrderStatusTabs({ params, enabled, onStatusChange }: Props) {
-  const { counts, total } = useSalesOrderStatusCounts(params, enabled)
+  const { counts, total, delayed } = useSalesOrderStatusCounts(params, enabled)
   const items = [
     { value: DEFAULT_STATUS, label: '전체', count: total },
-    ...SALES_ORDER_STATUSES.map((value) => ({
-      value,
-      label: STATUS_LABEL[value],
-      count: counts[value],
-    })),
+    ...SALES_ORDER_STATUSES.flatMap((value) => {
+      const item = { value, label: STATUS_LABEL[value], count: counts[value] }
+      // 지연은 입고 대기 바로 뒤 (입고 대기 중 도착 희망일이 지난 건)
+      return value === 'APPROVED'
+        ? [item, { value: 'DELAYED', label: '지연', count: delayed }]
+        : [item]
+    }),
   ]
 
   return (

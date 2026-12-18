@@ -231,21 +231,6 @@ export const dateInput = style({
   },
 })
 
-// 지연만: 초기화 버튼과 같은 회색 면, 켜면 연한 파랑 면 + 파란 글자
-export const delayedToggle = style({
-  ...controlButton,
-  ...typography.labelMedium,
-  flexShrink: 0,
-  padding: `0 ${space.s16}`,
-  color: colors.text2,
-  whiteSpace: 'nowrap',
-  selectors: {
-    '&:hover': { backgroundColor: colors.secondary },
-    '&[aria-pressed="true"]': { backgroundColor: colors.tint, color: colors.main, fontWeight: 600 },
-    '&:focus-visible': { outline: `2px solid ${colors.main}` },
-  },
-})
-
 // 필터 줄 아래 한 줄: 기간 오류(빨강)
 export const rangeError = style({
   ...typography.label,

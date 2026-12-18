@@ -79,8 +79,8 @@ export type SalesOrderAvailability = {
   lines: SalesOrderAvailabilityLine[]
 }
 
-// 상태 필터: 전체는 거절, 취소까지 모두
-export type SalesOrderStatusFilter = SalesOrderStatus | 'ALL'
+// 상태 필터: 전체는 거절, 취소까지 모두 / 지연은 입고 대기 중 도착 희망일이 지난 건 (서버 delayed=true)
+export type SalesOrderStatusFilter = SalesOrderStatus | 'ALL' | 'DELAYED'
 
 // 목록 검색 조건 (주소에 보관) => toSalesOrderListQuery로 서버 조건으로 바꿈
 export type SalesOrderSearchParams = {
@@ -88,7 +88,6 @@ export type SalesOrderSearchParams = {
   status: SalesOrderStatusFilter
   branchCode?: string
   priority?: SalesOrderPriority
-  delayed?: true // 지연 건만 (도착 희망일이 지난 입고 대기), 안 고르면 전체
   from: string // YYYY-MM-DD, 요청일
   to: string
   page: number
@@ -101,7 +100,7 @@ export type SalesOrderListQuery = {
   statuses: string // "REQUESTED,APPROVED" 처럼 쉼표로
   branchCode?: string
   priority?: SalesOrderPriority
-  delayed?: true
+  delayed?: true // 지연 탭일 때만
   from: string
   to: string
   page: number
