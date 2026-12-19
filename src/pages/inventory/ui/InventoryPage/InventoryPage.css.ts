@@ -244,7 +244,8 @@ export const skuButton = style({
   font: 'inherit',
   cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
-    '&:hover:not(:disabled)': { textDecoration: 'underline' },
+    // 줄에 마우스를 올리면 번호도 파랑 (밑줄 대신, 줄의 연한 파랑 면과 같이)
+    'tr:hover &:not(:disabled), &:hover:not(:disabled)': { color: colors.main },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
     '&:disabled': { color: colors.textDisabled },
   },
