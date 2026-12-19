@@ -2,7 +2,8 @@ import { style } from '@vanilla-extract/css'
 import { colors, radius, shadow, space, typography } from '@/shared/styles/tokens.css'
 
 const MENU_Z_INDEX = 50
-const MENU_ITEM_HEIGHT_PX = 40
+const MENU_ITEM_HEIGHT_PX = 44
+const PROFILE_MENU_WIDTH_PX = 200 // 아이콘 + 글자가 한 줄에 들어가는 폭 (이름이 짧아도 같은 폭)
 
 // 아바타 + 이름·역할 + 펼침 아이콘 (누르면 메뉴 열림)
 export const trigger = style({
@@ -48,31 +49,54 @@ export const content = style({
   boxShadow: shadow.menu,
 })
 
-// 프로필 메뉴 폭을 위의 프로필 버튼 폭과 같게 맞춤 (Radix가 버튼 폭을 변수로 알려 줌)
+// 프로필 메뉴: 테두리 없이 그림자로 떠 있는 둥근 카드, 항목은 안쪽에 둥근 면 (알림 메뉴와 같은 톤)
+// && => 알림 메뉴와 같이 쓰는 content(테두리, 작은 모서리)보다 우선
 export const profileContent = style({
-  width: 'var(--radix-dropdown-menu-trigger-width)',
+  width: PROFILE_MENU_WIDTH_PX,
+  selectors: {
+    '&&': { padding: space.s8, border: 'none', borderRadius: radius.r16 },
+  },
 })
 
-export const item = style({
-  ...typography.body,
+// 이름·역할: 항목과 같은 왼쪽 여백
+export const profileLabel = style({
+  padding: `${space.s8} ${space.s12} ${space.s4}`,
+})
+
+// 메뉴 항목: 왼쪽 회색 아이콘 + 글자, 고르면 연한 파랑 둥근 면 + 파란 글자
+export const profileItem = style({
+  ...typography.bodyMedium,
   display: 'flex',
   alignItems: 'center',
-  gap: space.s8,
+  gap: space.s12,
   height: MENU_ITEM_HEIGHT_PX,
-  padding: `0 ${space.s16}`,
+  padding: `0 ${space.s12}`,
+  borderRadius: radius.r12,
   color: colors.text2,
   textDecoration: 'none',
   outline: 'none',
   cursor: 'default',
+  transition: 'background-color 0.15s, color 0.15s',
   selectors: {
-    // 마우스를 올리거나 키보드로 고른 항목
-    '&[data-highlighted]': { backgroundColor: colors.tint },
-    '&[data-disabled]': { color: colors.textDisabled, cursor: 'default' },
+    // 고른 항목: 연한 파랑 면(tint) + 파란 글자
+    '&[data-highlighted]': { backgroundColor: colors.tint, color: colors.main },
+    '&[data-disabled]': { color: colors.textDisabled },
   },
 })
 
-export const separator = style({
+// 아이콘: 평소 조금 흐리게, 고른 항목에서 진하게 (글자와 같이)
+export const profileItemIcon = style({
+  flexShrink: 0,
+  opacity: 0.8,
+  selectors: {
+    [`${profileItem}[data-highlighted] &`]: { opacity: 1 },
+    [`${profileItem}[data-disabled] &`]: { opacity: 0.4 },
+  },
+})
+
+// 로그아웃 위 구분선: 카드 안쪽 여백만큼 짧게
+export const profileSeparator = style({
   height: 1,
-  margin: `${space.s4} 0`,
+  margin: `${space.s4} ${space.s8}`,
   backgroundColor: colors.border,
 })
