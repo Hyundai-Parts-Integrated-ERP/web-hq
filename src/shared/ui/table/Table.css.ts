@@ -108,12 +108,13 @@ export const row = style({
 
 // 마우스를 올린 줄: 줄 높이를 꽉 채운 연한 파랑 면, 양 끝만 살짝 둥글게 (프로필 메뉴 항목과 같은 톤)
 // 줄(tr)에는 모서리, 여백이 안 먹어서 칸마다 뒤에 면(::before)을 깔고 이어 붙임
+// 상세를 열어 둔 줄(data-active)은 이미 연한 파랑이라 깔지 않음 => 면이 왼쪽 파란 선(tr의 boxShadow)을 가리지 않게
 globalStyle(`${row} > td`, {
   position: 'relative',
   zIndex: 0, // 칸 안에서 면(-1)이 글자 뒤로 가게
 })
 
-globalStyle(`${row}:hover > td::before`, {
+globalStyle(`${row}:hover:not([data-active]) > td::before`, {
   content: '""',
   position: 'absolute',
   inset: 0, // 줄 높이를 꽉 채움
@@ -121,12 +122,12 @@ globalStyle(`${row}:hover > td::before`, {
   background: colors.tint,
 })
 
-globalStyle(`${row}:hover > td:first-child::before`, {
+globalStyle(`${row}:hover:not([data-active]) > td:first-child::before`, {
   borderTopLeftRadius: HOVER_RADIUS_PX,
   borderBottomLeftRadius: HOVER_RADIUS_PX,
 })
 
-globalStyle(`${row}:hover > td:last-child::before`, {
+globalStyle(`${row}:hover:not([data-active]) > td:last-child::before`, {
   borderTopRightRadius: HOVER_RADIUS_PX,
   borderBottomRightRadius: HOVER_RADIUS_PX,
 })
