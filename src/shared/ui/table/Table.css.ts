@@ -1,4 +1,4 @@
-import { createContainer, style } from '@vanilla-extract/css'
+import { createContainer, globalStyle, style } from '@vanilla-extract/css'
 import { colors, space, typography } from '@/shared/styles/tokens.css'
 
 const HEADER_HEIGHT_PX = 40 // 제목 줄 높이 (필터 Select, 검색창과 같은 40px)
@@ -6,6 +6,7 @@ const ROW_HEIGHT_PX = 48 // 내용 줄 높이 (배지, 체크박스가 들어가
 const SORT_ICON_GAP_PX = 2 // 제목 글자와 정렬 화살표 사이
 const MESSAGE_PADDING_PX = 48 // 불러오는 중, 결과 없음 안내의 위아래 여백
 const ACTIVE_ROW_BAR_PX = 3 // 상세를 열어 둔 줄 왼쪽 파란 선 두께
+const HOVER_RADIUS_PX = 10 // 그 면의 양 끝 모서리
 
 // 표 폭에 따라 글자와 칸 여백을 줄이는 기준 (창 폭이 아니라 표를 감싼 틀의 폭 기준)
 // 칸이 좁아져도 긴 내용(지점명, 날짜, 배지)이 ...으로 잘리지 않게 단계적으로 축소
@@ -95,7 +96,6 @@ export const sortIconIdle = style({
 export const row = style({
   transition: 'background 0.15s', // 배경이 바뀔 때 살짝 부드럽게
   selectors: {
-    '&:hover': { background: colors.sheet }, // 마우스를 올린 줄 표시 => 긴 줄에서 눈으로 따라가기 쉬움
     // 체크한 줄 (TableRow의 isSelected) => hover보다 뒤에 둬서 선택 색이 우선
     '&[data-selected]': { background: colors.tint },
     // 상세를 열어 둔 줄 => 체크한 줄과 같은 색 + 왼쪽 파란 선
@@ -104,6 +104,32 @@ export const row = style({
       boxShadow: `inset ${ACTIVE_ROW_BAR_PX}px 0 0 ${colors.main}`,
     },
   },
+})
+
+// 마우스를 올린 줄: 줄 높이를 꽉 채운 연한 파랑 면, 양 끝만 살짝 둥글게 (프로필 메뉴 항목과 같은 톤)
+// 줄(tr)에는 모서리, 여백이 안 먹어서 칸마다 뒤에 면(::before)을 깔고 이어 붙임
+// 상세를 열어 둔 줄(data-active)은 이미 연한 파랑이라 깔지 않음 => 면이 왼쪽 파란 선(tr의 boxShadow)을 가리지 않게
+globalStyle(`${row} > td`, {
+  position: 'relative',
+  zIndex: 0, // 칸 안에서 면(-1)이 글자 뒤로 가게
+})
+
+globalStyle(`${row}:hover:not([data-active]) > td::before`, {
+  content: '""',
+  position: 'absolute',
+  inset: 0, // 줄 높이를 꽉 채움
+  zIndex: -1,
+  background: colors.tint,
+})
+
+globalStyle(`${row}:hover:not([data-active]) > td:first-child::before`, {
+  borderTopLeftRadius: HOVER_RADIUS_PX,
+  borderBottomLeftRadius: HOVER_RADIUS_PX,
+})
+
+globalStyle(`${row}:hover:not([data-active]) > td:last-child::before`, {
+  borderTopRightRadius: HOVER_RADIUS_PX,
+  borderBottomRightRadius: HOVER_RADIUS_PX,
 })
 
 // 내용 칸
