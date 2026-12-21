@@ -2,7 +2,6 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api, ENDPOINTS, type PageResponse } from '@/shared/api'
 import type {
   SalesOrder,
-  SalesOrderCounts,
   SalesOrderListQuery,
   SalesOrderSummary,
   WarehouseOption,
@@ -13,7 +12,6 @@ import type {
 export const myOrderKeys = {
   all: ['salesOrders'] as const,
   list: (query: SalesOrderListQuery) => [...myOrderKeys.all, 'list', query] as const,
-  counts: () => [...myOrderKeys.all, 'counts'] as const,
   detail: (soNumber: string) => [...myOrderKeys.all, 'detail', soNumber] as const,
 }
 
@@ -21,12 +19,6 @@ async function getMyOrders(query: SalesOrderListQuery) {
   const { data } = await api.get<PageResponse<SalesOrderSummary>>(ENDPOINTS.salesOrder.list, {
     params: query,
   })
-  return data
-}
-
-// 위 요약 카드: 기간 제한 없이 자기 지점 전체 (서버가 지점만 셈)
-async function getMyOrderCounts() {
-  const { data } = await api.get<SalesOrderCounts>(ENDPOINTS.salesOrder.summary)
   return data
 }
 
@@ -41,12 +33,6 @@ export const myOrdersQueryOptions = (query: SalesOrderListQuery) =>
     queryKey: myOrderKeys.list(query),
     queryFn: () => getMyOrders(query),
     placeholderData: keepPreviousData,
-  })
-
-export const myOrderCountsQueryOptions = () =>
-  queryOptions({
-    queryKey: myOrderKeys.counts(),
-    queryFn: getMyOrderCounts,
   })
 
 export const myOrderDetailQueryOptions = (soNumber: string) =>

@@ -13,7 +13,6 @@ import { toMyOrderListQuery } from '../../model/toMyOrderListQuery'
 import { useMyOrderSearchParams } from '../../model/useMyOrderSearchParams'
 import CancelMyOrderModal from '../MyOrderActionModal/CancelMyOrderModal'
 import ReceiveMyOrderModal from '../MyOrderActionModal/ReceiveMyOrderModal'
-import MyOrderCountCards from '../MyOrderCountCards'
 import MyOrderFilters from '../MyOrderFilters'
 import type { MyOrderRowAction } from '../MyOrderRowMenu/rowMenuItems'
 import MyOrderStatusTabs from '../MyOrderStatusTabs'
@@ -81,8 +80,6 @@ export default function MyOrdersPage() {
           발주 요청
         </Button>
       </header>
-
-      <MyOrderCountCards status={params.status} onSelect={(status) => updateParams({ status })} />
 
       <section className={styles.card}>
         <MyOrderStatusTabs
