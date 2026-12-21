@@ -13,7 +13,7 @@ export default function HqDashboard() {
 
   return (
     <div className={styles.page}>
-      <DashboardHeader generatedAt={summary.data?.generatedAt} />
+      <DashboardHeader title="대시보드" generatedAt={summary.data?.generatedAt} />
 
       {summary.data && <KpiCards summary={summary.data} />}
       {summary.isPending && <p className={styles.message}>불러오는 중</p>}

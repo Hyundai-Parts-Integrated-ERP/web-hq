@@ -1,7 +1,7 @@
 import { useId, useState, type MouseEvent } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import downIcon from '@/shared/assets/icons/line/down.svg'
-import { isExactMatchMenu, isMenuActive, type MenuGroup } from '../model/menu'
+import { isMenuActive, type MenuGroup } from '../model/menu'
 import * as styles from './Sidebar/Sidebar.css'
 
 const MENU_ICON_SIZE_PX = 20
@@ -74,30 +74,33 @@ export default function SidebarGroup({ group }: Props) {
 const keepFocusOnMouseDown = (event: MouseEvent) => event.preventDefault()
 
 function MenuList({ group, id }: { group: MenuGroup; id?: string }) {
+  const { pathname } = useLocation()
   return (
     <div id={id}>
-      {group.items.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          // 대시보드('/')가 모든 경로에서 선택된 것처럼 보이지 않게 정확히 일치할 때만 선택
-          // 재고 현황('/inventory')도 재고 변동 이력('/inventory/history')에서 같이 선택되지 않게 같은 처리
-          end={isExactMatchMenu(item.path)}
-          onMouseDown={keepFocusOnMouseDown}
-          className={({ isActive }) =>
-            isActive ? `${styles.menuItem} ${styles.menuItemActive}` : styles.menuItem
-          }
-        >
-          <img
-            src={item.icon}
-            alt=""
-            width={MENU_ICON_SIZE_PX}
-            height={MENU_ICON_SIZE_PX}
-            className={styles.menuIcon}
-          />
-          {item.label}
-        </NavLink>
-      ))}
+      {group.items.map((item) => {
+        const isActive = isMenuActive(item.path, pathname)
+        return (
+          <Link
+            key={item.path}
+            to={item.path}
+            // 선택 표시는 그룹 펼침과 같은 기준 (가장 길게 맞는 메뉴 하나만)
+            // => 발주 요청(/my-orders/new)에서 내 지점 발주(/my-orders)가 같이 선택되지 않음
+            // NavLink는 자체 기준으로 aria-current를 붙여서 Link로 직접 정함
+            onMouseDown={keepFocusOnMouseDown}
+            className={isActive ? `${styles.menuItem} ${styles.menuItemActive}` : styles.menuItem}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <img
+              src={item.icon}
+              alt=""
+              width={MENU_ICON_SIZE_PX}
+              height={MENU_ICON_SIZE_PX}
+              className={styles.menuIcon}
+            />
+            {item.label}
+          </Link>
+        )
+      })}
     </div>
   )
 }

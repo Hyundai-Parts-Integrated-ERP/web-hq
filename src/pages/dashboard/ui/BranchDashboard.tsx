@@ -37,15 +37,14 @@ import StatusDonut from './StatusDonut'
 export default function BranchDashboard() {
   const navigate = useNavigate()
   const { data, isPending, isError } = useQuery(branchDashboardQueryOptions())
-  // 도착 대기는 카드와 같은 요청일 기간으로 => 오래전에 요청한 도착 대기도 목록에 보임
-  const toMyOrders = (status: string) => {
-    const period = status === 'APPROVED' ? `&from=${receiptPeriodFrom()}` : ''
-    navigate(`${ROUTES.myOrders}?status=${status}${period}`)
-  }
+  // 목록 기본 기간(요청일 90일) 대신 최근 1년 => 오래전에 요청한 도착 대기, 이번 달 입고도 목록에 보임
+  // 목록은 요청일로만 거름 => 1년보다 전에 요청한 발주는 빠질 수 있음 (서버에 입고일 조건 없음)
+  const toMyOrders = (status: 'APPROVED' | 'RECEIVED') =>
+    navigate(`${ROUTES.myOrders}?status=${status}&from=${receiptPeriodFrom()}`)
 
   return (
     <div className={styles.page}>
-      <DashboardHeader generatedAt={data?.asOf} />
+      <DashboardHeader title="지점 현황" generatedAt={data?.asOf} />
       {isPending && <p className={styles.message}>불러오는 중</p>}
       {isError && <p className={styles.message}>현황을 불러오지 못했습니다.</p>}
       {data && (
