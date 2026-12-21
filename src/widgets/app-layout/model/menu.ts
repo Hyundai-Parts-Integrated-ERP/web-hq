@@ -41,6 +41,13 @@ const MENU_GROUPS: MenuGroup[] = [
   {
     title: '발주·구매',
     items: [
+      // 기획 SO-04: 지점 전용 (본사는 지점 발주 관리 SO-01을 씀)
+      {
+        label: '내 지점 발주',
+        path: ROUTES.myOrders,
+        icon: clipboardIcon,
+        allowedRoles: ['BRANCH_MANAGER', 'BRANCH_STAFF'],
+      },
       // 기획 SO-01: 본사 전용 (지점은 자기 지점 발주 화면 SO-04를 씀) => 지점 계정은 메뉴 숨김
       {
         label: '지점 발주 관리',
