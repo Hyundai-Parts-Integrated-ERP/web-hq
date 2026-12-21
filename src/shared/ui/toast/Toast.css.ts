@@ -35,14 +35,13 @@ const fadeOut = keyframes({
   to: { opacity: 0 },
 })
 
-// 흰 카드 + 메뉴와 같은 그림자
+// 화면 카드와 같은 톤: 테두리 없는 흰 카드, 큰 둥근 모서리 + 메뉴와 같은 그림자
 export const root = style({
   display: 'flex',
   flexDirection: 'column',
   gap: space.s4,
-  padding: `${space.s12} ${space.s16}`,
-  border: `1px solid ${colors.border}`,
-  borderRadius: radius.r12,
+  padding: `${space.s16} ${space.s20}`,
+  borderRadius: radius.r16,
   backgroundColor: colors.surface,
   boxShadow: shadow.menu,
   selectors: {
@@ -68,7 +67,7 @@ export const title = style({
   color: colors.text1,
 })
 
-// 성공 표시: 초록 원 안의 흰 체크
+// 성공 표시: 주 색(파랑) 원 안의 흰 체크 => 화면 강조 색과 같음
 export const checkCircle = style({
   display: 'inline-flex',
   alignItems: 'center',
@@ -77,7 +76,7 @@ export const checkCircle = style({
   width: CHECK_CIRCLE_SIZE_PX,
   height: CHECK_CIRCLE_SIZE_PX,
   borderRadius: '50%',
-  backgroundColor: colors.green,
+  backgroundColor: colors.main,
 })
 
 // 대상 (부품코드 등): 체크 아이콘 뒤 글자와 시작 위치를 맞춤
