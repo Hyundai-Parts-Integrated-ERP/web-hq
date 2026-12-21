@@ -151,22 +151,24 @@ export const reasonSelect = style({
 
 const QUANTITY_INPUT_HEIGHT_PX = 32
 
-// 입고 확인 받은 수량 칸: 표 줄 높이에 맞춘 작은 입력 칸 (숫자 가운데)
+// 입고 확인 받은 수량 칸: 평소엔 테두리 없이 숫자만 (승인 수량과 같은 모양)
+// 마우스를 올리면 연한 면, 누르면 파란 테두리 => 고칠 수 있는 칸인 걸 알 수 있음
 export const quantityInput = style({
   ...typography.label,
   width: '100%',
   height: QUANTITY_INPUT_HEIGHT_PX,
   padding: `0 ${space.s8}`,
-  border: `1px solid ${colors.border}`,
+  border: '1px solid transparent',
   borderRadius: radius.r8,
-  backgroundColor: colors.surface,
+  backgroundColor: 'transparent',
   color: colors.text1,
   textAlign: 'center',
   fontVariantNumeric: 'tabular-nums',
   selectors: {
-    '&:focus': { outline: 'none', borderColor: colors.main },
+    '&:hover:not(:disabled)': { backgroundColor: colors.tile },
+    '&:focus': { outline: 'none', borderColor: colors.main, backgroundColor: colors.surface },
     '&[aria-invalid="true"]': { borderColor: colors.red },
-    '&:disabled': { backgroundColor: colors.tile, color: colors.textDisabled },
+    '&:disabled': { color: colors.textDisabled },
   },
 })
 

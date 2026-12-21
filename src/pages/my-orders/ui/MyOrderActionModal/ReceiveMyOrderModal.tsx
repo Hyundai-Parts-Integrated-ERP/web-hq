@@ -226,31 +226,34 @@ function ReceiveForm({ order, onClose }: { order: SalesOrder; onClose: () => voi
                 </Field>
               )}
             />
-            {/* 승인 수량과 다르게 받은 줄이 있을 때만 필수 */}
-            <Controller
-              name="discrepancyReasonCode"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field
-                  label="차이 사유"
-                  htmlFor={REASON_FIELD_ID}
-                  error={fieldState.error?.message}
-                  isRequired={hasDifference}
-                >
-                  <Select
-                    id={REASON_FIELD_ID}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={REASON_OPTIONS}
-                    placeholder="사유 선택"
-                    disabled={isPending}
-                    aria-invalid={!!fieldState.error}
-                    aria-describedby={getFieldMessageId(REASON_FIELD_ID)}
-                    className={styles.reasonSelect}
-                  />
-                </Field>
-              )}
-            />
+            {/* 승인 수량과 다르게 받은 줄이 있을 때만 보임 (전량 받으면 고를 일이 없음) */}
+            {/* 숨긴 뒤 남은 값은 보낼 때 null로 바꿈 */}
+            {hasDifference && (
+              <Controller
+                name="discrepancyReasonCode"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field
+                    label="차이 사유"
+                    htmlFor={REASON_FIELD_ID}
+                    error={fieldState.error?.message}
+                    isRequired
+                  >
+                    <Select
+                      id={REASON_FIELD_ID}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      options={REASON_OPTIONS}
+                      placeholder="사유 선택"
+                      disabled={isPending}
+                      aria-invalid={!!fieldState.error}
+                      aria-describedby={getFieldMessageId(REASON_FIELD_ID)}
+                      className={styles.reasonSelect}
+                    />
+                  </Field>
+                )}
+              />
+            )}
             <Textarea
               label="메모"
               required={reasonCode === 'OTHER'}
