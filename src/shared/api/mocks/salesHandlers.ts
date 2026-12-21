@@ -8,6 +8,7 @@ import {
   getDailyMovements,
   getInventoryKpi,
   getStockLevel,
+  canShipSalesOrderStock,
   receiveSalesOrderStock,
 } from './inventoryHandlers'
 import { findItem } from './itemHandlers'
@@ -297,6 +298,12 @@ const findSalesOrder = (soNumber: string) =>
 const totalAmount = (order: MockSalesOrder) =>
   order.lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
 
+const receivedAmount = (order: MockSalesOrder) =>
+  order.lines.reduce(
+    (sum, line) => sum + line.unitPrice * (line.receivedQuantity ?? line.quantity),
+    0,
+  )
+
 const isDelayed = (order: MockSalesOrder) =>
   order.status === 'APPROVED' && dayjs(order.desiredDate).isBefore(dayjs(), 'day')
 
@@ -487,7 +494,9 @@ export const salesHandlers = [
     if (!idempotencyKey) return validationError()
     const raw: unknown = await request.json()
     const body = JSON.stringify(raw)
-    const saved = createdByKey.get(idempotencyKey)
+    // 키는 사용자별 => 다른 지점이 같은 키를 보내도 남의 발주가 응답되지 않음
+    const savedKey = `${user.employeeNumber}:${idempotencyKey}`
+    const saved = createdByKey.get(savedKey)
     if (saved) {
       if (saved.body !== body) {
         return errorResponse(409, 'IDEMPOTENCY_KEY_REUSED', '이미 다른 요청에 쓴 키입니다.')
@@ -545,7 +554,7 @@ export const salesHandlers = [
     }
     nextSoSeq += 1
     salesOrders.push(order)
-    createdByKey.set(idempotencyKey, { body, soNumber: order.soNumber })
+    createdByKey.set(savedKey, { body, soNumber: order.soNumber })
     return HttpResponse.json(toResponse(order), { status: 201 })
   }),
 
@@ -594,13 +603,17 @@ export const salesHandlers = [
       return errorResponse(400, 'DISCREPANCY_REASON_REQUIRED', '수량 차이 사유가 필요합니다.')
     }
     if (discrepancyReasonCode === 'OTHER' && !memo?.trim()) return validationError()
+    const receivedLines = received.map(({ line, quantity = 0 }) => ({ sku: line.sku, quantity }))
+    if (!canShipSalesOrderStock(order.fromWarehouseCode, receivedLines)) {
+      return errorResponse(409, 'INSUFFICIENT_STOCK', '출고 창고 재고가 부족합니다.')
+    }
 
     receiveSalesOrderStock({
       soNumber: order.soNumber,
       fromWarehouseCode: order.fromWarehouseCode,
       toWarehouseCode: order.toWarehouseCode,
       approvedLines: toPartQuantities(order),
-      receivedLines: received.map(({ line, quantity = 0 }) => ({ sku: line.sku, quantity })),
+      receivedLines,
       receivedDate: date,
       performedBy: user.employeeNumber,
       memo: memo?.trim() || null,
@@ -841,7 +854,8 @@ export const salesHandlers = [
       outOfStockSkuCount: 1,
       awaitingReceiptCount: mine.filter((order) => order.status === 'APPROVED').length,
       receivedOrderCount: received.length,
-      receivedSupplyAmount: received.reduce((sum, order) => sum + totalAmount(order), 0),
+      // 공급가액은 받은 수량 기준 (서버와 같음) => 덜 받은 발주는 받은 만큼만
+      receivedSupplyAmount: received.reduce((sum, order) => sum + receivedAmount(order), 0),
       asOf: dayjs().format(),
       unavailableServices: [],
     })
