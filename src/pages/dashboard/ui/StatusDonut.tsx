@@ -11,8 +11,10 @@ const PERCENT = 100
 export type DonutItem = { key: string; label: string; value: number; color: string }
 
 // 상태별 건수 도넛 + 왼쪽 범례 "승인 대기 (30.0%, 3건)" (참고 디자인의 판매유형 카드)
-// 0건뿐이면 회색 원만
-export default function StatusDonut({ items }: { items: DonutItem[] }) {
+// 0건뿐이면 회색 원만, 재고처럼 건이 아닌 수는 unit, totalLabel로 바꿈
+type Props = { items: DonutItem[]; unit?: string; totalLabel?: string }
+
+export default function StatusDonut({ items, unit = '건', totalLabel = '전체 건수' }: Props) {
   const total = items.reduce((sum, item) => sum + item.value, 0)
   // 앞 조각들이 차지한 길이만큼 밀어서 그림 (12시 방향부터 시계 방향)
   const segments = items.reduce<{ item: DonutItem; length: number; offset: number }[]>(
@@ -34,7 +36,8 @@ export default function StatusDonut({ items }: { items: DonutItem[] }) {
             {item.label}
             <span className={styles.legendDetail}>
               ({total > 0 ? ((item.value / total) * PERCENT).toFixed(1) : '0.0'}%,{' '}
-              {formatCount(item.value)}건)
+              {formatCount(item.value)}
+              {unit})
             </span>
           </li>
         ))}
@@ -69,7 +72,7 @@ export default function StatusDonut({ items }: { items: DonutItem[] }) {
         </svg>
         <div className={styles.donutCenter}>
           <span className={styles.donutTotal}>{formatCount(total)}</span>
-          <span className={styles.donutTotalLabel}>전체 건수</span>
+          <span className={styles.donutTotalLabel}>{totalLabel}</span>
         </div>
       </div>
     </div>

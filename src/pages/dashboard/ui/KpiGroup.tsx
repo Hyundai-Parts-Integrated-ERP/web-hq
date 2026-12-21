@@ -1,4 +1,4 @@
-import { formatCount } from '../model/format'
+import { formatAmount, formatCount } from '../model/format'
 import * as styles from './DashboardPage.css'
 
 export type KpiRow = {
@@ -6,6 +6,8 @@ export type KpiRow = {
   value: number
   isAlert?: boolean // 1건 이상이면 코랄 (지연, 재고 부족·없음)
   isPlain?: boolean // 처리할 일이 아닌 숫자 => 늘 회색
+  unit?: string // 기본 "건", 재고는 부품 수라 "개" (지점)
+  isAmount?: boolean // 금액 => ₩ 표기, 단위 없음 (지점 공급가액)
 }
 
 type Props = {
@@ -40,7 +42,14 @@ export function KpiGroup({ title, rows, onOpen }: Props) {
             <div key={row.label} className={styles.kpiRow}>
               <dt className={styles.kpiLabel}>{row.label}</dt>
               <dd className={valueClass(row)}>
-                <span className={styles.kpiNumber}>{formatCount(row.value)}</span>건
+                {row.isAmount ? (
+                  <span className={styles.kpiNumber}>{formatAmount(row.value)}</span>
+                ) : (
+                  <>
+                    <span className={styles.kpiNumber}>{formatCount(row.value)}</span>
+                    {row.unit ?? '건'}
+                  </>
+                )}
               </dd>
             </div>
           ))}
