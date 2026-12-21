@@ -117,10 +117,9 @@ export const lineCount = style({
 // 주문 정보: 왼쪽 공급사, 입고 창고 | 오른쪽 도착 예정일, 메모
 export const fields = style({
   display: 'grid',
+  // 가로로 채움: 도착 희망일 | 긴급도 => 아래 줄 메모
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gridTemplateRows: 'auto auto',
-  gridAutoFlow: 'column',
-  alignItems: 'start', // 메모가 길어져도 왼쪽 창고 칸은 늘어나지 않게
+  alignItems: 'start',
   columnGap: space.s24,
   rowGap: space.s20,
   margin: 0,
@@ -207,6 +206,8 @@ export const quantityInput = style({
   textAlign: 'center',
   selectors: {
     '&:focus': { outline: 'none', borderColor: colors.main, background: colors.surface },
+    // 누르면 "0" 안내 글자를 지움 => 바로 입력하는 칸으로 보임
+    '&:focus::placeholder': { color: 'transparent' },
     '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled },
   },
