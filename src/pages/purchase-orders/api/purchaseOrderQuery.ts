@@ -1,7 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api, ENDPOINTS, type PageResponse } from '@/shared/api'
 import type {
-  ItemOption,
   PurchaseOrder,
   PurchaseOrderListQuery,
   PurchaseOrderSummary,
@@ -72,23 +71,4 @@ export const hqWarehousesQueryOptions = () =>
   queryOptions({
     queryKey: ['warehouses', 'list', { type: 'HQ', active: true }] as const,
     queryFn: getHqWarehouses,
-  })
-
-const ITEM_SEARCH_SIZE = 10
-const ITEM_SEARCH_STALE_MS = 30_000
-
-// 품목 줄의 부품 검색: 부품코드, 부품명으로 찾음 (비활성 부품은 주문할 수 없어 활성만)
-async function searchItems(keyword: string, signal: AbortSignal) {
-  const { data } = await api.get<PageResponse<ItemOption>>(ENDPOINTS.item.list, {
-    params: { keyword, active: true, size: ITEM_SEARCH_SIZE, sort: 'name,asc' },
-    signal, // 다음 글자를 치면 이전 요청은 취소
-  })
-  return data.content
-}
-
-export const itemSearchQueryOptions = (keyword: string) =>
-  queryOptions({
-    queryKey: ['parts', 'purchase-order-search', keyword] as const,
-    queryFn: ({ signal }) => searchItems(keyword, signal),
-    staleTime: ITEM_SEARCH_STALE_MS,
   })

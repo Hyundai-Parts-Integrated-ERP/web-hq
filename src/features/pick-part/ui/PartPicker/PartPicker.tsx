@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { type KeyboardEvent, useEffect, useId, useState } from 'react'
-import { itemSearchQueryOptions } from '../../api/purchaseOrderQuery'
-import { formatAmount } from '../../model/format'
+import { itemSearchQueryOptions } from '../../api/itemSearchQuery'
 import type { ItemOption } from '../../model/types'
 import * as styles from './PartPicker.css'
 
 const SEARCH_DELAY_MS = 300 // 목록 검색과 같은 대기 시간
 const SEARCH_MIN_LENGTH = 1 // 부품명 한 글자(예: "벨")로도 찾을 수 있게
 const KEYWORD_MAX_LENGTH = 50 // 부품 API 검색어 최대 길이
+
+// 금액: ₩1,680,000 (구매 주문, 지점 발주와 같은 표기)
+const formatAmount = (value: number) => `₩${value.toLocaleString()}`
 
 type PickedPart = { sku: string; itemName: string }
 

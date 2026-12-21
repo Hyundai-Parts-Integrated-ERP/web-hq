@@ -83,9 +83,3 @@ export type PurchaseOrderListQuery = {
 // 작성 화면에서 고르는 값들
 export type VendorOption = { code: string; name: string; active: boolean }
 export type WarehouseOption = { code: string; name: string }
-export type ItemOption = {
-  sku: string
-  name: string
-  unit: string
-  unitPrice: number
-}
