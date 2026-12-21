@@ -110,15 +110,16 @@ export const button = styleVariants({
       },
     },
   ],
-  // 평소엔 회색 면, 마우스를 올리면 꽉 찬 빨강 => 다른 버튼 옆에서 위험한 동작이 튀지 않게
-  hoverDanger: [
+  // 평소엔 회색 면, 마우스를 올리면 마이페이지 버튼(navy)과 같은 남색 면 + 흰 글자
+  // 취소, 거절처럼 되돌리기 어려운 동작 => 다른 버튼 옆에서 튀지 않게 평소엔 회색
+  hoverNavy: [
     base,
     {
       background: colors.tile,
       color: colors.text2,
       selectors: {
-        '&:hover:not(:disabled)': { background: colors.red, color: colors.surface },
-        '&:active:not(:disabled)': { background: darken(colors.red, 10), color: colors.surface },
+        '&:hover:not(:disabled)': { background: colors.sidebarHover, color: colors.surface },
+        '&:active:not(:disabled)': { background: colors.sidebarActive, color: colors.surface },
       },
     },
   ],

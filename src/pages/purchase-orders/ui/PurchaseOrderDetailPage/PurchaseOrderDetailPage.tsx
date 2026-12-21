@@ -87,7 +87,7 @@ export default function PurchaseOrderDetailPage() {
         {hasActions && (
           <div className={styles.actions}>
             {canCancel && (
-              <Button variant="hoverDanger" size="medium" onClick={() => setOpenModal('cancel')}>
+              <Button variant="hoverNavy" size="medium" onClick={() => setOpenModal('cancel')}>
                 주문 취소
               </Button>
             )}

@@ -78,12 +78,14 @@ export const ENDPOINTS = {
     cancel: (poNumber: string) => `${PURCHASE_ORDER_BASE}/${poNumber}/cancel`,
   },
   salesOrder: {
-    list: SALES_ORDER_BASE,
+    list: SALES_ORDER_BASE, // GET 목록, POST 지점 발주 요청 작성(Idempotency-key 필수)
+    summary: `${SALES_ORDER_BASE}/summary`, // 상태별 건수(기간 제한 없음, 지점은 자기 지점만)
     detail: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}`,
     availability: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/availability`, // 승인 전 출고 창고 재고
     approve: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/approve`, // 본문 없음
     reject: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/reject`,
     cancel: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/cancel`,
+    receive: (soNumber: string) => `${SALES_ORDER_BASE}/${soNumber}/receive`, // 지점 도착 입고 확인
   },
   dashboard: {
     summary: `${DASHBOARD_BASE}/summary`, // 본사 KPI 카드

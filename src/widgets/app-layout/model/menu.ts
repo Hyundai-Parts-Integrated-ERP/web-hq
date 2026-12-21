@@ -7,6 +7,7 @@ import clockIcon from '@/shared/assets/icons/menu/clock.svg'
 import factoryIcon from '@/shared/assets/icons/menu/factory.svg'
 import officeIcon from '@/shared/assets/icons/menu/office.svg'
 import partIcon from '@/shared/assets/icons/menu/part.svg'
+import plusIcon from '@/shared/assets/icons/menu/plus.svg'
 import usersIcon from '@/shared/assets/icons/menu/users.svg'
 import { ROUTES } from '@/shared/config'
 
@@ -16,7 +17,7 @@ export type MenuItem = {
   icon: string
   // 없으면 모든 역할에 보임
   allowedRoles?: Role[]
-  // 지점 직원에게 다르게 보일 이름 (같은 화면을 조회만 할 때)
+  // 지점 계정에게 다르게 보일 이름 (같은 화면을 조회만 하거나 지점 기준으로 볼 때)
   branchLabel?: string
 }
 
@@ -27,13 +28,20 @@ export type MenuGroup = {
 }
 
 const MENU_GROUPS: MenuGroup[] = [
-  { items: [{ label: '대시보드', path: ROUTES.home, icon: chartIcon }] },
+  // 지점 계정은 자기 지점 현황만 => "지점 현황" (이슈 #58)
+  { items: [{ label: '대시보드', branchLabel: '지점 현황', path: ROUTES.home, icon: chartIcon }] },
   {
     title: '재고/창고',
     items: [
       { label: '재고 현황', path: ROUTES.inventory, icon: boxIcon },
       { label: '재고 변동 이력', path: ROUTES.inventoryHistory, icon: clockIcon },
-      { label: '창고·지점 관리', path: ROUTES.warehouses, icon: factoryIcon },
+      // 지점 계정은 조회만 => "창고 조회"
+      {
+        label: '창고·지점 관리',
+        branchLabel: '창고 조회',
+        path: ROUTES.warehouses,
+        icon: factoryIcon,
+      },
       // 기획: 지점 직원은 조회만 => 메뉴 이름도 "부품 조회"
       { label: '부품 마스터', branchLabel: '부품 조회', path: ROUTES.parts, icon: partIcon },
     ],
@@ -41,6 +49,20 @@ const MENU_GROUPS: MenuGroup[] = [
   {
     title: '발주·구매',
     items: [
+      // 기획 SO-04: 지점 전용 (본사는 지점 발주 관리 SO-01을 씀)
+      {
+        label: '발주 내역',
+        path: ROUTES.myOrders,
+        icon: clipboardIcon,
+        allowedRoles: ['BRANCH_MANAGER', 'BRANCH_STAFF'],
+      },
+      // 기획 SO-05: 지점 전용 바로가기 => 목록을 거치지 않고 작성 화면으로
+      {
+        label: '발주 요청',
+        path: ROUTES.myOrderNew,
+        icon: plusIcon,
+        allowedRoles: ['BRANCH_MANAGER', 'BRANCH_STAFF'],
+      },
       // 기획 SO-01: 본사 전용 (지점은 자기 지점 발주 화면 SO-04를 씀) => 지점 계정은 메뉴 숨김
       {
         label: '지점 발주 관리',
@@ -88,18 +110,20 @@ export function getVisibleMenuGroups(role: Role) {
 
 const MENU_PATHS = MENU_GROUPS.flatMap((group) => group.items).map((item) => item.path)
 
-// 다른 메뉴 경로의 앞부분인 메뉴(/, /inventory)는 정확히 일치할 때만 선택
-// 나머지는 하위 경로(상세 화면)에서도 선택 유지
-export function isExactMatchMenu(path: string) {
-  const prefix = path.endsWith('/') ? path : `${path}/`
-  return MENU_PATHS.some((other) => other !== path && other.startsWith(prefix))
+// 주소가 이 메뉴 경로이거나 그 하위 경로(상세 화면)인지 (대시보드 '/'는 정확히 같을 때만)
+function matchesPath(path: string, pathname: string) {
+  if (pathname === path) return true
+  return path !== '/' && pathname.startsWith(`${path}/`)
 }
 
-// 지금 주소가 이 메뉴의 화면인지
+// 지금 주소가 이 메뉴의 화면인지: 더 길게 맞는 메뉴가 있으면 그 메뉴만 선택
+// => /inventory/history는 재고 변동 이력만, /my-orders/new는 발주 요청만, /my-orders/SO-…는 발주 내역
 // NavLink의 선택 기준과 같게 대소문자는 무시함 (라우터도 /INVENTORY를 같은 화면으로 보여 줌)
 export function isMenuActive(path: string, pathname: string) {
   const current = pathname.toLowerCase()
   const target = path.toLowerCase()
-  if (current === target) return true
-  return !isExactMatchMenu(path) && current.startsWith(`${target}/`)
+  if (!matchesPath(target, current)) return false
+  return !MENU_PATHS.some(
+    (other) => other.length > target.length && matchesPath(other.toLowerCase(), current),
+  )
 }

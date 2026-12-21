@@ -22,10 +22,7 @@ export default function NotificationRow({ notification, onSelect }: Props) {
   const priorityLabel = PRIORITY_LABEL[priority]
   const urgent = isUrgent(notification)
   return (
-    <DropdownMenu.Item
-      className={read ? `${styles.item} ${styles.itemRead}` : styles.item}
-      onSelect={onSelect}
-    >
+    <DropdownMenu.Item className={getItemClassName(read, urgent)} onSelect={onSelect}>
       <span className={styles.iconWrap}>
         <img
           src={getNotificationIcon(notification)}
@@ -45,8 +42,20 @@ export default function NotificationRow({ notification, onSelect }: Props) {
           <span className={styles.time}>{formatNotificationTime(createdAt)}</span>
           {!read && <span className={styles.unreadDot} aria-label="안 읽음" />}
         </span>
-        <span className={styles.body}>{body}</span>
+        <span className={styles.body}>{breakSentences(body)}</span>
       </span>
     </DropdownMenu.Item>
   )
+}
+
+// 카드 면: 읽음 회색 > 안 읽은 긴급 연코랄 > 안 읽음 연파랑
+function getItemClassName(read: boolean, urgent: boolean) {
+  if (read) return `${styles.item} ${styles.itemRead}`
+  if (urgent) return `${styles.item} ${styles.itemUrgent}`
+  return styles.item
+}
+
+// 문장이 끝나면 (. ! ? 뒤 띄어쓰기) 줄을 바꿈 => "승인되었습니다." 다음 문장은 새 줄에서 시작
+function breakSentences(body: string) {
+  return body.replace(/([.!?])\s+/g, '$1\n')
 }

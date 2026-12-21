@@ -152,14 +152,6 @@ export const kpiValueAlert = style({
 })
 
 // 지점 공급가액: 금액이라 "건" 없이 숫자만
-export const kpiAmount = style({
-  margin: 0,
-  fontSize: KPI_VALUE_SIZE_PX,
-  fontWeight: 700,
-  color: colors.text1,
-  fontVariantNumeric: 'tabular-nums',
-})
-
 // 실패한 서비스 묶음 안내
 export const kpiMessage = style({
   ...typography.label,
@@ -590,4 +582,30 @@ export const message = style({
 export const messageVariant = styleVariants({
   default: [message],
   compact: [message, { padding: 0, textAlign: 'left' }],
+})
+
+// 지점 대시보드 아래 목록 줄: 번호 | 품목 | 오른쪽 값 (본사 할 일보다 칸이 적음)
+export const branchTodoRow = style({
+  gridTemplateColumns: '130px minmax(0, 1fr) 120px',
+  cursor: 'pointer',
+})
+
+// 지점 재고 줄: 부품명 + 코드 | 현재고 / 안전재고 (부품명이 길어 두 칸만)
+export const stockRow = style({
+  gridTemplateColumns: 'minmax(0, 1fr) 140px',
+  cursor: 'pointer',
+})
+
+export const stockName = style({
+  display: 'flex',
+  flexDirection: 'column',
+  minWidth: 0,
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+})
+
+export const stockSku = style({
+  ...typography.caption,
+  color: colors.text3,
 })

@@ -10,8 +10,10 @@ const BADGE_PADDING_PX = 3 // 두 자리 이상일 때 양옆 여백
 const BADGE_FONT_SIZE_PX = 10
 const BADGE_OFFSET_PX = 4 // 종 오른쪽 위로 살짝 걸치게
 const ICON_WRAP_SIZE_PX = 36
+const CARD_GAP_PX = 8 // 카드 사이
+const MORE_CHEVRON_PX = 6 // 더 보기 옆 아래 꺾쇠
 const UNREAD_DOT_SIZE_PX = 6
-const BODY_LINES = 2 // 내용은 두 줄까지 (넘으면 말줄임)
+const BODY_LINES = 3 // 내용은 세 줄까지 (문장마다 줄을 바꿔 두 문장이 한 줄씩 넘쳐도 보이게, 넘으면 말줄임)
 const FILTER_PADDING_PX = 3 // 회색 틀과 안쪽 알약 사이
 const PILL_RADIUS = '999px'
 
@@ -131,6 +133,10 @@ export const readAll = style({
 
 // 스크롤 막대는 숨김 (휠, 터치, 키보드 스크롤은 그대로, 모달과 같음)
 export const list = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s16,
+  padding: `${space.s8} ${space.s16} ${space.s16}`,
   maxHeight: LIST_MAX_HEIGHT_PX,
   overflowY: 'auto',
   scrollbarWidth: 'none',
@@ -139,23 +145,42 @@ export const list = style({
   },
 })
 
-// 알림 한 줄: 아이콘 | 글자
+// 오늘 / 어제 / 이전 묶음: 제목 + 카드들
+export const group = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: CARD_GAP_PX,
+})
+
+export const groupLabel = style({
+  ...typography.label,
+  color: colors.text1,
+  fontWeight: 700,
+})
+
+// 알림 카드: 아이콘 | 글자, 안 읽음은 연파랑 면 (마우스를 올려도 테두리 없음)
 export const item = style({
   display: 'flex',
   alignItems: 'flex-start',
   gap: space.s12,
   padding: `${space.s12} ${space.s16}`,
+  borderRadius: radius.r12,
+  backgroundColor: colors.tint,
   outline: 'none',
   cursor: 'default',
-  selectors: {
-    '&[data-highlighted]': { backgroundColor: colors.tint },
-  },
 })
 
-// 읽은 알림: 제목, 내용 모두 한 단계 흐리게
-export const itemRead = style({})
+// 안 읽은 긴급 알림: 연한 코랄 면 (읽으면 다른 알림처럼 회색)
+export const itemUrgent = style({
+  backgroundColor: colors.dangerTint,
+})
 
-// 종류 아이콘: 연한 회색 원 안
+// 읽은 알림: 회색 면 + 제목, 내용 모두 한 단계 흐리게
+export const itemRead = style({
+  backgroundColor: colors.tile,
+})
+
+// 종류 아이콘: 카드 위 흰 원 안
 export const iconWrap = style({
   display: 'flex',
   flexShrink: 0,
@@ -164,7 +189,7 @@ export const iconWrap = style({
   width: ICON_WRAP_SIZE_PX,
   height: ICON_WRAP_SIZE_PX,
   borderRadius: '50%',
-  backgroundColor: colors.tile,
+  backgroundColor: colors.surface,
 })
 
 export const text = style({
@@ -241,6 +266,9 @@ export const body = style({
   color: colors.text2,
   WebkitBoxOrient: 'vertical',
   WebkitLineClamp: BODY_LINES,
+  whiteSpace: 'pre-line', // 문장 사이 줄바꿈(\n)을 그대로 보여줌
+  wordBreak: 'keep-all', // 한글도 단어 단위로 줄바꿈 ("없습니 / 다"처럼 끊기지 않게)
+  overflowWrap: 'anywhere', // 아주 긴 번호는 칸 안에서 끊음
   selectors: {
     [`${itemRead} &`]: { color: colors.text3 },
   },
@@ -249,14 +277,28 @@ export const body = style({
 // 더 보기: 목록 맨 아래 가운데 회색 글자
 export const more = style({
   ...typography.label,
-  padding: `${space.s12} ${space.s16}`,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: space.s8,
+  padding: `${space.s8} ${space.s16}`,
+  borderRadius: radius.r8,
   color: colors.text3,
-  textAlign: 'center',
   outline: 'none',
   cursor: 'default',
   selectors: {
     '&[data-highlighted]': { color: colors.main, backgroundColor: colors.tint },
     '&[data-disabled]': { color: colors.textDisabled },
+    // 아래 꺾쇠: 테두리 두 변을 돌려 그림 (아이콘 파일 없이)
+    '&:not([data-disabled])::after': {
+      content: '""',
+      width: MORE_CHEVRON_PX,
+      height: MORE_CHEVRON_PX,
+      marginTop: -MORE_CHEVRON_PX / 2,
+      borderRight: '1.5px solid currentColor',
+      borderBottom: '1.5px solid currentColor',
+      transform: 'rotate(45deg)',
+    },
   },
 })
 

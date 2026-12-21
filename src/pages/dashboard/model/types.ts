@@ -67,3 +67,41 @@ export type BranchDashboard = {
   asOf: string
   unavailableServices: ServiceName[]
 }
+
+// 지점 대시보드 아래 목록: 입고 확인할 발주 (서버 SalesOrderSummaryResponse 중 쓰는 값만)
+export type BranchReceiptTodo = {
+  soNumber: string
+  name: string // 첫 줄 부품명
+  lineCount: number
+  desiredDate: string
+  delayed: boolean
+}
+
+// 지점 대시보드 아래 목록: 부족한 재고 (서버 StockResponse 중 쓰는 값만)
+export type BranchShortStock = {
+  sku: string
+  itemName: string | null
+  unit: string | null
+  currentQuantity: number
+  safetyStock: number | null
+  status: 'NORMAL' | 'LOW' | 'OUT'
+}
+
+// 지점 발주 상태별 건수 (서버 /sales-orders/summary 중 도넛에 쓰는 값)
+export type BranchOrderCounts = {
+  requestedCount: number
+  approvedCount: number
+  receivedCount: number
+  rejectedCount: number
+  canceledCount: number
+}
+
+// 월별 입고 실적 (지점 요약을 달마다 기간을 넣어 부른 값)
+export type BranchMonthlyReceipt = {
+  month: string // YYYY-MM
+  receivedOrderCount: number
+  receivedSupplyAmount: number
+}
+
+// 재고 상태별 부품 수 (재고 목록 전체 개수)
+export type BranchStockStatusCounts = { NORMAL: number; LOW: number; OUT: number }

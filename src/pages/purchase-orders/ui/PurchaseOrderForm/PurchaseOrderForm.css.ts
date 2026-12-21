@@ -95,7 +95,6 @@ export const addLineButton = style({
   fontWeight: 600,
   cursor: 'default',
   selectors: {
-    '&:hover:not(:disabled)': { textDecoration: 'underline' },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: radius.r8 },
     '&:disabled': { opacity: 0.4 },
   },
@@ -207,6 +206,8 @@ export const quantityInput = style({
   textAlign: 'center',
   selectors: {
     '&:focus': { outline: 'none', borderColor: colors.main, background: colors.surface },
+    // 누르면 "0" 안내 글자를 지움 => 바로 입력하는 칸으로 보임
+    '&:focus::placeholder': { color: 'transparent' },
     '&[aria-invalid="true"]': { borderColor: colors.red },
     '&:disabled': { color: colors.textDisabled },
   },

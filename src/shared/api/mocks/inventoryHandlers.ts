@@ -547,6 +547,70 @@ export function receivePurchaseOrderStock(receipt: {
   }
 }
 
+// 지점 발주 입고 확인 (salesHandlers에서 부름)
+// 출고 창고: 승인 때 잡은 예약을 풀고 받은 수량만큼 현재고를 줄임 (출고)
+// 받은 창고: 받은 수량만큼 늘림 (입고), 0개 받은 줄은 이력 없음
+// 입고 확인 전에 출고 창고 현재고가 받은 수량(부품별 합)을 모두 채우는지 확인
+// 모자라면 입고 확인을 거절 => 예약, 재고, 이력을 하나도 바꾸지 않음 (출고 이력과 실제 감소가 어긋나지 않게)
+export function canShipSalesOrderStock(
+  fromWarehouseCode: string,
+  lines: { sku: string; quantity: number }[],
+) {
+  const totals = new Map<string, number>()
+  for (const { sku, quantity } of lines) totals.set(sku, (totals.get(sku) ?? 0) + quantity)
+  return [...totals].every(
+    ([sku, quantity]) => (findStock(sku, fromWarehouseCode)?.currentQuantity ?? 0) >= quantity,
+  )
+}
+
+export function receiveSalesOrderStock(receipt: {
+  soNumber: string
+  fromWarehouseCode: string
+  toWarehouseCode: string
+  approvedLines: { sku: string; quantity: number }[]
+  receivedLines: { sku: string; quantity: number }[]
+  receivedDate: string
+  performedBy: string
+  memo: string | null
+}) {
+  changeReservation(receipt.fromWarehouseCode, receipt.approvedLines, -1)
+  const recordedAt = now()
+  const receivedDay = dayjs(receipt.receivedDate)
+  const occurredAt = receivedDay.isSame(dayjs(), 'day') ? recordedAt : receivedDay.format()
+  const move = (warehouseCode: string, sku: string, quantity: number) => {
+    const found = findStock(sku, warehouseCode)
+    const stock = found ?? emptyStock(sku, warehouseCode)
+    if (!found) stocks.push(stock)
+    const after = Math.max(stock.currentQuantity + quantity, 0)
+    Object.assign(stock, {
+      currentQuantity: after,
+      lastMovedAt: recordedAt,
+      version: stock.version + 1,
+    })
+    movements.push({
+      id: nextMovementId,
+      occurredAt,
+      sku,
+      warehouseCode,
+      type: quantity < 0 ? 'OUTBOUND' : 'INBOUND',
+      quantity,
+      balanceAfter: after,
+      sourceType: 'SALES_ORDER',
+      sourceNo: receipt.soNumber,
+      reasonCode: null,
+      memo: receipt.memo,
+      performedBy: receipt.performedBy,
+      recordedAt,
+    })
+    nextMovementId += 1
+  }
+  for (const { sku, quantity } of receipt.receivedLines) {
+    if (quantity === 0) continue
+    move(receipt.fromWarehouseCode, sku, -quantity)
+    move(receipt.toWarehouseCode, sku, quantity)
+  }
+}
+
 export const inventoryHandlers = [
   // 창고 목록: 코드순 전체 (type, active로 거름)
   http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {

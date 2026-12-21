@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import leftIcon from '@/shared/assets/icons/line/left.svg'
+import { type ItemOption, PartPicker } from '@/features/pick-part'
 import { getErrorReasons } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
@@ -23,8 +24,6 @@ import {
   type PurchaseOrderFormValue,
   type PurchaseOrderLineFormValue,
 } from '../../model/purchaseOrderSchema'
-import type { ItemOption } from '../../model/types'
-import PartPicker from '../PartPicker/PartPicker'
 import * as styles from './PurchaseOrderForm.css'
 
 const REMOVE_ICON_SIZE_PX = 16
