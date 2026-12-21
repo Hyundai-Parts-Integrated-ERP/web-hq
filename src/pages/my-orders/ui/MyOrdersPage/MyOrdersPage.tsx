@@ -11,6 +11,8 @@ import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { isReversedRange } from '../../model/period'
 import { toMyOrderListQuery } from '../../model/toMyOrderListQuery'
 import { useMyOrderSearchParams } from '../../model/useMyOrderSearchParams'
+import CancelMyOrderModal from '../MyOrderActionModal/CancelMyOrderModal'
+import ReceiveMyOrderModal from '../MyOrderActionModal/ReceiveMyOrderModal'
 import MyOrderCountCards from '../MyOrderCountCards'
 import MyOrderFilters from '../MyOrderFilters'
 import type { MyOrderRowAction } from '../MyOrderRowMenu/rowMenuItems'
@@ -50,9 +52,8 @@ export default function MyOrdersPage() {
     if (isPageOutOfRange) updateParams({ page: lastPage }, { replace: true })
   }, [isPageOutOfRange, lastPage, updateParams])
 
-  // 행 메뉴에서 연 모달 (입고 확인, 요청 취소) => 모달은 5, 6단계에서 붙임
-  // 모달을 붙이기 전까지는 고른 값만 저장 (6단계에서 [modal, setModal]로 바꾸고 모달을 그림)
-  const [, setModal] = useState<{ action: MyOrderRowAction; soNumber: string } | null>(null)
+  // 행 메뉴에서 연 모달 (입고 확인, 요청 취소) + 대상 SO 번호
+  const [modal, setModal] = useState<{ action: MyOrderRowAction; soNumber: string } | null>(null)
 
   // 새로고침 : 목록, 상태별 건수, 요약 카드를 함께 다시 받음
   const queryClient = useQueryClient()
@@ -138,6 +139,13 @@ export default function MyOrdersPage() {
           />
         </footer>
       </section>
+
+      {modal?.action === 'receive' && (
+        <ReceiveMyOrderModal soNumber={modal.soNumber} onClose={() => setModal(null)} />
+      )}
+      {modal?.action === 'cancel' && (
+        <CancelMyOrderModal soNumber={modal.soNumber} onClose={() => setModal(null)} />
+      )}
     </div>
   )
 }
