@@ -3,7 +3,7 @@ import { createSentryBrowserRouter } from '../sentry'
 import { ChangePasswordPage } from '@/pages/change-password'
 import { DashboardPage } from '@/pages/dashboard'
 import { LoginPage } from '@/pages/login'
-import { MyOrdersPage } from '@/pages/my-orders'
+import { MyOrderDetailPage, MyOrdersPage, NewMyOrderPage } from '@/pages/my-orders'
 import { MyPage } from '@/pages/my-page'
 import { PreparingPage } from '@/pages/preparing'
 import { ROUTES } from '@/shared/config'
@@ -73,7 +73,11 @@ export const router = createSentryBrowserRouter([
           // 내 지점 발주 (기획 SO-04): 지점 2역할만, 본사는 지점 발주 관리(SO-01)를 씀
           {
             element: <RoleGuard allowedRoles={['BRANCH_MANAGER', 'BRANCH_STAFF']} />,
-            children: [{ path: ROUTES.myOrders, element: <MyOrdersPage /> }],
+            children: [
+              { path: ROUTES.myOrders, element: <MyOrdersPage /> },
+              { path: ROUTES.myOrderNew, element: <NewMyOrderPage /> },
+              { path: ROUTES.myOrderDetail, element: <MyOrderDetailPage /> },
+            ],
           },
           // 관리자 전용
           {
