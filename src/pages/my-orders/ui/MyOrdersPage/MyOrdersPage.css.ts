@@ -290,7 +290,7 @@ export const mutedText = style({
 // 위에 비치 되어 있는 요약 카드 4개
 export const countCards = style({
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0. 1fr))',
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
   gap: space.s12,
 })
 
@@ -306,7 +306,8 @@ export const countCard = style({
   textAlign: 'left',
   cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
-    '&hover': { backgroundColor: colors.tint }, // 고른 카드 : 연한 파랑면 + 파란 테두라
+    '&:hover': { backgroundColor: colors.tint },
+    // 고른 카드: 연한 파랑 면 + 파란 테두리
     '&[aria-pressed="true"]': {
       backgroundColor: colors.tint,
       boxShadow: `inset 0 0 0 1px ${colors.main}`,
