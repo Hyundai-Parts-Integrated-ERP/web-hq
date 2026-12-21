@@ -29,6 +29,7 @@ type Props = {
   max?: string // 이 날보다 뒤는 고를 수 없음
   'aria-label': string
   'aria-invalid'?: boolean
+  'aria-describedby'?: string // 오류 문구(Field)와 연결할 때
   placeholder?: string // 고르기 전에 칸에 보이는 글자
   className?: string // 날짜 칸 크기 (필터 줄 등)
   isAlwaysBelow?: boolean // 아래 공간이 좁아도 위로 뒤집지 않고 항상 칸 아래에 열림 (모달 안 등)
@@ -44,6 +45,7 @@ export default function DatePicker({
   max,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
   placeholder,
   className,
   isAlwaysBelow = false,
@@ -60,6 +62,7 @@ export default function DatePicker({
         className={[styles.trigger, className].filter(Boolean).join(' ')}
         aria-label={value ? `${ariaLabel} ${value}` : ariaLabel}
         aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
       >
         {value || <span className={styles.placeholder}>{placeholder}</span>}
         <span className={styles.chevron}>

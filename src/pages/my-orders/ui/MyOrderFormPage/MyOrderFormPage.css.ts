@@ -7,7 +7,6 @@ const QUANTITY_INPUT_WIDTH_PX = 56 // 4자리(9999)까지 한눈에, 더 긴 수
 const REMOVE_BUTTON_SIZE_PX = 32
 const REMOVE_COLUMN_WIDTH_PX = 56 // 삭제 버튼(32) + 좌우 여백
 const PART_COLUMN_WIDTH_PX = 320 // 긴 부품명(드라이브샤프트 (후륜) 등)이 한 줄에 들어가는 폭
-const TOTAL_VALUE_SIZE_PX = 24
 const BACK_BUTTON_SIZE_PX = 32
 const ADD_MARK_SIZE_PX = 18
 
@@ -274,7 +273,7 @@ export const totalLabel = style({
 })
 
 export const totalValue = style({
-  fontSize: TOTAL_VALUE_SIZE_PX,
+  fontSize: typography.heading.fontSize, // 제목과 같은 24px
   fontWeight: 700,
   color: colors.text1,
   fontVariantNumeric: 'tabular-nums',

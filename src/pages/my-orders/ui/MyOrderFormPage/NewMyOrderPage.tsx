@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { type ItemOption, PartPicker } from '@/features/pick-part'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
@@ -61,6 +61,14 @@ const lineAmount = ({ quantity, unitPrice }: MyOrderLineFormValue) =>
 // 발주 요청 작성 (SO-05): 지점이 본사에 부품을 요청 => 항상 승인 대기로 저장
 // 출고 창고는 서버가 지점 담당 창고로 정함, 단가는 서버가 저장 시점의 부품 마스터 단가로 저장
 // 품목이 많을 수 있어 모달이 아닌 전체 페이지 (구매 주문 작성과 같은 구성)
+// 메모 높이를 내용에 맞춤: 한 줄 높이에서 시작해 여러 줄을 쓰거나 붙여 넣으면 늘어남 (구매 주문 작성과 같음)
+function fitNoteHeight(element: HTMLTextAreaElement | null) {
+  if (!element) return
+  element.style.height = 'auto'
+  const borderHeight = element.offsetHeight - element.clientHeight
+  element.style.height = `${element.scrollHeight + borderHeight}px`
+}
+
 export default function NewMyOrderPage() {
   const backToList = useBackToList()
   const { showToast } = useToast()
@@ -73,6 +81,7 @@ export default function NewMyOrderPage() {
     register,
     handleSubmit,
     setValue,
+    subscribe,
     formState: { errors, isDirty },
   } = useForm<MyOrderFormValue>({
     resolver: zodResolver(myOrderSchema),
@@ -88,6 +97,11 @@ export default function NewMyOrderPage() {
 
   const [saveError, setSaveError] = useState<unknown>(null)
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false)
+
+  // 입력을 바꾸면 이전 요청 오류를 지움 => 고친 뒤에도 지난 오류 문구가 남지 않게
+  useEffect(() => {
+    return subscribe({ formState: { values: true }, callback: () => setSaveError(null) })
+  }, [subscribe])
 
   const submit = handleSubmit(async (value) => {
     setSaveError(null)
@@ -115,6 +129,7 @@ export default function NewMyOrderPage() {
     setValue(`lines.${index}.unitPrice`, item.unitPrice, options)
   }
 
+  const noteField = register('note')
   const isLineLimit = fields.length >= MAX_LINE_COUNT
   const saveReasons = saveError ? getErrorReasons(saveError) : []
 
@@ -158,6 +173,7 @@ export default function NewMyOrderPage() {
                   placeholder="날짜 선택"
                   aria-label="도착 희망일"
                   aria-invalid={!!fieldState.error}
+                  aria-describedby={getFieldMessageId(FIELD_ID.desiredDate)}
                   className={styles.control}
                 />
               </Field>
@@ -192,7 +208,15 @@ export default function NewMyOrderPage() {
             maxLength={NOTE_MAX_LENGTH}
             error={errors.note?.message}
             rows={1}
-            {...register('note')}
+            {...noteField}
+            ref={(element) => {
+              noteField.ref(element)
+              fitNoteHeight(element)
+            }}
+            onChange={(event) => {
+              void noteField.onChange(event)
+              fitNoteHeight(event.target)
+            }}
           />
         </fieldset>
       </section>
