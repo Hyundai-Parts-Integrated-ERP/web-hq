@@ -133,6 +133,10 @@ export const BRANCH_LIST_SIZE = 5
 // 발주 목록은 요청일 기간이 필수(최대 365일) => 오래전에 요청한 도착 대기도 빠지지 않게 1년
 const RECEIPT_PERIOD_DAYS = 364
 
+// 도착 대기 조회 시작일 => 목록으로 이동할 때도 같은 기간을 넘김 (목록 기본은 90일)
+export const receiptPeriodFrom = () =>
+  dayjs().subtract(RECEIPT_PERIOD_DAYS, 'day').format(DATE_FORMAT)
+
 type Page<T> = { content: T[]; totalElements: number }
 
 // 입고 확인할 발주: 도착 대기(승인)만, 도착 희망일이 이른 순 => 지연된 발주가 맨 위
@@ -141,7 +145,7 @@ async function getBranchReceipts() {
   const { data } = await api.get<Page<BranchReceiptTodo>>(ENDPOINTS.salesOrder.list, {
     params: {
       statuses: 'APPROVED',
-      from: dayjs().subtract(RECEIPT_PERIOD_DAYS, 'day').format(DATE_FORMAT),
+      from: receiptPeriodFrom(),
       to: dayjs().format(DATE_FORMAT),
       sort: 'desiredDate,asc',
       page: 0,

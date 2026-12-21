@@ -23,7 +23,8 @@ export function useMyOrderStatusCounts(params: SalesOrderSearchParams, enabled: 
     SALES_ORDER_STATUSES.map((status, index) => [status, results[index].data?.totalElements]),
   ) as Record<SalesOrderStatus, number | undefined>
   const delayed = results.at(-1)?.data?.totalElements
-  const isReady = results.every((result) => result.data)
+  // 전체 합은 상태 5개로만 셈 => 지연 조회가 실패해도 전체 건수는 보임
+  const isReady = SALES_ORDER_STATUSES.every((status) => counts[status] !== undefined)
   // 전체 = 상태별 합 (요청을 하나 더 보내지 않음)
   const total = isReady
     ? SALES_ORDER_STATUSES.reduce((sum, status) => sum + (counts[status] ?? 0), 0)

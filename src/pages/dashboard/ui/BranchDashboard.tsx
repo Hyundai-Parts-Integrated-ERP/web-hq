@@ -11,6 +11,7 @@ import {
   branchShortStocksQueryOptions,
   branchStockStatusQueryOptions,
   BRANCH_MONTH_COUNT,
+  receiptPeriodFrom,
 } from '../api/dashboardQuery'
 import {
   BRANCH_ORDER_STATUS_LABEL,
@@ -36,7 +37,11 @@ import StatusDonut from './StatusDonut'
 export default function BranchDashboard() {
   const navigate = useNavigate()
   const { data, isPending, isError } = useQuery(branchDashboardQueryOptions())
-  const toMyOrders = (status: string) => navigate(`${ROUTES.myOrders}?status=${status}`)
+  // 도착 대기는 카드와 같은 요청일 기간으로 => 오래전에 요청한 도착 대기도 목록에 보임
+  const toMyOrders = (status: string) => {
+    const period = status === 'APPROVED' ? `&from=${receiptPeriodFrom()}` : ''
+    navigate(`${ROUTES.myOrders}?status=${status}${period}`)
+  }
 
   return (
     <div className={styles.page}>
@@ -93,7 +98,7 @@ export default function BranchDashboard() {
       <div className={styles.statusGrid}>
         <ReceiptCard onMore={() => toMyOrders('APPROVED')} />
         <ShortStockCard
-          onMore={() => navigate(`${ROUTES.inventory}?status=LOW`)}
+          onSelect={(status) => navigate(`${ROUTES.inventory}?status=${status}`)}
           onOrder={() => navigate(ROUTES.myOrderNew)}
         />
       </div>
@@ -228,7 +233,14 @@ function ReceiptCard({ onMore }: { onMore: () => void }) {
 }
 
 // 부족한 재고: 부품명 + 코드 | 현재고 / 안전재고 (없음은 코랄)
-function ShortStockCard({ onMore, onOrder }: { onMore: () => void; onOrder: () => void }) {
+// 줄을 누르면 그 부품의 상태(부족, 없음) 목록으로 => 없음 부품이 부족 목록에서 빠지지 않게
+function ShortStockCard({
+  onSelect,
+  onOrder,
+}: {
+  onSelect: (status: BranchShortStock['status']) => void
+  onOrder: () => void
+}) {
   const { data, isPending, isError } = useQuery(branchShortStocksQueryOptions())
 
   return (
@@ -251,7 +263,7 @@ function ShortStockCard({ onMore, onOrder }: { onMore: () => void; onOrder: () =
               <button
                 type="button"
                 className={`${styles.todoRow} ${styles.stockRow}`}
-                onClick={onMore}
+                onClick={() => onSelect(stock.status)}
               >
                 <span className={styles.stockName}>
                   <span className={styles.todoNumber}>{stock.itemName ?? stock.sku}</span>
