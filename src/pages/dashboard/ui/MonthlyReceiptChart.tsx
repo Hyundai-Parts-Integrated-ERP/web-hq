@@ -11,7 +11,7 @@ const KIND_LABEL: Record<Kind, string> = { amount: '공급가액', count: '입�
 const KIND_UNIT: Record<Kind, string> = { amount: '(원)', count: '(건)' }
 
 // 한 달 막대: 아직 못 받은 달은 data 없음 => 빈 자리만 (값 글자 없음)
-export type MonthBar = { month: string; data: BranchMonthlyReceipt | undefined }
+type MonthBar = { month: string; data: BranchMonthlyReceipt | undefined }
 
 const valueOf = (receipt: BranchMonthlyReceipt | undefined, kind: Kind) => {
   if (!receipt) return 0

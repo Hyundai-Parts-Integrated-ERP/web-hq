@@ -9,6 +9,8 @@ const SIDE_WIDTH_PX = 300 // 오른쪽 진행, 처리 이력 칸
 const STEP_DOT_SIZE_PX = 24
 const CURRENT_RING_PX = 7 // 지금 단계 링 두께 => 가운데 흰 점이 남음
 const STEP_GAP_PX = 28 // 단계 사이 간격 (세로 선 길이)
+const STEP_LINE_INSET_PX = 4 // 세로 선과 동그라미 사이 띄움
+const STEP_BODY_GAP_PX = 2 // 단계 이름, 처리일, 내용 사이
 
 // 지점 발주 상세: 구매 주문 상세와 같은 모양 (페이지끼리 import하지 않아서 이 화면에 따로 둠)
 export const page = style({
@@ -278,8 +280,8 @@ export const step = style({
     '&:not(:last-child)::after': {
       content: '""',
       position: 'absolute',
-      top: STEP_DOT_SIZE_PX + 4,
-      bottom: -(STEP_GAP_PX - 4),
+      top: STEP_DOT_SIZE_PX + STEP_LINE_INSET_PX,
+      bottom: -(STEP_GAP_PX - STEP_LINE_INSET_PX),
       left: (STEP_DOT_SIZE_PX - 1) / 2,
       width: 1,
       backgroundColor: colors.divider,
@@ -290,7 +292,7 @@ export const step = style({
 export const stepBody = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
+  gap: STEP_BODY_GAP_PX,
   minWidth: 0,
 })
 

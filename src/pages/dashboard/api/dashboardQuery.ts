@@ -17,6 +17,8 @@ import type {
 // (요약, 차트는 서버가 재고·구매 서비스까지 불러서 무거움). 새로고침 버튼은 바로 다시 받음
 const DASHBOARD_STALE_MS = 30_000
 // 지지난 달 이전 입고 실적은 거의 바뀌지 않음 => 길게 캐시 (입고 확인, 새로고침 버튼은 바로 다시 받음)
+// 이번 달, 지난 달은 짧게 => 늦게 입고 확인한 발주가 바로 보이게
+const RECENT_MONTH_COUNT = 2
 const PAST_MONTH_STALE_MS = 10 * 60_000
 
 const DATE_FORMAT = 'YYYY-MM-DD'
@@ -115,7 +117,9 @@ export const branchDashboardQueryOptions = () =>
 // 이번 달은 위 카드와 같은 키 => 요청 하나, 이번 달·지난 달은 30초, 그 전 달은 10분 캐시
 export const branchMonthQueryOptions = (month: string) => {
   const period = toBranchPeriod(month)
-  const isRecent = dayjs(`${month}-01`).isAfter(dayjs().subtract(2, 'month').endOf('month'))
+  const isRecent = dayjs(`${month}-01`).isAfter(
+    dayjs().subtract(RECENT_MONTH_COUNT, 'month').endOf('month'),
+  )
   return queryOptions({
     queryKey: dashboardKeys.branch(period),
     queryFn: () => getBranchDashboard(period),
@@ -129,11 +133,11 @@ export const branchMonthQueryOptions = (month: string) => {
 }
 
 // 지점 대시보드 아래 목록은 몇 줄만 => 더 보려면 목록 화면으로
-export const BRANCH_LIST_SIZE = 5
+const BRANCH_LIST_SIZE = 5
 // 발주 목록은 요청일 기간이 필수(최대 365일) => 오래전에 요청한 도착 대기도 빠지지 않게 1년
 const RECEIPT_PERIOD_DAYS = 364
 
-// 도착 대기 조회 시작일 => 목록으로 이동할 때도 같은 기간을 넘김 (목록 기본은 90일)
+// 도착 대기 조회 시작일 => 도착 대기, 입고 완료 목록으로 이동할 때도 같은 기간을 넘김 (목록 기본은 90일)
 export const receiptPeriodFrom = () =>
   dayjs().subtract(RECEIPT_PERIOD_DAYS, 'day').format(DATE_FORMAT)
 
