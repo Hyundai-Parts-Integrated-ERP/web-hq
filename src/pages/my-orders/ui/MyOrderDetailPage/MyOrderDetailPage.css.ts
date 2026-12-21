@@ -2,6 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const BACK_BUTTON_SIZE_PX = 32
+const LINES_TABLE_MIN_WIDTH_PX = 820 // 이보다 좁으면 금액 칸이 넘침 => 표만 가로 스크롤
 const PART_COLUMN_WIDTH_PX = 200 // 부품명 + SKU 두 줄 (오른쪽에 진행·이력 칸이 생겨 본문이 좁음)
 const INFO_LABEL_WIDTH_PX = 120
 const INFO_ROW_HEIGHT_PX = 52
@@ -11,6 +12,9 @@ const CURRENT_RING_PX = 7 // 지금 단계 링 두께 => 가운데 흰 점이 �
 const STEP_GAP_PX = 28 // 단계 사이 간격 (세로 선 길이)
 const STEP_LINE_INSET_PX = 4 // 세로 선과 동그라미 사이 띄움
 const STEP_BODY_GAP_PX = 2 // 단계 이름, 처리일, 내용 사이
+const STEP_META_LINE_PX = 16 // 처리일·처리자 한 줄 (caption 줄 높이)
+// 단계마다 이름 + 처리일 한 줄 높이를 늘 차지 => 처리일이 없는 단계도 같은 높이라 세로 선 길이가 같음
+const STEP_MIN_HEIGHT_PX = STEP_DOT_SIZE_PX + STEP_BODY_GAP_PX + STEP_META_LINE_PX
 
 // 지점 발주 상세: 구매 주문 상세와 같은 모양 (페이지끼리 import하지 않아서 이 화면에 따로 둠)
 export const page = style({
@@ -193,9 +197,16 @@ export const lateDate = style({
   color: colors.coral,
 })
 
+// 품목 표 틀: 화면이 좁으면 표만 가로로 스크롤 (카드 밖으로 넘치지 않음)
+export const linesScroll = style({
+  width: '100%',
+  overflowX: 'auto',
+})
+
 // 품목 표: 읽기 전용 (작성 화면 표와 같은 칸 나눔, 삭제 칸 없음)
 export const linesTable = style({
   width: '100%',
+  minWidth: LINES_TABLE_MIN_WIDTH_PX,
   borderCollapse: 'separate',
   borderSpacing: 0,
   tableLayout: 'fixed',
@@ -275,6 +286,7 @@ export const step = style({
   gridTemplateColumns: `${STEP_DOT_SIZE_PX}px minmax(0, 1fr)`,
   columnGap: space.s12,
   alignItems: 'start',
+  minHeight: STEP_MIN_HEIGHT_PX,
   color: colors.text3,
   selectors: {
     '&:not(:last-child)::after': {

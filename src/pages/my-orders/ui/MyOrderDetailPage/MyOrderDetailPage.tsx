@@ -28,7 +28,7 @@ import { useBackToList } from './useBackToList'
 
 const BACK_ICON_SIZE_PX = 24
 
-// 내 지점 발주 상세 (SO-02, 지점은 조회 + 요청 취소)
+// 발주 내역 상세 (SO-02, 지점은 조회 + 요청 취소)
 // 승인 대기 : 요청 취소 (지점장은 모두, 직원은 본인 요청만)
 // 도착 대기 : 입고 확인 (받은 수량 입력 => 지점 재고 증가)
 export default function MyOrderDetailPage() {
@@ -136,45 +136,47 @@ export default function MyOrderDetailPage() {
             <h2 className={styles.sectionTitle}>
               요청 품목 <span className={styles.lineCount}>{order.lines.length}개</span>
             </h2>
-            <table className={styles.linesTable}>
-              <thead>
-                <tr>
-                  <TableHeaderCell>부품</TableHeaderCell>
-                  <TableHeaderCell>단위</TableHeaderCell>
-                  <TableHeaderCell>요청 수량</TableHeaderCell>
-                  <TableHeaderCell>받은 수량</TableHeaderCell>
-                  <TableHeaderCell>내 지점 현재고</TableHeaderCell>
-                  <TableHeaderCell>단가</TableHeaderCell>
-                  <TableHeaderCell>금액</TableHeaderCell>
-                </tr>
-              </thead>
-              <tbody>
-                {order.lines.map((line, index) => (
-                  <tr key={line.lineNo}>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>
-                      <span className={styles.partName}>{line.name}</span>
-                      <span className={styles.subValue}>{line.sku}</span>
-                    </td>
-                    <td className={`${styles.cell} ${styles.centerCell} ${styles.mutedCell}`}>
-                      {line.unit ?? '-'}
-                    </td>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>
-                      {formatCount(line.quantity)}
-                    </td>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>
-                      <ReceivedQuantity line={line} />
-                    </td>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>{stockText(index)}</td>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>
-                      {formatAmount(line.unitPrice)}
-                    </td>
-                    <td className={`${styles.cell} ${styles.centerCell}`}>
-                      {formatAmount(line.unitPrice * line.quantity)}
-                    </td>
+            <div className={styles.linesScroll}>
+              <table className={styles.linesTable}>
+                <thead>
+                  <tr>
+                    <TableHeaderCell>부품</TableHeaderCell>
+                    <TableHeaderCell>단위</TableHeaderCell>
+                    <TableHeaderCell>요청 수량</TableHeaderCell>
+                    <TableHeaderCell>받은 수량</TableHeaderCell>
+                    <TableHeaderCell>내 지점 현재고</TableHeaderCell>
+                    <TableHeaderCell>단가</TableHeaderCell>
+                    <TableHeaderCell>금액</TableHeaderCell>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {order.lines.map((line, index) => (
+                    <tr key={line.lineNo}>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>
+                        <span className={styles.partName}>{line.name}</span>
+                        <span className={styles.subValue}>{line.sku}</span>
+                      </td>
+                      <td className={`${styles.cell} ${styles.centerCell} ${styles.mutedCell}`}>
+                        {line.unit ?? '-'}
+                      </td>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>
+                        {formatCount(line.quantity)}
+                      </td>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>
+                        <ReceivedQuantity line={line} />
+                      </td>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>{stockText(index)}</td>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>
+                        {formatAmount(line.unitPrice)}
+                      </td>
+                      <td className={`${styles.cell} ${styles.centerCell}`}>
+                        {formatAmount(line.unitPrice * line.quantity)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className={styles.total}>
               <span className={styles.totalLabel}>총 금액</span>
               <span className={styles.totalValue}>{formatAmount(order.totalAmount)}</span>

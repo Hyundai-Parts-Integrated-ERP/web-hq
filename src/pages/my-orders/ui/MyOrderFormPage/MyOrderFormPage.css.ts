@@ -94,7 +94,6 @@ export const addLineButton = style({
   fontWeight: 600,
   cursor: 'default',
   selectors: {
-    '&:hover:not(:disabled)': { textDecoration: 'underline' },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: radius.r8 },
     '&:disabled': { opacity: 0.4 },
   },
