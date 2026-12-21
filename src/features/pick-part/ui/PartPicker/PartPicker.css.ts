@@ -5,6 +5,7 @@ const FIELD_HEIGHT_PX = 44 // 두 줄(부품명 + 코드)이 들어가는 높이
 const LIST_GAP_PX = 4
 const LIST_Z_INDEX = 200 // Select 목록과 같음
 const LIST_MIN_WIDTH_PX = 360 // 부품명, 코드, 단위, 단가가 한 줄에 읽히는 폭
+const LIST_MAX_HEIGHT_PX = 268 // 부품 5개 남짓 (한 줄 약 50) => 더 많으면 목록 안에서 스크롤, 화면 아래로 길게 늘어나지 않음
 
 // 검색창 + 아래 목록의 기준 틀
 export const root = style({
@@ -78,6 +79,9 @@ export const list = style({
   background: colors.surface,
   boxShadow: shadow.menu,
   listStyle: 'none',
+  maxHeight: LIST_MAX_HEIGHT_PX,
+  overflowY: 'auto',
+  overscrollBehavior: 'contain', // 목록 끝까지 굴려도 뒤 화면은 같이 스크롤되지 않음
 })
 
 // 한 줄: 왼쪽 부품명 + 코드, 오른쪽 단위 · 단가

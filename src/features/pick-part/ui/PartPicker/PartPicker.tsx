@@ -97,7 +97,10 @@ export default function PartPicker({
       setIsOpen(true)
       if (!isListShown || items.length === 0) return
       const step = event.key === 'ArrowDown' ? 1 : -1
-      setActiveIndex((index) => (index + step + items.length) % items.length)
+      const next = (activeIndex + step + items.length) % items.length
+      setActiveIndex(next)
+      // 목록 안에서 스크롤되므로 키보드로 고른 부품이 보이게 맞춤
+      document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: 'nearest' })
       return
     }
     // Enter는 폼 제출 대신 목록에서 고름
