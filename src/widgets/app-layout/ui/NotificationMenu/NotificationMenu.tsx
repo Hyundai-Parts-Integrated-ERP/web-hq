@@ -13,7 +13,7 @@ import {
   useReadAllNotifications,
   useReadNotification,
 } from '../../api/notificationQuery'
-import { getNotificationLink, type NotificationItem } from '../../model/notification'
+import { getNotificationLink, groupByDay, type NotificationItem } from '../../model/notification'
 import * as profileStyles from '../ProfileMenu/ProfileMenu.css'
 import * as styles from './NotificationMenu.css'
 import NotificationRow from './NotificationRow'
@@ -152,12 +152,18 @@ export default function NotificationMenu() {
                 <EmptyMessage filter={filter} canLoadMore={canLoadMore} />
               </p>
             )}
-            {notifications.map((notification) => (
-              <NotificationRow
-                key={notification.id}
-                notification={notification}
-                onSelect={() => open(notification)}
-              />
+            {/* 오늘 / 어제 / 이전으로 묶어 카드로 */}
+            {groupByDay(notifications).map((group) => (
+              <DropdownMenu.Group key={group.label} className={styles.group}>
+                <DropdownMenu.Label className={styles.groupLabel}>{group.label}</DropdownMenu.Label>
+                {group.items.map((notification) => (
+                  <NotificationRow
+                    key={notification.id}
+                    notification={notification}
+                    onSelect={() => open(notification)}
+                  />
+                ))}
+              </DropdownMenu.Group>
             ))}
             {canLoadMore && (
               <DropdownMenu.Item

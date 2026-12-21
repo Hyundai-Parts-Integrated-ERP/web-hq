@@ -66,7 +66,7 @@ const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
 // 알림을 누르면 갈 화면: 번호가 없는 이전 알림은 종류와 상관없이 읽음만 (undefined)
 // 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동, 구매 주문 상세는 본사만
-// 지점 발주(승인, 거절 등)는 본사 => 지점 발주 관리 상세, 지점 => 내 지점 발주 상세
+// 지점 발주(승인, 거절 등)는 본사 => 지점 발주 관리 상세, 지점 => 발주 내역 상세
 export function getNotificationLink(
   { sourceType, sourceNo }: NotificationItem,
   role: Role | undefined,
@@ -82,15 +82,36 @@ export function getNotificationLink(
   return generatePath(ROUTES.branchOrderDetail, { soNumber: sourceNo })
 }
 
+type NotificationGroup = { label: string; items: NotificationItem[] }
+
+// 받은 날로 묶음: 오늘 / 어제 / 이전 (목록이 최신순이라 순서는 그대로)
+export function groupByDay(notifications: NotificationItem[]): NotificationGroup[] {
+  const today = dayjs()
+  const yesterday = today.subtract(1, 'day')
+  const groups: NotificationGroup[] = [
+    { label: '오늘', items: [] },
+    { label: '어제', items: [] },
+    { label: '이전', items: [] },
+  ]
+  for (const notification of notifications) {
+    const createdAt = dayjs(notification.createdAt)
+    if (createdAt.isSame(today, 'day')) groups[0].items.push(notification)
+    else if (createdAt.isSame(yesterday, 'day')) groups[1].items.push(notification)
+    else groups[2].items.push(notification)
+  }
+  return groups.filter((group) => group.items.length > 0)
+}
+
 const MINUTE = 60
 const HOUR = 60 * MINUTE
 
-// 알림 시각: 방금 / N분 전 / N시간 전 / 어제 / 12-15 (오래된 건 날짜)
+// 알림 시각: 오늘은 방금 / N분 전 / N시간 전, 어제는 시:분, 이전은 월-일 (묶음 제목이 날을 알려줌)
 export function formatNotificationTime(createdAt: string) {
-  const seconds = dayjs().diff(dayjs(createdAt), 'second')
+  const time = dayjs(createdAt)
+  const seconds = dayjs().diff(time, 'second')
   if (seconds < MINUTE) return '방금'
   if (seconds < HOUR) return `${Math.floor(seconds / MINUTE)}분 전`
-  if (dayjs(createdAt).isSame(dayjs(), 'day')) return `${Math.floor(seconds / HOUR)}시간 전`
-  if (dayjs(createdAt).isSame(dayjs().subtract(1, 'day'), 'day')) return '어제'
-  return dayjs(createdAt).format('MM-DD')
+  if (time.isSame(dayjs(), 'day')) return `${Math.floor(seconds / HOUR)}시간 전`
+  if (time.isSame(dayjs().subtract(1, 'day'), 'day')) return time.format('HH:mm')
+  return time.format('MM-DD')
 }
