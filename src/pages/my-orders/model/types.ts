@@ -54,6 +54,11 @@ export type SalesOrder = {
   rejectReasonCode: RejectReasonCode | null
   rejectMemo: string | null
   cancelReason: string | null
+  // 거절·취소 일자와 처리자: 서버 추가 예정 => 오기 전까지는 없음(undefined), 처리 전에는 null
+  rejectedAt?: string | null
+  rejectedBy?: string | null
+  canceledAt?: string | null
+  canceledBy?: string | null
   receivedBy: string | null
   receivedAt: string | null
   receivingWarehouseCode: string | null
@@ -91,16 +96,6 @@ export type SalesOrderListQuery = {
 
 // 지점, 출고 창고 이름 (응답에 코드만 와서 창고 목록으로 이름을 찾음)
 export type WarehouseOption = { code: string; name: string; type: 'HQ' | 'BRANCH' }
-
-export type SalesOrderCounts = {
-  activeCount: number // 승인 대기 + 도착 대기
-  requestedCount: number
-  approvedCount: number // 지점에서는 도착 대기
-  delayedCount: number // 도착 희망일이 지난 도착 대기
-  receivedCount: number
-  canceledCount: number
-  rejectedCount: number
-}
 
 // 발주 요청 작성 : 품목 이름, 단가는 서버가 부품 마스터에서 채움
 export type CreateSalesOrderRequest = {

@@ -178,7 +178,7 @@ function HeaderActions({
   if (order.status === 'REQUESTED') {
     return (
       <div className={styles.actions}>
-        <Button variant="hoverDanger" size="medium" onClick={() => onOpen('reject')}>
+        <Button variant="hoverNavy" size="medium" onClick={() => onOpen('reject')}>
           거절
         </Button>
         <Button size="medium" onClick={() => onOpen('approve')}>
@@ -190,7 +190,7 @@ function HeaderActions({
   if (order.status === 'APPROVED') {
     return (
       <div className={styles.actions}>
-        <Button variant="hoverDanger" size="medium" onClick={() => onOpen('cancel')}>
+        <Button variant="hoverNavy" size="medium" onClick={() => onOpen('cancel')}>
           발주 취소
         </Button>
       </div>

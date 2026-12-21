@@ -23,7 +23,7 @@ import { useWarehouseNames } from '../../model/useWarehouseNames'
 import CancelMyOrderModal from '../MyOrderActionModal/CancelMyOrderModal'
 import ReceiveMyOrderModal from '../MyOrderActionModal/ReceiveMyOrderModal'
 import * as styles from './MyOrderDetailPage.css'
-import ProgressSteps from './ProgressSteps'
+import ProgressSteps, { type StepRecord } from './ProgressSteps'
 import { useBackToList } from './useBackToList'
 
 const BACK_ICON_SIZE_PX = 24
@@ -94,7 +94,7 @@ export default function MyOrderDetailPage() {
         </div>
         {canCancelMyOrder(order, user) && (
           <div className={styles.actions}>
-            <Button variant="hoverDanger" size="medium" onClick={() => setOpenModal('cancel')}>
+            <Button variant="hoverNavy" size="medium" onClick={() => setOpenModal('cancel')}>
               요청 취소
             </Button>
           </div>
@@ -108,85 +108,88 @@ export default function MyOrderDetailPage() {
         )}
       </header>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>진행</h2>
-        <ProgressSteps status={order.status} />
-      </section>
+      {/* 왼쪽 발주 정보, 품목 | 오른쪽 진행 단계, 처리 이력 (세로로) */}
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>발주 정보</h2>
+            <dl className={styles.info}>
+              <InfoItem label="출고 창고">{warehouse(order.fromWarehouseCode)}</InfoItem>
+              <InfoItem label="요청자">{order.requestedBy}</InfoItem>
+              <InfoItem label="요청일">{order.requestedAt}</InfoItem>
+              <InfoItem label="도착 희망일">
+                <DesiredDate order={order} />
+              </InfoItem>
+              <InfoItem label="긴급도">
+                <span className={order.priority === 'URGENT' ? styles.urgentText : undefined}>
+                  {PRIORITY_LABEL[order.priority]}
+                </span>
+              </InfoItem>
+              <InfoItem label="승인일">{order.approvedAt ?? '-'}</InfoItem>
+              <InfoItem label="메모" isWide>
+                {order.note || '-'}
+              </InfoItem>
+            </dl>
+          </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>발주 정보</h2>
-        <dl className={styles.info}>
-          <InfoItem label="출고 창고">{warehouse(order.fromWarehouseCode)}</InfoItem>
-          <InfoItem label="요청자">{order.requestedBy}</InfoItem>
-          <InfoItem label="요청일">{order.requestedAt}</InfoItem>
-          <InfoItem label="도착 희망일">
-            <DesiredDate order={order} />
-          </InfoItem>
-          <InfoItem label="긴급도">
-            <span className={order.priority === 'URGENT' ? styles.urgentText : undefined}>
-              {PRIORITY_LABEL[order.priority]}
-            </span>
-          </InfoItem>
-          <InfoItem label="승인일">{order.approvedAt ?? '-'}</InfoItem>
-          <InfoItem label="메모" isWide>
-            {order.note || '-'}
-          </InfoItem>
-        </dl>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>
-          요청 품목 <span className={styles.lineCount}>{order.lines.length}개</span>
-        </h2>
-        <table className={styles.linesTable}>
-          <thead>
-            <tr>
-              <TableHeaderCell>부품</TableHeaderCell>
-              <TableHeaderCell>단위</TableHeaderCell>
-              <TableHeaderCell>요청 수량</TableHeaderCell>
-              <TableHeaderCell>받은 수량</TableHeaderCell>
-              <TableHeaderCell>내 지점 현재고</TableHeaderCell>
-              <TableHeaderCell>단가</TableHeaderCell>
-              <TableHeaderCell>금액</TableHeaderCell>
-            </tr>
-          </thead>
-          <tbody>
-            {order.lines.map((line, index) => (
-              <tr key={line.lineNo}>
-                <td className={`${styles.cell} ${styles.centerCell}`}>
-                  <span className={styles.partName}>{line.name}</span>
-                  <span className={styles.subValue}>{line.sku}</span>
-                </td>
-                <td className={`${styles.cell} ${styles.centerCell} ${styles.mutedCell}`}>
-                  {line.unit ?? '-'}
-                </td>
-                <td className={`${styles.cell} ${styles.centerCell}`}>
-                  {formatCount(line.quantity)}
-                </td>
-                <td className={`${styles.cell} ${styles.centerCell}`}>
-                  <ReceivedQuantity line={line} />
-                </td>
-                <td className={`${styles.cell} ${styles.centerCell}`}>{stockText(index)}</td>
-                <td className={`${styles.cell} ${styles.centerCell}`}>
-                  {formatAmount(line.unitPrice)}
-                </td>
-                <td className={`${styles.cell} ${styles.centerCell}`}>
-                  {formatAmount(line.unitPrice * line.quantity)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className={styles.total}>
-          <span className={styles.totalLabel}>총 금액</span>
-          <span className={styles.totalValue}>{formatAmount(order.totalAmount)}</span>
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>
+              요청 품목 <span className={styles.lineCount}>{order.lines.length}개</span>
+            </h2>
+            <table className={styles.linesTable}>
+              <thead>
+                <tr>
+                  <TableHeaderCell>부품</TableHeaderCell>
+                  <TableHeaderCell>단위</TableHeaderCell>
+                  <TableHeaderCell>요청 수량</TableHeaderCell>
+                  <TableHeaderCell>받은 수량</TableHeaderCell>
+                  <TableHeaderCell>내 지점 현재고</TableHeaderCell>
+                  <TableHeaderCell>단가</TableHeaderCell>
+                  <TableHeaderCell>금액</TableHeaderCell>
+                </tr>
+              </thead>
+              <tbody>
+                {order.lines.map((line, index) => (
+                  <tr key={line.lineNo}>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>
+                      <span className={styles.partName}>{line.name}</span>
+                      <span className={styles.subValue}>{line.sku}</span>
+                    </td>
+                    <td className={`${styles.cell} ${styles.centerCell} ${styles.mutedCell}`}>
+                      {line.unit ?? '-'}
+                    </td>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>
+                      {formatCount(line.quantity)}
+                    </td>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>
+                      <ReceivedQuantity line={line} />
+                    </td>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>{stockText(index)}</td>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>
+                      {formatAmount(line.unitPrice)}
+                    </td>
+                    <td className={`${styles.cell} ${styles.centerCell}`}>
+                      {formatAmount(line.unitPrice * line.quantity)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className={styles.total}>
+              <span className={styles.totalLabel}>총 금액</span>
+              <span className={styles.totalValue}>{formatAmount(order.totalAmount)}</span>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>처리 이력</h2>
-        <History order={order} getWarehouseName={getName} />
-      </section>
+        <aside className={styles.side}>
+          {/* 진행 단계마다 처리일, 처리자, 내용 => 처리 이력을 따로 두지 않음 */}
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>진행</h2>
+            <ProgressSteps status={order.status} history={toHistory(order, getName)} />
+          </section>
+        </aside>
+      </div>
 
       {openModal === 'cancel' && (
         <CancelMyOrderModal soNumber={order.soNumber} onClose={() => setOpenModal(null)} />
@@ -234,73 +237,41 @@ function ReceivedQuantity({ line }: { line: SalesOrderLine }) {
   return formatCount(line.receivedQuantity)
 }
 
-type HistoryEvent = { label: string; by: string | null; at: string | null; details: string[] }
-
-// 처리 이력 표: 요청 => 승인 => 입고 / 거절 / 취소 순서로 있었던 일만
-// 서버가 거절, 취소의 처리자와 일자는 주지 않음 => "-"
-function History({
-  order,
-  getWarehouseName,
-}: {
-  order: SalesOrder
-  getWarehouseName: (code: string) => string | undefined
-}) {
-  const events: HistoryEvent[] = [
-    { label: '요청', by: order.requestedBy, at: order.requestedAt, details: [] },
-  ]
+// 단계별 처리 기록: 진행 단계 이름으로 찾음 (요청, 승인, 입고 확인, 거절, 취소)
+// 거절, 취소의 처리자와 일자는 서버 추가 예정 => 없으면 그 줄을 뺌
+function toHistory(
+  order: SalesOrder,
+  getWarehouseName: (code: string) => string | undefined,
+): Record<string, StepRecord> {
+  const history: Record<string, StepRecord> = {
+    요청: { by: order.requestedBy, at: order.requestedAt, details: [] },
+  }
   if (order.approvedAt) {
-    events.push({ label: '승인', by: order.approvedBy, at: order.approvedAt, details: [] })
+    history['승인'] = { by: order.approvedBy, at: order.approvedAt, details: [] }
   }
   if (order.status === 'RECEIVED') {
-    events.push({
-      label: '입고',
+    history['입고 확인'] = {
       by: order.receivedBy,
       at: order.receivedAt,
       details: toReceiveDetails(order, getWarehouseName),
-    })
+    }
   }
   if (order.status === 'REJECTED') {
     const reason = order.rejectReasonCode ? REJECT_REASON_LABEL[order.rejectReasonCode] : '-'
-    events.push({
-      label: '거절',
-      by: null,
-      at: null,
+    history['거절'] = {
+      by: order.rejectedBy ?? null,
+      at: order.rejectedAt ?? null,
       details: [`사유 ${reason}`, ...(order.rejectMemo ? [`메모 ${order.rejectMemo}`] : [])],
-    })
+    }
   }
   if (order.status === 'CANCELED') {
-    events.push({
-      label: '취소',
-      by: null,
-      at: null,
-      details: [order.cancelReason ? `사유 ${order.cancelReason}` : '사유 없음'],
-    })
+    history['취소'] = {
+      by: order.canceledBy ?? null,
+      at: order.canceledAt ?? null,
+      details: order.cancelReason ? [`사유 ${order.cancelReason}`] : [],
+    }
   }
-
-  return (
-    <table className={styles.historyTable}>
-      <thead>
-        <tr>
-          <TableHeaderCell>단계</TableHeaderCell>
-          <TableHeaderCell>처리일</TableHeaderCell>
-          <TableHeaderCell>처리자</TableHeaderCell>
-          <TableHeaderCell>내용</TableHeaderCell>
-        </tr>
-      </thead>
-      <tbody>
-        {events.map((event) => (
-          <tr key={event.label}>
-            <td className={`${styles.cell} ${styles.historyLabel}`}>{event.label}</td>
-            <td className={styles.cell}>{event.at ?? '-'}</td>
-            <td className={styles.cell}>{event.by ?? '-'}</td>
-            <td className={`${styles.cell} ${styles.historyDetail}`}>
-              {event.details.length > 0 ? event.details.join('\n') : '-'}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
+  return history
 }
 
 // 입고 내용: 덜 받은 수량, 차이 사유, 메모 / 도착 창고와 다른 창고로 받았으면 받은 창고

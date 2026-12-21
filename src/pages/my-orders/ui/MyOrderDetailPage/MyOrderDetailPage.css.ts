@@ -2,12 +2,13 @@ import { globalStyle, style } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const BACK_BUTTON_SIZE_PX = 32
-const PART_COLUMN_WIDTH_PX = 240 // 부품명 + SKU 두 줄 (넓으면 짧은 이름 뒤가 비어 보임)
+const PART_COLUMN_WIDTH_PX = 200 // 부품명 + SKU 두 줄 (오른쪽에 진행·이력 칸이 생겨 본문이 좁음)
 const INFO_LABEL_WIDTH_PX = 120
 const INFO_ROW_HEIGHT_PX = 52
-const HISTORY_COLUMN_WIDTH_PX = 200 // 단계, 일자, 처리자 칸 (내용은 남는 폭)
+const SIDE_WIDTH_PX = 300 // 오른쪽 진행, 처리 이력 칸
 const STEP_DOT_SIZE_PX = 24
-const STEP_LINE_WIDTH_PX = 40
+const CURRENT_RING_PX = 7 // 지금 단계 링 두께 => 가운데 흰 점이 남음
+const STEP_GAP_PX = 28 // 단계 사이 간격 (세로 선 길이)
 
 // 지점 발주 상세: 구매 주문 상세와 같은 모양 (페이지끼리 import하지 않아서 이 화면에 따로 둠)
 export const page = style({
@@ -54,6 +55,30 @@ export const title = style({
   ...typography.heading,
   margin: 0,
   color: colors.text1,
+})
+
+// 왼쪽 본문 | 오른쪽 진행·이력 (좁은 화면은 한 줄로 내림)
+export const layout = style({
+  display: 'grid',
+  gridTemplateColumns: `minmax(0, 1fr) ${SIDE_WIDTH_PX}px`,
+  alignItems: 'start',
+  gap: space.s24,
+  '@media': {
+    'screen and (max-width: 1200px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+  },
+})
+
+export const main = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s24,
+  minWidth: 0,
+})
+
+export const side = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s24,
 })
 
 // 발주 정보, 품목, 처리 이력: 흰 카드
@@ -219,29 +244,6 @@ export const mutedCell = style({
   color: colors.text3,
 })
 
-// 처리 이력 표: 단계 | 일시 | 처리자 | 내용 (품목 표와 같은 선, 글자)
-// 앞 세 칸은 같은 폭, 제목과 값 모두 가운데 => 제목이 값 바로 위에 옴 (내용은 남는 폭)
-export const historyTable = style([linesTable, {}])
-
-globalStyle(`${historyTable} th, ${historyTable} td`, {
-  textAlign: 'center',
-})
-
-globalStyle(`${historyTable} th:not(:last-child)`, {
-  width: HISTORY_COLUMN_WIDTH_PX,
-})
-
-export const historyLabel = style({
-  fontWeight: 600,
-})
-
-// 거절·취소 사유, 차이 사유, 메모: 여러 줄이면 줄바꿈
-export const historyDetail = style({
-  color: colors.text2,
-  overflowWrap: 'anywhere',
-  whiteSpace: 'pre-line',
-})
-
 // 승인 수량보다 적게 받은 수량 (코랄)
 export const shortReceived = style({
   color: colors.coral,
@@ -254,55 +256,101 @@ export const urgentText = style({
   fontWeight: 600,
 })
 
-// 진행 단계: 요청 => 승인 => 입고 확인 (거절, 취소는 두번째 단계에서 멈춤)
+// 진행 단계 (세로): 요청 => 승인 => 입고 확인 (거절, 취소는 두번째 단계에서 멈춤)
 export const steps = style({
   display: 'flex',
-  alignItems: 'center',
-  gap: space.s8,
+  flexDirection: 'column',
+  gap: STEP_GAP_PX,
   margin: 0,
   padding: 0,
   listStyle: 'none',
 })
 
+// 동그라미 | 이름 + 처리일·처리자 + 내용, 다음 단계까지 세로 선 (마지막은 없음)
 export const step = style({
-  ...typography.labelMedium,
-  display: 'flex',
-  alignItems: 'center',
-  gap: space.s8,
+  position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: `${STEP_DOT_SIZE_PX}px minmax(0, 1fr)`,
+  columnGap: space.s12,
+  alignItems: 'start',
   color: colors.text3,
+  selectors: {
+    '&:not(:last-child)::after': {
+      content: '""',
+      position: 'absolute',
+      top: STEP_DOT_SIZE_PX + 4,
+      bottom: -(STEP_GAP_PX - 4),
+      left: (STEP_DOT_SIZE_PX - 1) / 2,
+      width: 1,
+      backgroundColor: colors.divider,
+    },
+  },
 })
 
-// 단계 번호는 동그라미 : 지난 단계는 파랑, 멈춘 단계(거절, 취소)는 코랄, 아직은 회색으로
+export const stepBody = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  minWidth: 0,
+})
+
+// 단계 이름: 동그라미와 같은 높이 가운데
+export const stepLabel = style({
+  ...typography.labelMedium,
+  lineHeight: `${STEP_DOT_SIZE_PX}px`,
+})
+
+// 처리일 · 처리자
+export const stepMeta = style({
+  ...typography.caption,
+  color: colors.text3,
+  fontVariantNumeric: 'tabular-nums',
+})
+
+// 덜 받은 수량, 사유, 메모: 연한 면 상자, 여러 줄이면 줄바꿈
+export const stepDetail = style({
+  ...typography.caption,
+  margin: `${space.s4} 0 0`,
+  padding: `${space.s8} ${space.s12}`,
+  borderRadius: radius.r8,
+  backgroundColor: colors.tile,
+  color: colors.text2,
+  overflowWrap: 'anywhere',
+  whiteSpace: 'pre-line',
+})
+
+// 단계 동그라미: 남은 단계는 회색 테두리 + 번호
 export const stepDot = style({
   ...typography.badge,
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
+  flexShrink: 0,
   width: STEP_DOT_SIZE_PX,
   height: STEP_DOT_SIZE_PX,
   borderRadius: '50%',
-  backgroundColor: colors.tile,
+  backgroundColor: colors.surface,
+  boxShadow: `inset 0 0 0 1px ${colors.divider}`,
   color: colors.text3,
 })
 
-// 단계 사이 선: 지난 구간만 파랑
-export const stepLine = style({
-  width: STEP_LINE_WIDTH_PX,
-  height: 2,
-  borderRadius: 1,
-  backgroundColor: colors.tile,
-  selectors: {
-    '&[data-done="true"]': { backgroundColor: colors.main },
-  },
-})
-
-globalStyle(`${step}[data-state="done"]`, { color: colors.text1 })
+// 지난 단계: 연파랑 원 + 파란 체크, 글자는 연한 회색 (지금 단계가 눈에 띄게)
+globalStyle(`${step}[data-state="done"]`, { color: colors.textDisabled })
 globalStyle(`${step}[data-state="done"] ${stepDot}`, {
-  backgroundColor: colors.main,
-  color: colors.surface,
+  backgroundColor: colors.tint,
+  boxShadow: 'none',
+  color: colors.main,
 })
-globalStyle(`${step}[data-state="stopped"]`, { color: colors.coral })
+// 지금 단계: 파란 링(가운데 흰 점) + 파란 굵은 글자
+globalStyle(`${step}[data-state="current"]`, { color: colors.main, fontWeight: 700 })
+globalStyle(`${step}[data-state="current"] ${stepDot}`, {
+  backgroundColor: colors.surface,
+  boxShadow: `inset 0 0 0 ${CURRENT_RING_PX}px ${colors.main}`,
+})
+// 멈춘 단계(거절, 취소): 연빨강 원 + 코랄 번호, 코랄 굵은 글자
+globalStyle(`${step}[data-state="stopped"]`, { color: colors.coral, fontWeight: 700 })
 globalStyle(`${step}[data-state="stopped"] ${stepDot}`, {
-  backgroundColor: colors.coral,
-  color: colors.surface,
+  backgroundColor: colors.redTint,
+  boxShadow: 'none',
+  color: colors.coral,
 })
