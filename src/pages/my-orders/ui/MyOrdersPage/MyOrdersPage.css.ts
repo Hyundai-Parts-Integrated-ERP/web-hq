@@ -16,7 +16,7 @@ const COUNT_GAP_PX = 6 // 탭 이름과 건수 사이
 // 표 위 상태 탭 (재고 현황과 같은 모양): 고른 탭만 파란 글자 + 아래 선
 export const statusTabs = style({
   display: 'flex',
-  gap: space.s4,
+  gap: space.s12, // 탭 사이를 이름-건수 사이보다 넉넉히 => "승인 대기 2 | 도착 대기 0"이 이어 읽히지 않음
 })
 
 export const statusTab = style({
@@ -46,8 +46,14 @@ export const statusTab = style({
   },
 })
 
+// 건수: 탭 이름보다 연하고 얇게 => 이름과 숫자가 한 덩어리로 읽히지 않음 (고른 탭은 연한 파랑)
 export const statusTabCount = style({
+  color: colors.textDisabled,
+  fontWeight: 500,
   fontVariantNumeric: 'tabular-nums',
+  selectors: {
+    [`${statusTab}[data-state="active"] &`]: { color: colors.mainDisabled },
+  },
 })
 
 export const page = style({
