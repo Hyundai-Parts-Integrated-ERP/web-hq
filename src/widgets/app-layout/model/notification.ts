@@ -65,7 +65,8 @@ export function getNotificationIcon(notification: NotificationItem) {
 const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
 // 알림을 누르면 갈 화면: 번호가 없는 이전 알림은 종류와 상관없이 읽음만 (undefined)
-// 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동, 구매 주문·지점 발주 상세는 본사만
+// 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동, 구매 주문 상세는 본사만
+// 지점 발주(승인, 거절 등)는 본사 => 지점 발주 관리 상세, 지점 => 내 지점 발주 상세
 export function getNotificationLink(
   { sourceType, sourceNo }: NotificationItem,
   role: Role | undefined,
@@ -73,7 +74,10 @@ export function getNotificationLink(
   if (!sourceNo) return undefined
   if (sourceType === 'STOCK') return ROUTES.inventory
   const isHq = !!role && HQ_ROLES.includes(role)
-  if (!isHq) return undefined
+  if (!isHq) {
+    if (sourceType === 'PO' || !role) return undefined
+    return generatePath(ROUTES.myOrderDetail, { soNumber: sourceNo })
+  }
   if (sourceType === 'PO') return generatePath(ROUTES.purchaseOrderDetail, { poNumber: sourceNo })
   return generatePath(ROUTES.branchOrderDetail, { soNumber: sourceNo })
 }

@@ -547,6 +547,57 @@ export function receivePurchaseOrderStock(receipt: {
   }
 }
 
+// 지점 발주 입고 확인 (salesHandlers에서 부름)
+// 출고 창고: 승인 때 잡은 예약을 풀고 받은 수량만큼 현재고를 줄임 (출고)
+// 받은 창고: 받은 수량만큼 늘림 (입고), 0개 받은 줄은 이력 없음
+export function receiveSalesOrderStock(receipt: {
+  soNumber: string
+  fromWarehouseCode: string
+  toWarehouseCode: string
+  approvedLines: { sku: string; quantity: number }[]
+  receivedLines: { sku: string; quantity: number }[]
+  receivedDate: string
+  performedBy: string
+  memo: string | null
+}) {
+  changeReservation(receipt.fromWarehouseCode, receipt.approvedLines, -1)
+  const recordedAt = now()
+  const receivedDay = dayjs(receipt.receivedDate)
+  const occurredAt = receivedDay.isSame(dayjs(), 'day') ? recordedAt : receivedDay.format()
+  const move = (warehouseCode: string, sku: string, quantity: number) => {
+    const found = findStock(sku, warehouseCode)
+    const stock = found ?? emptyStock(sku, warehouseCode)
+    if (!found) stocks.push(stock)
+    const after = Math.max(stock.currentQuantity + quantity, 0)
+    Object.assign(stock, {
+      currentQuantity: after,
+      lastMovedAt: recordedAt,
+      version: stock.version + 1,
+    })
+    movements.push({
+      id: nextMovementId,
+      occurredAt,
+      sku,
+      warehouseCode,
+      type: quantity < 0 ? 'OUTBOUND' : 'INBOUND',
+      quantity,
+      balanceAfter: after,
+      sourceType: 'SALES_ORDER',
+      sourceNo: receipt.soNumber,
+      reasonCode: null,
+      memo: receipt.memo,
+      performedBy: receipt.performedBy,
+      recordedAt,
+    })
+    nextMovementId += 1
+  }
+  for (const { sku, quantity } of receipt.receivedLines) {
+    if (quantity === 0) continue
+    move(receipt.fromWarehouseCode, sku, -quantity)
+    move(receipt.toWarehouseCode, sku, quantity)
+  }
+}
+
 export const inventoryHandlers = [
   // 창고 목록: 코드순 전체 (type, active로 거름)
   http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {
