@@ -66,6 +66,10 @@ type MockSalesOrder = {
   rejectReasonCode: string | null
   rejectMemo: string | null
   cancelReason: string | null
+  rejectedAt: string | null
+  rejectedBy: string | null
+  canceledAt: string | null
+  canceledBy: string | null
   receivedBy: string | null
   receivedAt: string | null
   receivingWarehouseCode: string | null
@@ -209,6 +213,22 @@ const SEEDS: Seed[] = [
     { requestedBy: 'BR003' },
   ],
   ['SO-2026-0014', 'WH-BR-002', 'REQUESTED', 'URGENT', 0, 4, [['BAT-12V-80', 500]]],
+  // 지점 대시보드 월별 입고 막대용: WH-BR-001이 지난 몇 달 받은 발주
+  ['SO-2026-0015', 'WH-BR-001', 'RECEIVED', 'NORMAL', -45, -38, [['BRK-PAD-FR-001', 6, 6]]],
+  [
+    'SO-2026-0016',
+    'WH-BR-001',
+    'RECEIVED',
+    'URGENT',
+    -75,
+    -70,
+    [
+      ['ENG-OIL-5W30-4L', 10, 10],
+      ['AIR-FLT-001', 8, 8],
+    ],
+  ],
+  ['SO-2026-0017', 'WH-BR-001', 'RECEIVED', 'NORMAL', -105, -98, [['BAT-12V-60', 4, 4]]],
+  ['SO-2026-0018', 'WH-BR-001', 'RECEIVED', 'NORMAL', -160, -152, [['WPR-BLD-24', 12, 12]]],
 ]
 
 const salesOrders: MockSalesOrder[] = SEEDS.map(
@@ -230,6 +250,11 @@ const salesOrders: MockSalesOrder[] = SEEDS.map(
       rejectReasonCode: null,
       rejectMemo: null,
       cancelReason: null,
+      // 거절은 본사 HQ002, 취소는 요청한 지점이 요청 다음 날 처리한 것으로
+      rejectedAt: status === 'REJECTED' ? day(requestedOffset + 1) : null,
+      rejectedBy: status === 'REJECTED' ? 'HQ002' : null,
+      canceledAt: status === 'CANCELED' ? day(requestedOffset + 1) : null,
+      canceledBy: status === 'CANCELED' ? 'BR001' : null,
       receivedBy: isReceived ? 'BR001' : null,
       receivedAt: isReceived ? day(desiredOffset) : null,
       receivingWarehouseCode: isReceived ? branch : null,
@@ -499,6 +524,10 @@ export const salesHandlers = [
       rejectReasonCode: null,
       rejectMemo: null,
       cancelReason: null,
+      rejectedAt: null,
+      rejectedBy: null,
+      canceledAt: null,
+      canceledBy: null,
       receivedBy: null,
       receivedAt: null,
       receivingWarehouseCode: null,
@@ -655,7 +684,7 @@ export const salesHandlers = [
   // 거절: 승인 대기만, 기타면 메모 필수
   http.post(ENDPOINTS.salesOrder.reject(':soNumber'), async ({ request, params }) => {
     await delay(MOCK_DELAY_MS)
-    const { error } = checkHq(request)
+    const { error, user } = checkHq(request)
     if (error) return error
     const parsed = rejectSchema.safeParse(await request.json())
     if (!parsed.success) return validationError()
@@ -666,6 +695,8 @@ export const salesHandlers = [
       status: 'REJECTED',
       rejectReasonCode: parsed.data.reasonCode,
       rejectMemo: parsed.data.memo?.trim() || null,
+      rejectedAt: day(0),
+      rejectedBy: user.employeeNumber,
     })
     return HttpResponse.json(toResponse(order))
   }),
@@ -693,7 +724,12 @@ export const salesHandlers = [
     if (order.status === 'APPROVED') {
       changeReservation(order.fromWarehouseCode, toPartQuantities(order), -1)
     }
-    Object.assign(order, { status: 'CANCELED', cancelReason: reason })
+    Object.assign(order, {
+      status: 'CANCELED',
+      cancelReason: reason,
+      canceledAt: day(0),
+      canceledBy: user.employeeNumber,
+    })
     return HttpResponse.json(toResponse(order))
   }),
 
