@@ -58,7 +58,10 @@ export const createReceiveSchema = (approvedAt: string) =>
           message: '승인 수량과 다르게 받았으면 차이 사유를 골라 주세요.',
         })
       }
-      if (value.discrepancyReasonCode === 'OTHER' && !value.memo) {
+      // 차이가 없으면 사유 칸이 숨음 => 남아 있는 "그 외" 값으로 메모를 요구하지 않음
+      const isOtherReason =
+        hasQuantityDifference(value.lines) && value.discrepancyReasonCode === 'OTHER'
+      if (isOtherReason && !value.memo) {
         context.addIssue({ code: 'custom', path: ['memo'], message: '기타 사유를 입력해 주세요.' })
       }
     })

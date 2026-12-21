@@ -65,7 +65,8 @@ export default function ReceiveMyOrderModal({ soNumber, onClose }: Props) {
     )
   }
 
-  return <ReceiveForm order={order} onClose={onClose} />
+  // 발주마다 폼을 새로 만듦 => 모달을 연 채 다른 발주로 가도 이전 발주 입력값이 남지 않음
+  return <ReceiveForm key={order.soNumber} order={order} onClose={onClose} />
 }
 
 function ReceiveForm({ order, onClose }: { order: SalesOrder; onClose: () => void }) {
@@ -256,7 +257,7 @@ function ReceiveForm({ order, onClose }: { order: SalesOrder; onClose: () => voi
             )}
             <Textarea
               label="메모"
-              required={reasonCode === 'OTHER'}
+              required={hasDifference && reasonCode === 'OTHER'}
               placeholder={`${NOTE_MAX_LENGTH}자 이내`}
               maxLength={NOTE_MAX_LENGTH}
               error={errors.memo?.message}
