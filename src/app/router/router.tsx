@@ -70,7 +70,7 @@ export const router = createSentryBrowserRouter([
               { path: ROUTES.branchOrderDetail, element: <SalesOrderDetailPage /> },
             ],
           },
-          // 내 지점 발주 (기획 SO-04): 지점 2역할만, 본사는 지점 발주 관리(SO-01)를 씀
+          // 발주 내역 (기획 SO-04): 지점 2역할만, 본사는 지점 발주 관리(SO-01)를 씀
           {
             element: <RoleGuard allowedRoles={['BRANCH_MANAGER', 'BRANCH_STAFF']} />,
             children: [

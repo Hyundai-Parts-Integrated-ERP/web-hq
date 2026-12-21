@@ -34,7 +34,7 @@ export default function MyOrderStatusTabs({ params, enabled, onStatusChange }: P
       onValueChange={(value) => onStatusChange(value === DEFAULT_STATUS ? undefined : value)}
       activationMode="manual" // 방향키로 옮기기만 하고 Enter, Space로 고름 => 탭마다 목록을 다시 받지 않게
     >
-      <RadixTabs.List className={styles.statusTabs} aria-label="내 지점 발주 상태">
+      <RadixTabs.List className={styles.statusTabs} aria-label="발주 내역 상태">
         {items.map((item) => (
           <RadixTabs.Trigger
             key={item.value}

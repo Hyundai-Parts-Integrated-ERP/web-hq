@@ -51,7 +51,7 @@ const MENU_GROUPS: MenuGroup[] = [
     items: [
       // 기획 SO-04: 지점 전용 (본사는 지점 발주 관리 SO-01을 씀)
       {
-        label: '내 지점 발주',
+        label: '발주 내역',
         path: ROUTES.myOrders,
         icon: clipboardIcon,
         allowedRoles: ['BRANCH_MANAGER', 'BRANCH_STAFF'],
@@ -117,7 +117,7 @@ function matchesPath(path: string, pathname: string) {
 }
 
 // 지금 주소가 이 메뉴의 화면인지: 더 길게 맞는 메뉴가 있으면 그 메뉴만 선택
-// => /inventory/history는 재고 변동 이력만, /my-orders/new는 발주 요청만, /my-orders/SO-…는 내 지점 발주
+// => /inventory/history는 재고 변동 이력만, /my-orders/new는 발주 요청만, /my-orders/SO-…는 발주 내역
 // NavLink의 선택 기준과 같게 대소문자는 무시함 (라우터도 /INVENTORY를 같은 화면으로 보여 줌)
 export function isMenuActive(path: string, pathname: string) {
   const current = pathname.toLowerCase()

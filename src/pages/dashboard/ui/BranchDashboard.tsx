@@ -31,7 +31,7 @@ import StatusDonut from './StatusDonut'
 
 // 지점 대시보드 (본사 대시보드와 같은 순서): 위 요약 => 월별 입고 막대 => 발주·재고 상태 도넛 => 할 일 두 목록
 // 지점은 본사 차트 API(일별 입출고)를 쓸 수 없음 => 지점 요약, 발주 건수, 재고 목록으로 만듦
-// - 입고 확인할 발주: 도착 대기 발주를 도착 희망일 순으로 => 누르면 내 지점 발주 상세
+// - 입고 확인할 발주: 도착 대기 발주를 도착 희망일 순으로 => 누르면 발주 내역 상세
 // - 부족한 재고: 없음, 부족 부품 => 누르면 재고 현황, 바로 발주 요청
 // 재고 조회에 실패하면 재고 카드, 재고 목록만 "불러오지 못했습니다"
 export default function BranchDashboard() {
@@ -134,7 +134,7 @@ const ORDER_COUNT_KEY: Record<(typeof SALES_ORDER_STATUSES)[number], keyof Branc
   CANCELED: 'canceledCount',
 }
 
-// 발주 상태 도넛: 내 지점 발주 전체 (기간 없음)
+// 발주 상태 도넛: 발주 내역 전체 (기간 없음)
 function OrderStatusCard({ onMore }: { onMore: () => void }) {
   const { data, isPending, isError } = useQuery(branchOrderCountsQueryOptions())
   return (

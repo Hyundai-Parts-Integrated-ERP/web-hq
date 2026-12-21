@@ -1,4 +1,4 @@
-// 내 지점 발주 표: 칸 정의만 하고 그리기, 정렬 버튼은 공통 DataTable이 담당
+// 발주 내역 표: 칸 정의만 하고 그리기, 정렬 버튼은 공통 DataTable이 담당
 import { useAtomValue } from 'jotai'
 import { createContext, use } from 'react'
 import { userAtom } from '@/entities/session'

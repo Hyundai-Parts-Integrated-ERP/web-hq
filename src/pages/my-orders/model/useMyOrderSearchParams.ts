@@ -30,7 +30,7 @@ function toSize(value: string | null) {
   return PAGE_SIZE_OPTIONS.includes(size) ? size : DEFAULT_PAGE_SIZE
 }
 
-// 내 지점 발주 검색 조건을 주소에 보관 (지점 조건 없음: 서버가 자기 지점만 줌) => 새로고침, 뒤로 가기, 상세에서 목록으로 돌아와도 같은 목록이 보임
+// 발주 내역 검색 조건을 주소에 보관 (지점 조건 없음: 서버가 자기 지점만 줌) => 새로고침, 뒤로 가기, 상세에서 목록으로 돌아와도 같은 목록이 보임
 export function useMyOrderSearchParams() {
   const [searchParams, setSearchParams] = useSearchParams()
 

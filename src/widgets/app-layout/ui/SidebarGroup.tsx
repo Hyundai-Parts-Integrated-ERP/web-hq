@@ -84,7 +84,7 @@ function MenuList({ group, id }: { group: MenuGroup; id?: string }) {
             key={item.path}
             to={item.path}
             // 선택 표시는 그룹 펼침과 같은 기준 (가장 길게 맞는 메뉴 하나만)
-            // => 발주 요청(/my-orders/new)에서 내 지점 발주(/my-orders)가 같이 선택되지 않음
+            // => 발주 요청(/my-orders/new)에서 발주 내역(/my-orders)가 같이 선택되지 않음
             // NavLink는 자체 기준으로 aria-current를 붙여서 Link로 직접 정함
             onMouseDown={keepFocusOnMouseDown}
             className={isActive ? `${styles.menuItem} ${styles.menuItemActive}` : styles.menuItem}

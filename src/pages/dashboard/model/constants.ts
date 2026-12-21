@@ -51,7 +51,7 @@ export const PURCHASE_ORDER_STATUS_COLOR: Record<PurchaseOrderStatus, string> = 
   CANCELED: colors.gray300,
 }
 
-// 지점 대시보드: 지점에게 승인은 물건을 기다리는 단계 => "도착 대기" (내 지점 발주 화면과 같은 이름)
+// 지점 대시보드: 지점에게 승인은 물건을 기다리는 단계 => "도착 대기" (발주 내역 화면과 같은 이름)
 export const BRANCH_ORDER_STATUS_LABEL: Record<SalesOrderStatus, string> = {
   ...SALES_ORDER_STATUS_LABEL,
   APPROVED: '도착 대기',

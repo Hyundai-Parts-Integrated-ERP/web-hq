@@ -26,7 +26,7 @@ const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
   label: `${size}개씩`,
 }))
 
-// 내 지점 발주 : 지점 계정이 자기 지점 발주를 보고, 요청하고, 도착하면 입고 확인
+// 발주 내역 : 지점 계정이 자기 지점 발주를 보고, 요청하고, 도착하면 입고 확인
 // 서버가 자기 지점 발주만 줌
 export default function MyOrdersPage() {
   const navigate = useNavigate()
@@ -69,7 +69,7 @@ export default function MyOrdersPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>내 지점 발주</h1>
+        <h1 className={styles.title}>발주 내역</h1>
 
         <Button
           size="medium"

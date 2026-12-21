@@ -10,7 +10,7 @@ export const ROUTES = {
   parts: '/parts',
   branchOrders: '/branch-orders',
   branchOrderDetail: '/branch-orders/:soNumber', // generatePath로 SO 번호를 채움
-  myOrders: '/my-orders', // 지점 계정의 내 지점 발주
+  myOrders: '/my-orders', // 지점 계정의 발주 내역
   myOrderNew: '/my-orders/new',
   myOrderDetail: '/my-orders/:soNumber', // generatePath로 SO번호를 채움
   purchaseOrders: '/purchase-orders',

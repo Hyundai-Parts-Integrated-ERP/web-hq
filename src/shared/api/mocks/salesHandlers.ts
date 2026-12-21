@@ -26,7 +26,7 @@ import {
 } from './handlers'
 
 // 실제 서버(server-sales)의 발주 요청(SO)과 같은 요청·응답 형식으로 흉내 냄 (개발 서버 Swagger 기준)
-// 본사(지점 발주 관리)와 지점(내 지점 발주) 둘 다 씀 => 지점 계정은 자기 지점(창고 = tenancyCode) 발주만 보임
+// 본사(지점 발주 관리)와 지점(발주 내역) 둘 다 씀 => 지점 계정은 자기 지점(창고 = tenancyCode) 발주만 보임
 const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100
 const MAX_PERIOD_DAYS = 365
