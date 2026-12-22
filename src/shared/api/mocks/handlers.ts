@@ -342,43 +342,42 @@ function toMyInfoResponse(user: MockUser) {
 // 서버 OffsetDateTime 형식 (시간대 포함, 예: 2026-12-09T15:30:00+09:00)
 const now = () => dayjs().format()
 
-// 최근 활동 목업 (백엔드 API 제안 형식). 지금 시각 기준으로 거꾸로 계산해서 언제 열어도 최근 기록처럼 보임
+// 내 활동 목업 (server-user #96 형식). 지금 시각 기준으로 거꾸로 계산해서 언제 열어도 최근 기록처럼 보임
+// 본사는 PO·SO, 지점은 SO만 (서버와 같음). 번호는 목업에 있는 주문(SO는 강남지점)이라 누르면 상세가 열림
 function toActivities(user: MockUser) {
   const ago = (days: number, hour: number, minute: number) =>
     dayjs().subtract(days, 'day').hour(hour).minute(minute).second(0).format()
-  const loginPlace = `${user.tenancyName} · Chrome / macOS`
 
-  return [
+  const salesOrders = [
     {
-      id: 5,
-      type: 'LOGIN',
-      occurredAt: user.lastLoginAt ?? ago(0, 9, 14),
-      description: loginPlace,
-      detail: null,
+      orderType: 'SO',
+      orderNumber: 'SO-2026-0013',
+      action: 'REQUESTED',
+      occurredAt: ago(0, 10, 5),
     },
+    { orderType: 'SO', orderNumber: 'SO-2026-0007', action: 'APPROVED', occurredAt: ago(1, 11, 0) },
     {
-      id: 4,
-      type: 'STOCK_ADJUST',
-      occurredAt: ago(1, 14, 22),
-      description: '엔진오일 필터',
-      detail: 'HMC-EN-00214 · -12',
+      orderType: 'SO',
+      orderNumber: 'SO-2026-0004',
+      action: 'CANCELED',
+      occurredAt: ago(2, 15, 50),
     },
-    {
-      id: 3,
-      type: 'VIEW',
-      occurredAt: ago(1, 11, 3),
-      description: '재고 부족 리포트 (5월 3주차)',
-      detail: null,
-    },
-    {
-      id: 2,
-      type: 'STOCK_ADJUST',
-      occurredAt: ago(2, 17, 48),
-      description: '브레이크 패드 세트',
-      detail: 'HMC-BR-03102 · +40',
-    },
-    { id: 1, type: 'LOGIN', occurredAt: ago(2, 9, 8), description: loginPlace, detail: null },
   ]
+  if (user.tenancyType === 'BRANCH') return salesOrders
+
+  const purchaseOrders = [
+    { orderType: 'PO', orderNumber: 'PO-2026-0009', action: 'CREATED', occurredAt: ago(0, 14, 30) },
+    {
+      orderType: 'PO',
+      orderNumber: 'PO-2026-0006',
+      action: 'CONFIRMED',
+      occurredAt: ago(1, 16, 12),
+    },
+  ]
+  // 서버처럼 최신순
+  return [...purchaseOrders, ...salesOrders].sort((a, b) =>
+    b.occurredAt.localeCompare(a.occurredAt),
+  )
 }
 
 //관리자 API: 로그인 했고 ADMIN이어야 함
@@ -552,13 +551,15 @@ export const handlers = [
     })
   }),
 
-  // 최근 활동 (백엔드 미구현, 목업 전용)
+  // 내 활동: 최신 5건 고정, 조회에 실패한 서비스는 unavailableServices로
   http.get(ENDPOINTS.user.myActivities, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
     const user = findUserByAccessToken(request)
     if (!user) return unauthorized()
-    const size = Number(new URL(request.url).searchParams.get('size') ?? DEFAULT_ACTIVITY_SIZE)
-    return HttpResponse.json(toActivities(user).slice(0, size))
+    return HttpResponse.json({
+      activities: toActivities(user).slice(0, DEFAULT_ACTIVITY_SIZE),
+      unavailableServices: [],
+    })
   }),
   // 사용자 목록: 검색어, 역할, 소속, 상태 필터 정렬 + 페이지
   http.get(ENDPOINTS.adminUser.list, async ({ request }) => {
