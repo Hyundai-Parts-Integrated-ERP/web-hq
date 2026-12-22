@@ -4,7 +4,12 @@ import { useAtom } from 'jotai'
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { login, myInfoQueryOptions, userAtom } from '@/entities/session'
 import { setAccessToken } from '@/shared/api'
-import { changePassword, type ChangePasswordRequest } from '../api/changePassword'
+import {
+  changeInitialPassword,
+  changePassword,
+  type ChangePasswordRequest,
+} from '../api/changePassword'
+import type { ChangePasswordMode } from './types'
 
 const CHANGE_PASSWORD_MUTATION_KEY = ['changePassword']
 
@@ -14,15 +19,24 @@ export function useIsChangingPassword() {
   return useIsMutating({ mutationKey: CHANGE_PASSWORD_MUTATION_KEY }) > 0
 }
 
-export function useChangePassword(onSuccess: (isSignedIn: boolean) => void) {
+export function useChangePassword(
+  mode: ChangePasswordMode,
+  onSuccess: (isSignedIn: boolean) => void,
+) {
   const [user, setUser] = useAtom(userAtom)
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationKey: CHANGE_PASSWORD_MUTATION_KEY,
     mutationFn: async (body: ChangePasswordRequest) => {
-      await changePassword(body)
       if (!user) return null
+
+      // 첫 로그인은 토큰이 없어서 사번을 같이 보냄, 마이페이지는 기존처럼 토큰으로
+      if (mode === 'first') {
+        await changeInitialPassword({ ...body, employeeNumber: user.employeeNumber })
+      } else {
+        await changePassword(body)
+      }
 
       // 비밀번호는 이미 바뀌었으므로 자동 로그인 실패를 폼 오류로 보여주지 않음
       // (오류로 보여주면 사용자가 다시 제출했을 때 현재 비밀번호가 틀리게 됨)

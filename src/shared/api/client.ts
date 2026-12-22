@@ -27,7 +27,12 @@ export function setAccessToken(token: string | null) {
 }
 
 // 로그인·재발급은 토큰 없이 보냄 (만료된 토큰이 붙으면 게이트웨이가 쿠키를 보기 전에 막음)
-const NO_TOKEN_URLS: string[] = [ENDPOINTS.auth.login, ENDPOINTS.auth.refresh]
+// 첫 로그인 비밀번호 변경도 토큰 없이 사번으로 본인 확인
+const NO_TOKEN_URLS: string[] = [
+  ENDPOINTS.auth.login,
+  ENDPOINTS.auth.refresh,
+  ENDPOINTS.auth.initialPassword,
+]
 
 // 요청마다 토큰 자동 첨부 (비밀번호를 변경하고 바로 메인 페이지로 리다이렉트 하기 위한 코드)
 api.interceptors.request.use((config) => {
@@ -39,7 +44,12 @@ api.interceptors.request.use((config) => {
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
 //로그인, 재발급은 401이 나도 재시도 하지 않음
-const NO_RETRY_URLS: string[] = [ENDPOINTS.auth.login, ENDPOINTS.auth.refresh]
+// 첫 로그인 비밀번호 변경은 임시 비밀번호가 틀리면 401 => 재발급하지 않고 폼 오류로 보여줌
+const NO_RETRY_URLS: string[] = [
+  ENDPOINTS.auth.login,
+  ENDPOINTS.auth.refresh,
+  ENDPOINTS.auth.initialPassword,
+]
 
 //동시에 여러 요청이 401이 나도 재발급은 한 번만
 let refreshPromise: Promise<string> | null = null
