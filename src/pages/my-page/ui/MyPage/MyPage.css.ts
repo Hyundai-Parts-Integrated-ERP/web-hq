@@ -228,6 +228,24 @@ export const activityDetail = style({
   color: colors.text3,
 })
 
+// 주문 번호: 누르면 상세로 (글자색만 파랑, 밑줄 없음)
+export const activityLink = style({
+  color: colors.main,
+  fontWeight: 600,
+  textDecoration: 'none',
+  selectors: {
+    '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: 4 },
+  },
+})
+
+// 일부 서비스 조회 실패 안내
+export const activityNotice = style({
+  ...typography.caption,
+  margin: 0,
+  padding: `0 ${space.s24} ${space.s16}`,
+  color: colors.text3,
+})
+
 export const empty = style({
   ...typography.label,
   margin: 0,
