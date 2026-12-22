@@ -41,7 +41,12 @@ export function useChangePassword(
       // 비밀번호는 이미 바뀌었으므로 자동 로그인 실패를 폼 오류로 보여주지 않음
       // (오류로 보여주면 사용자가 다시 제출했을 때 현재 비밀번호가 틀리게 됨)
       try {
-        return await login({ employeeNumber: user.employeeNumber, password: body.newPassword })
+        const session = await login({
+          employeeNumber: user.employeeNumber,
+          password: body.newPassword,
+        })
+        // 토큰이 없으면(그 사이 비밀번호가 다시 초기화돼 아직 PENDING 등) 로그인된 게 아님 => 다시 로그인 안내
+        return session.accessToken ? session : null
       } catch {
         return null
       }
