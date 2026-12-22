@@ -49,6 +49,7 @@ export const generatedAt = style({
 
 // 새로고침: 목록 화면 필터 줄과 같은 회색 정사각형 버튼
 export const iconButton = style({
+  flexShrink: 0,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -117,20 +118,24 @@ export const kpiRows = style({
 // 한 줄: 이름 | N건
 export const kpiRow = style({
   display: 'flex',
+  flexWrap: 'wrap', // 카드가 좁으면 금액을 다음 줄로 (이름이 세로로 꺾이지 않게)
   alignItems: 'baseline',
   justifyContent: 'space-between',
-  gap: space.s8,
+  columnGap: space.s8,
 })
 
 export const kpiLabel = style({
   ...typography.body,
   color: colors.text2,
+  whiteSpace: 'nowrap',
 })
 
 // 숫자 + "건": 0이면 회색, 처리할 게 있으면 남색, 지연·부족·없음은 코랄
 export const kpiValue = style({
   ...typography.body,
   margin: 0,
+  marginLeft: 'auto', // 다음 줄로 넘어가도 오른쪽 끝에 붙음
+  whiteSpace: 'nowrap',
   color: colors.text3,
   fontVariantNumeric: 'tabular-nums',
 })
