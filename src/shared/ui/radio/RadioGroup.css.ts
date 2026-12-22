@@ -49,7 +49,9 @@ export const dot = style({
 export const label = style({
   ...typography.body,
   color: colors.text1,
+  cursor: 'pointer', // 글자를 눌러도 선택됨
   selectors: {
-    [`${circle}:disabled + &`]: { color: colors.textDisabled },
+    [`${circle}:disabled + &`]: { color: colors.textDisabled, cursor: 'default' },
+    'fieldset:disabled &': { cursor: 'default' },
   },
 })
