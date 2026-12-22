@@ -18,6 +18,8 @@ export const ENDPOINTS = {
     login: `${AUTH_BASE}/login`,
     refresh: `${AUTH_BASE}/refresh`,
     logout: `${AUTH_BASE}/logout`,
+    //첫 로그인 비밀번호 변경: 토큰 없이 사번으로 본인 확인
+    initialPassword: '/api/v1/user/auth/initial-password',
   },
   adminUser: {
     list: ADMIN_USER_BASE,

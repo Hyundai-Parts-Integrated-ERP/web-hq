@@ -233,6 +233,11 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
 })
 
+// 첫 로그인 비밀번호 변경: 토큰이 없어서 사번을 같이 받음
+const initialPasswordSchema = changePasswordSchema.extend({
+  employeeNumber: z.string().min(1),
+})
+
 // 서버와 같음: PENDING은 보낼 수 없음
 // 서버 CreateUserRequest와 같은 검사
 const createUserSchema = z.object({
@@ -427,6 +432,20 @@ export const handlers = [
     }
     user.lastLoginAt = now()
 
+    // 서버와 같음: 첫 로그인(PENDING)은 토큰을 주지 않고 남아 있던 쿠키도 지움
+    if (user.passwordChangeRequired) {
+      return HttpResponse.json(
+        {
+          accessToken: null,
+          tokenType: null,
+          expiresIn: 0,
+          passwordChangeRequired: true,
+          user: toUserResponse(user),
+        },
+        { headers: { 'Set-Cookie': expiredRefreshCookie } },
+      )
+    }
+
     return HttpResponse.json(
       {
         ...issueAccessToken(user.employeeNumber),
@@ -465,6 +484,41 @@ export const handlers = [
     const user = findUserByAccessToken(request)
     if (!user) return unauthorized()
     return HttpResponse.json(toMyInfoResponse(user))
+  }),
+
+  // 첫 로그인 비밀번호 변경: 서버 AuthService.changeInitialPassword와 같은 순서로 검사
+  http.post(ENDPOINTS.auth.initialPassword, async ({ request }) => {
+    await delay(MOCK_DELAY_MS)
+    const body = initialPasswordSchema.safeParse(await request.json())
+    if (!body.success) return validationError()
+
+    const user = findUser(body.data.employeeNumber)
+    if (!user || user.password !== body.data.currentPassword) {
+      return errorResponse(401, 'INVALID_CREDENTIALS', '사번 또는 비밀번호가 올바르지 않습니다.')
+    }
+    if (user.status === 'SUSPENDED') {
+      return errorResponse(403, 'ACCOUNT_SUSPENDED', '정지된 계정입니다. 관리자에게 문의해주세요.')
+    }
+    if (!user.passwordChangeRequired) {
+      return errorResponse(
+        409,
+        'PASSWORD_CHANGE_NOT_REQUIRED',
+        '초기 비밀번호 변경 대상이 아닙니다.',
+      )
+    }
+    if (body.data.currentPassword === body.data.newPassword) {
+      return errorResponse(
+        400,
+        'SAME_AS_CURRENT_PASSWORD',
+        '새 비밀번호가 현재 비밀번호와 같습니다.',
+      )
+    }
+
+    user.password = body.data.newPassword
+    user.passwordChangeRequired = false
+    user.status = 'ACTIVE'
+    user.passwordChangedAt = now()
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.patch(ENDPOINTS.user.changePassword, async ({ request }) => {
