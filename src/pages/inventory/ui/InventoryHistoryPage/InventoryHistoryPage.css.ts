@@ -29,6 +29,7 @@ export const typeSelect = style({
 
 // 시작일 ~ 종료일
 export const dateRange = style({
+  flexShrink: 0, // 시작일 ~ 종료일은 한 덩어리로 줄바꿈
   display: 'flex',
   alignItems: 'center',
   gap: space.s4,

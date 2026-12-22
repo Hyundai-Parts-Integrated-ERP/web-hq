@@ -87,6 +87,7 @@ export const card = style({
 
 // 필터 줄
 export const filters = style({
+  flexWrap: 'wrap', // 화면이 좁으면 칸을 줄이다 겹치지 않고 다음 줄로 넘김
   display: 'flex',
   alignItems: 'center',
   gap: space.s8,
@@ -113,6 +114,8 @@ const controlButton = {
 } as const
 
 export const resetButton = style({
+  flexShrink: 0,
+  whiteSpace: 'nowrap', // 좁아져도 "초기화"가 세로로 꺾이지 않게
   ...controlButton,
   ...typography.labelMedium,
   padding: `0 ${space.s16}`,
@@ -125,6 +128,7 @@ export const resetButton = style({
 })
 
 export const iconButton = style({
+  flexShrink: 0,
   ...controlButton,
   display: 'flex',
   alignItems: 'center',
@@ -217,6 +221,7 @@ export const filterSelect = style({
 
 // 요청일 기간: 시작일 ~ 종료일
 export const dateRange = style({
+  flexShrink: 0, // 시작일 ~ 종료일은 한 덩어리로 줄바꿈
   display: 'flex',
   alignItems: 'center',
   gap: space.s4,
