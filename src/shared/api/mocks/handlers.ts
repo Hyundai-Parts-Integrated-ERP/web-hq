@@ -343,41 +343,65 @@ function toMyInfoResponse(user: MockUser) {
 const now = () => dayjs().format()
 
 // 내 활동 목업 (server-user #96 형식). 지금 시각 기준으로 거꾸로 계산해서 언제 열어도 최근 기록처럼 보임
-// 본사는 PO·SO, 지점은 SO만 (서버와 같음). 번호는 목업에 있는 주문(SO는 강남지점)이라 누르면 상세가 열림
+// 본사는 PO·SO, 지점은 자기 지점 SO만 (서버와 같음)
+// 번호는 목업에 있는 주문이고, 지점은 그 지점이 받는 주문만 => 상세 목업의 지점 제한과 같아서 누르면 상세가 열림
+// 처리 종류도 역할에 맞춤: 본사는 승인·거절, 지점은 요청·취소·입고 확인
+type MockActivitySeed = [
+  orderNumber: string,
+  action: string,
+  daysAgo: number,
+  hour: number,
+  minute: number,
+]
+
+const HQ_SALES_ACTIVITIES: MockActivitySeed[] = [
+  ['SO-2026-0007', 'APPROVED', 0, 10, 5],
+  ['SO-2026-0009', 'REJECTED', 1, 11, 0],
+  ['SO-2026-0006', 'APPROVED', 2, 15, 50],
+]
+
+const HQ_PURCHASE_ACTIVITIES: MockActivitySeed[] = [
+  ['PO-2026-0009', 'CREATED', 0, 14, 30],
+  ['PO-2026-0006', 'CONFIRMED', 1, 16, 12],
+]
+
+// 창고 코드(지점) => 그 지점 주문
+const BRANCH_SALES_ACTIVITIES: Record<string, MockActivitySeed[]> = {
+  'WH-BR-001': [
+    ['SO-2026-0013', 'REQUESTED', 0, 10, 5],
+    ['SO-2026-0004', 'CANCELED', 1, 11, 0],
+    ['SO-2026-0015', 'RECEIVED', 2, 15, 50],
+  ],
+  'WH-BR-002': [
+    ['SO-2026-0014', 'REQUESTED', 0, 9, 40],
+    ['SO-2026-0011', 'REQUESTED', 1, 13, 20],
+    ['SO-2026-0005', 'RECEIVED', 3, 16, 0],
+  ],
+  'WH-BR-003': [
+    ['SO-2026-0012', 'REQUESTED', 0, 11, 15],
+    ['SO-2026-0006', 'REQUESTED', 2, 10, 30],
+    ['SO-2026-0003', 'REQUESTED', 4, 14, 0],
+  ],
+}
+
 function toActivities(user: MockUser) {
-  const ago = (days: number, hour: number, minute: number) =>
-    dayjs().subtract(days, 'day').hour(hour).minute(minute).second(0).format()
+  const toActivity =
+    (orderType: 'PO' | 'SO') =>
+    ([orderNumber, action, daysAgo, hour, minute]: MockActivitySeed) => ({
+      orderType,
+      orderNumber,
+      action,
+      occurredAt: dayjs().subtract(daysAgo, 'day').hour(hour).minute(minute).second(0).format(),
+    })
 
-  const salesOrders = [
-    {
-      orderType: 'SO',
-      orderNumber: 'SO-2026-0013',
-      action: 'REQUESTED',
-      occurredAt: ago(0, 10, 5),
-    },
-    { orderType: 'SO', orderNumber: 'SO-2026-0007', action: 'APPROVED', occurredAt: ago(1, 11, 0) },
-    {
-      orderType: 'SO',
-      orderNumber: 'SO-2026-0004',
-      action: 'CANCELED',
-      occurredAt: ago(2, 15, 50),
-    },
-  ]
-  if (user.tenancyType === 'BRANCH') return salesOrders
-
-  const purchaseOrders = [
-    { orderType: 'PO', orderNumber: 'PO-2026-0009', action: 'CREATED', occurredAt: ago(0, 14, 30) },
-    {
-      orderType: 'PO',
-      orderNumber: 'PO-2026-0006',
-      action: 'CONFIRMED',
-      occurredAt: ago(1, 16, 12),
-    },
-  ]
+  if (user.tenancyType === 'BRANCH') {
+    return (BRANCH_SALES_ACTIVITIES[user.tenancyCode] ?? []).map(toActivity('SO'))
+  }
   // 서버처럼 최신순
-  return [...purchaseOrders, ...salesOrders].sort((a, b) =>
-    b.occurredAt.localeCompare(a.occurredAt),
-  )
+  return [
+    ...HQ_PURCHASE_ACTIVITIES.map(toActivity('PO')),
+    ...HQ_SALES_ACTIVITIES.map(toActivity('SO')),
+  ].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
 }
 
 //관리자 API: 로그인 했고 ADMIN이어야 함
