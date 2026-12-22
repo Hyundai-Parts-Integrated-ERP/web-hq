@@ -1,13 +1,18 @@
-// 최근 활동 한 줄 (백엔드 API가 아직 없어서 제안한 형식, 확정되면 맞춰 수정)
-// LOGIN = 로그인, STOCK_ADJUST = 재고 조정, STOCK_TRANSFER = 재고 이동, VIEW = 조회
-export type ActivityType = 'LOGIN' | 'STOCK_ADJUST' | 'STOCK_TRANSFER' | 'VIEW'
+// 내 활동 (server-user GET /me/activities, 최신 5건)
+// PO = 구매 주문 (본사만), SO = 지점 발주
+export type OrderType = 'PO' | 'SO'
 
 export type Activity = {
-  id: number
-  type: ActivityType
+  orderType: OrderType
+  orderNumber: string
+  // PO: CREATED, MODIFIED, CONFIRMED, RECEIVED, CANCELED
+  // SO: REQUESTED, APPROVED, REJECTED, CANCELED, RECEIVED
+  action: string
   occurredAt: string
-  /** 예: 서울 1창고 · Chrome / macOS, 엔진오일 필터 */
-  description: string
-  /** 보조 정보. 예: HMC-EN-00214 · -12 */
-  detail: string | null
+}
+
+// 조회에 실패한 서비스가 있어도 나머지 활동은 옴 (값: procurement, sales)
+export type MyActivitiesResponse = {
+  activities: Activity[]
+  unavailableServices: string[]
 }

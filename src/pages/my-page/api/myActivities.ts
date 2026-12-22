@@ -1,19 +1,16 @@
 import { queryOptions } from '@tanstack/react-query'
 import { api, ENDPOINTS } from '@/shared/api'
-import type { Activity } from '../model/types'
+import type { MyActivitiesResponse } from '../model/types'
 
+// 서버가 최신 5건 고정으로 줌 (화면 제목 "최근 5건"에만 씀)
 export const RECENT_ACTIVITY_COUNT = 5
 
 async function getMyActivities() {
-  const { data } = await api.get<Activity[]>(ENDPOINTS.user.myActivities, {
-    params: { size: RECENT_ACTIVITY_COUNT },
-  })
+  const { data } = await api.get<MyActivitiesResponse>(ENDPOINTS.user.myActivities)
   return data
 }
 
-// 실제 서버에는 아직 없는 API라 목업 모드에서만 목록이 나오고, 실제 서버에서는 실패 안내가 보임
 export const myActivitiesQueryOptions = queryOptions({
   queryKey: ['session', 'myActivities'],
   queryFn: getMyActivities,
-  retry: false,
 })
