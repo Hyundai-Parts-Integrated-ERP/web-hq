@@ -73,7 +73,6 @@ export const closeButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover': { background: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },

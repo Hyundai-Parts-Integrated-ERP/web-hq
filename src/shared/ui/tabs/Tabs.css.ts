@@ -20,7 +20,6 @@ export const trigger = style({
   background: 'none',
   color: colors.gray500,
   whiteSpace: 'nowrap',
-  cursor: 'default',
   transition: 'color 0.15s',
   selectors: {
     '&:hover': { color: colors.text2 },

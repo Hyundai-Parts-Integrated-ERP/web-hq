@@ -50,7 +50,6 @@ export const backButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },

@@ -136,6 +136,7 @@ export default function VendorTable({
             <VendorRowMenu vendor={vendor} onAction={onAction} disabled={isUpdating} />
           )}
           renderToolbar={renderToolbar}
+          onRowClick={(vendor) => onAction('detail', vendor)}
           activeRowId={activeCode}
         />
       </div>

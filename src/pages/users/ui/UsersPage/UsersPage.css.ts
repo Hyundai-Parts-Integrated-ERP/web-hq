@@ -89,7 +89,6 @@ const controlButton = {
   border: 'none',
   borderRadius: radius.r8,
   backgroundColor: colors.tile,
-  cursor: 'default', // 프로젝트 공통: 기본 커서
 } as const
 
 export const resetButton = style({

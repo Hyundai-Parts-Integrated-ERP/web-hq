@@ -77,6 +77,7 @@ export function TableRow({ isSelected = false, isActive = false, ...props }: Row
       className={styles.row}
       data-selected={isSelected || undefined}
       data-active={isActive || undefined}
+      data-clickable={props.onClick ? true : undefined} // 줄을 누르면 상세가 열림 => 손가락 커서
       {...props}
     />
   )

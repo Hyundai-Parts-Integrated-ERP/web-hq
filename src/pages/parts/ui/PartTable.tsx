@@ -130,6 +130,7 @@ export default function PartTable({
               : undefined
           }
           renderToolbar={renderToolbar}
+          onRowClick={(part) => onAction('detail', part)}
           activeRowId={activeSku}
         />
       </div>

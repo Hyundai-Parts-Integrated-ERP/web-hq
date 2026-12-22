@@ -43,7 +43,6 @@ export const backButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -92,7 +91,6 @@ export const addLineButton = style({
   background: 'none',
   color: colors.main,
   fontWeight: 600,
-  cursor: 'default',
   selectors: {
     '&:focus-visible': { outline: `2px solid ${colors.main}`, borderRadius: radius.r8 },
     '&:disabled': { opacity: 0.4 },
@@ -231,7 +229,6 @@ export const removeButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { background: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -247,7 +244,6 @@ export const retryButton = style({
   background: 'none',
   color: colors.main,
   textDecoration: 'underline',
-  cursor: 'default',
 })
 
 // 품목이 하나도 없을 때 등 표 전체 오류

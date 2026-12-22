@@ -46,7 +46,6 @@ export const closeButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:focus-visible': { outline: `2px solid ${colors.main}` }, // 키보드(Tab)로 왔을 때만 표시
     '&:disabled': { opacity: 0.5 }, // 요청 중에는 닫지 않음

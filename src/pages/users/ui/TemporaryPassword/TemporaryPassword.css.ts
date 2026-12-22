@@ -63,7 +63,6 @@ export const copyButton = style({
   borderRadius: radius.r8,
   background: 'none',
   color: colors.main,
-  cursor: 'default',
   selectors: {
     '&:hover': { backgroundColor: colors.tint },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },

@@ -19,7 +19,6 @@ const buttonBase = {
   width: BUTTON_SIZE_PX,
   height: BUTTON_SIZE_PX,
   padding: 0,
-  cursor: 'default',
   transition: 'background 0.15s',
 } as const
 

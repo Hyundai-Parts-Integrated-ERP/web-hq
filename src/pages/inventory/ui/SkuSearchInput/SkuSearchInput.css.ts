@@ -41,7 +41,6 @@ export const option = style({
   gap: space.s8,
   padding: `${space.s8} ${space.s12}`,
   color: colors.text3,
-  cursor: 'default',
   selectors: {
     '&[aria-selected="true"]': { background: colors.tint },
   },

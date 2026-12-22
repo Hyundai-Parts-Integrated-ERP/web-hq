@@ -16,7 +16,6 @@ export const trigger = style({
   background: 'none',
   color: 'inherit',
   textAlign: 'left',
-  cursor: 'default',
   selectors: {
     '&:hover, &[data-state="open"]': { backgroundColor: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
@@ -75,7 +74,6 @@ export const profileItem = style({
   color: colors.text2,
   textDecoration: 'none',
   outline: 'none',
-  cursor: 'default',
   transition: 'background-color 0.15s, color 0.15s',
   selectors: {
     // 고른 항목: 연한 파랑 면(tint) + 파란 글자

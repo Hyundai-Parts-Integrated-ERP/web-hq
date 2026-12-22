@@ -31,7 +31,6 @@ export const statusTab = style({
   color: colors.text3,
   whiteSpace: 'nowrap',
   userSelect: 'none', // 두 번 눌러도 탭 글자가 파랗게 선택되지 않게
-  cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
     '&:hover': { color: colors.text2 },
     // 고른 탭: 연한 회색 면 + 파란 굵은 글자 (면 대비가 낮아 색만이 아니라 굵기로도 구분)
@@ -111,7 +110,6 @@ const controlButton = {
   border: 'none',
   borderRadius: radius.r8,
   backgroundColor: colors.tile,
-  cursor: 'default', // 프로젝트 공통: 기본 커서
 } as const
 
 export const resetButton = style({
@@ -255,7 +253,6 @@ export const poNumberButton = style({
   font: 'inherit',
   fontWeight: 600,
   fontVariantNumeric: 'tabular-nums',
-  cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
     // 줄에 마우스를 올리면 번호도 파랑 (밑줄 대신, 줄의 연한 파랑 면과 같이)
     'tr:hover &:not(:disabled), &:hover:not(:disabled)': { color: colors.main },

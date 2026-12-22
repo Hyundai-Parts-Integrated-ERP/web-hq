@@ -63,7 +63,6 @@ export const sortButton = style({
   border: 'none',
   background: 'none',
   color: 'inherit', // 글자색은 제목 칸(text3)을 그대로 따라감
-  cursor: 'default', // 프로젝트 공통: 누를 수 있는 요소도 기본 화살표 커서
   selectors: {
     '&:hover': { color: colors.text1 }, // 마우스를 올리면 진하게 => 누를 수 있다는 표시
     // 키보드(Tab)로 왔을 때만 파란 테두리 (마우스 클릭 때는 안 보임)

@@ -28,7 +28,6 @@ export const circle = style({
   border: `1px solid ${colors.divider}`,
   borderRadius: '50%',
   background: colors.surface,
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { borderColor: colors.main },
     '&[data-state="checked"]': { borderColor: colors.main, borderWidth: 2 },

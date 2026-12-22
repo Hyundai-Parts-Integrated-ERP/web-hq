@@ -155,6 +155,7 @@ export default function StockTable({
           onSortChange={onSortChange}
           enableRowSelection
           renderToolbar={renderToolbar}
+          onRowClick={onOpenDetail}
           activeRowId={activeRowId}
         />
       </div>

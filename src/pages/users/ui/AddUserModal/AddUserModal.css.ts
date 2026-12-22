@@ -65,7 +65,6 @@ export const roleCard = style({
   borderRadius: radius.r12,
   backgroundColor: colors.tile,
   color: colors.text2,
-  cursor: 'default',
   transition: 'background-color 0.15s, border-color 0.15s',
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
