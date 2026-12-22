@@ -261,15 +261,15 @@ function toHistory(
   if (order.status === 'REJECTED') {
     const reason = order.rejectReasonCode ? REJECT_REASON_LABEL[order.rejectReasonCode] : '-'
     history['거절'] = {
-      by: order.rejectedBy ?? null,
-      at: order.rejectedAt ?? null,
+      by: order.rejectedBy,
+      at: order.rejectedAt,
       details: [`사유 ${reason}`, ...(order.rejectMemo ? [`메모 ${order.rejectMemo}`] : [])],
     }
   }
   if (order.status === 'CANCELED') {
     history['취소'] = {
-      by: order.canceledBy ?? null,
-      at: order.canceledAt ?? null,
+      by: order.canceledBy,
+      at: order.canceledAt,
       details: order.cancelReason ? [`사유 ${order.cancelReason}`] : [],
     }
   }

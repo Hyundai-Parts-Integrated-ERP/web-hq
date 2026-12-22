@@ -54,11 +54,11 @@ export type SalesOrder = {
   rejectReasonCode: RejectReasonCode | null
   rejectMemo: string | null
   cancelReason: string | null
-  // 거절·취소 일자와 처리자: 서버 추가 예정 => 오기 전까지는 없음(undefined), 처리 전에는 null
-  rejectedAt?: string | null
-  rejectedBy?: string | null
-  canceledAt?: string | null
-  canceledBy?: string | null
+  // 거절·취소 처리자와 처리일 (sales #84), 처리 전에는 null
+  rejectedAt: string | null
+  rejectedBy: string | null
+  canceledAt: string | null
+  canceledBy: string | null
   receivedBy: string | null
   receivedAt: string | null
   receivingWarehouseCode: string | null
