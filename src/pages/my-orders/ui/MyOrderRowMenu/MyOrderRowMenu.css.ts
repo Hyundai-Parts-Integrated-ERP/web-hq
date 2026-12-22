@@ -17,7 +17,6 @@ export const trigger = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   verticalAlign: 'middle', // 표 칸 안에서 위로 뜨지 않게
   selectors: {
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -47,7 +46,6 @@ export const item = style({
   color: colors.text1,
   whiteSpace: 'nowrap', // 항목과 이유가 두 줄로 꺾이지 않게
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]': { backgroundColor: colors.tint },
     '&[data-disabled]': { color: colors.textDisabled },

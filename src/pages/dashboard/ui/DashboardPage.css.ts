@@ -58,7 +58,6 @@ export const iconButton = style({
   border: 'none',
   borderRadius: radius.r8,
   backgroundColor: colors.surface,
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -98,7 +97,6 @@ export const kpiTitle = style({
   color: colors.text1,
   fontFamily: 'inherit', // 버튼 기본 글꼴 대신 (굵기, 크기는 bodyBold 그대로)
   textAlign: 'left',
-  cursor: 'default',
   selectors: {
     '&:where(button):hover': { color: colors.main },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
@@ -198,7 +196,6 @@ export const moreLink = style({
   border: 'none',
   background: 'none',
   color: colors.text3,
-  cursor: 'default',
   selectors: {
     '&:hover': { color: colors.main },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
@@ -232,7 +229,6 @@ export const tab = style({
   color: colors.text3,
   whiteSpace: 'nowrap',
   userSelect: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover': { color: colors.text2 },
     // 고른 탭: 연한 회색 면 + 파란 굵은 글자 (면 대비가 낮아 색만이 아니라 굵기로도 구분)
@@ -268,7 +264,6 @@ export const toggleButton = style({
   borderRadius: PILL_RADIUS,
   background: 'none',
   color: colors.text3,
-  cursor: 'default',
   transition: 'background-color 0.15s, color 0.15s',
   selectors: {
     '&:hover:not([aria-pressed="true"])': { color: colors.text2 },
@@ -538,7 +533,6 @@ export const todoRow = style({
   color: colors.text1,
   textAlign: 'left',
   font: 'inherit',
-  cursor: 'default',
   selectors: {
     '&:hover': { backgroundColor: colors.sheet },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: -2 },

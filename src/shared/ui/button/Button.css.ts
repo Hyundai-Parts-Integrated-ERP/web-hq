@@ -12,7 +12,6 @@ const darken = (color: string, percent: number) =>
 const base = style({
   border: '1px solid transparent',
   borderRadius: radius.r8,
-  cursor: 'default',
   transition: 'background 0.15s, border-color 0.15s, color 0.15s',
   selectors: {
     '&:focus-visible': {

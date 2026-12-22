@@ -89,7 +89,6 @@ const controlButton = {
   border: 'none',
   borderRadius: radius.r8,
   backgroundColor: colors.tile,
-  cursor: 'default', // 프로젝트 공통: 기본 커서
 } as const
 
 export const resetButton = style({
@@ -193,7 +192,6 @@ export const codeButton = style({
   background: 'none',
   color: colors.sidebar,
   font: 'inherit',
-  cursor: 'default', // 프로젝트 공통: 기본 커서
   selectors: {
     // 줄에 마우스를 올리면 번호도 파랑 (밑줄 대신, 줄의 연한 파랑 면과 같이)
     'tr:hover &:not(:disabled), &:hover:not(:disabled)': { color: colors.main },

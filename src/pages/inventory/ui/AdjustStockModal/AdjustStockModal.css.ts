@@ -175,7 +175,6 @@ export const resultButton = style({
   background: 'none',
   textAlign: 'left',
   color: colors.text1,
-  cursor: 'default',
   selectors: {
     '&:hover, &:focus-visible': { backgroundColor: colors.tile, outline: 'none' },
   },
@@ -199,7 +198,6 @@ export const textButton = style({
   border: 'none',
   background: 'none',
   color: colors.main,
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { textDecoration: 'underline' },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },

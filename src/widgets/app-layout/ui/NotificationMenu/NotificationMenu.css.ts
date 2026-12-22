@@ -29,7 +29,6 @@ export const trigger = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     // 마우스를 올리거나 열어도 뒤에 면은 깔지 않음 => 열림은 파란 종으로만 표시
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
@@ -105,7 +104,6 @@ export const filterItem = style({
   borderRadius: PILL_RADIUS,
   color: colors.text3,
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]:not([data-state="checked"])': { color: colors.text2 },
     '&[data-state="checked"]': {
@@ -124,7 +122,6 @@ export const readAll = style({
   borderRadius: radius.r8,
   color: colors.text3,
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]': { color: colors.main, backgroundColor: colors.tint },
     '&[data-disabled]': { color: colors.textDisabled },
@@ -167,7 +164,6 @@ export const item = style({
   borderRadius: radius.r12,
   backgroundColor: colors.tint,
   outline: 'none',
-  cursor: 'default',
 })
 
 // 안 읽은 긴급 알림: 연한 코랄 면 (읽으면 다른 알림처럼 회색)
@@ -285,7 +281,6 @@ export const more = style({
   borderRadius: radius.r8,
   color: colors.text3,
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]': { color: colors.main, backgroundColor: colors.tint },
     '&[data-disabled]': { color: colors.textDisabled },

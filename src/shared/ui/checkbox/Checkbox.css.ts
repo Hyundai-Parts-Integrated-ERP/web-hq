@@ -26,7 +26,6 @@ export const box = style({
   border: `1px solid ${colors.divider}`,
   borderRadius: BOX_RADIUS_PX,
   background: colors.surface,
-  cursor: 'default',
   transition: 'background 0.15s, border-color 0.15s',
   selectors: {
     '&:hover:not(:disabled)': { borderColor: colors.main },

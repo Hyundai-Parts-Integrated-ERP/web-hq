@@ -19,7 +19,6 @@ export const trigger = style({
   borderRadius: radius.r8,
   backgroundColor: 'transparent',
   color: colors.text2,
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.tile },
     '&[data-state="open"]': { backgroundColor: colors.tile },
@@ -62,7 +61,6 @@ export const item = style({
   color: colors.text1,
   whiteSpace: 'nowrap',
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]': { backgroundColor: colors.tint },
   },

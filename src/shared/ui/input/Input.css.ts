@@ -50,7 +50,6 @@ export const toggle = style({
   padding: 4,
   border: 'none',
   background: 'none',
-  cursor: 'default',
   opacity: 0.5,
   selectors: {
     '&[aria-pressed="true"]': { opacity: 1 },

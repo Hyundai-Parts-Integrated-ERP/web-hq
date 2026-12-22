@@ -24,7 +24,6 @@ export const trigger = style({
   color: colors.text1,
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'nowrap',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled), &[data-state="open"]': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -83,7 +82,6 @@ export const navButton = style({
   border: 'none',
   borderRadius: radius.r8,
   background: 'none',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { background: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -123,7 +121,6 @@ export const day = style({
   background: 'none',
   color: colors.text1,
   fontVariantNumeric: 'tabular-nums',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled):not([aria-pressed="true"])': { background: colors.tint },
     '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 1 },

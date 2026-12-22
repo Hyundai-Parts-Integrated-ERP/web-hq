@@ -94,7 +94,6 @@ export const exportButton = style({
   background: 'none',
   color: colors.text2,
   whiteSpace: 'nowrap',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.tile },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },

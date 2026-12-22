@@ -20,7 +20,6 @@ export const trigger = style({
   borderRadius: radius.r8,
   background: colors.tile,
   color: colors.text1,
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled), &[data-state="open"], &:focus-visible': {
       outline: 'none',
@@ -69,7 +68,6 @@ export const item = style({
   padding: `0 ${space.s16}`,
   color: colors.text2,
   outline: 'none',
-  cursor: 'default',
   selectors: {
     '&[data-highlighted]': { background: colors.tint },
     '&[data-state="checked"]': { ...typography.bodyBold, color: colors.main },

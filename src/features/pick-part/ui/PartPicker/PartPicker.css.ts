@@ -24,7 +24,6 @@ export const picked = style({
   borderRadius: radius.r8,
   background: colors.tile,
   textAlign: 'left',
-  cursor: 'default',
   selectors: {
     '&:hover:not(:disabled)': { background: colors.secondary },
     '&:focus-visible': { outline: `2px solid ${colors.main}` },
@@ -90,7 +89,6 @@ export const option = style({
   alignItems: 'center',
   gap: space.s12,
   padding: `${space.s8} ${space.s12}`,
-  cursor: 'default',
   selectors: {
     '&[aria-selected="true"]': { background: colors.tint },
     '&[aria-disabled="true"]': { opacity: 0.5 },
@@ -119,7 +117,6 @@ export const retryButton = style({
   background: 'none',
   color: colors.main,
   textDecoration: 'underline',
-  cursor: 'default',
 })
 
 // 검색 결과가 없을 때, 불러오는 중일 때 한 줄
