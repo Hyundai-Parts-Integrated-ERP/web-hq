@@ -134,6 +134,7 @@ export default function WarehousesPage() {
         <AddWarehouseModal
           // 새 지점은 활성 권역 창고에만 연결
           hqWarehouses={hqWarehouses.filter((warehouse) => warehouse.active)}
+          warehouseCodes={warehouses.map((warehouse) => warehouse.code)}
           onClose={() => setIsAddOpen(false)}
         />
       )}

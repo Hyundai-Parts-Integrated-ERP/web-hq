@@ -8,7 +8,6 @@ export const DEFAULT_STATUS: WarehouseStatusFilter = 'ACTIVE' // 활성만 먼�
 export const KEYWORD_MAX_LENGTH = 50
 
 // 서버 WarehouseCreateRequest, WarehouseUpdateRequest 길이 제한 (개발 서버 Swagger 기준)
-export const CODE_MAX_LENGTH = 30
 export const NAME_MAX_LENGTH = 50
 export const ADDRESS_MAX_LENGTH = 200
 

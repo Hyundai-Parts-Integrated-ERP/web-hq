@@ -18,8 +18,9 @@ import {
   getCreateWarehouseErrorMessage,
   getCreateWarehouseFieldError,
 } from '../../model/errorMessage'
-import type { Warehouse } from '../../model/types'
+import type { Warehouse, WarehouseType } from '../../model/types'
 import { useCreateWarehouse } from '../../model/useCreateWarehouse'
+import { getNextWarehouseCode } from '../../model/warehouseCode'
 import { createWarehouseSchema, type CreateWarehouseFormValue } from '../../model/warehouseSchema'
 import { registerTextField } from './registerTextField'
 import * as styles from './WarehouseFormModal.css'
@@ -48,11 +49,12 @@ function toRequest({ supplyWarehouseCode, address, ...value }: CreateWarehouseFo
 
 type Props = {
   hqWarehouses: Warehouse[] // 담당 권역 창고 후보 (활성만)
+  warehouseCodes: string[] // 등록된 모든 창고 코드 (비활성 포함) => 다음 번호 계산
   onClose: () => void
 }
 
 // 열려 있을 때만 그려짐 => 닫으면 입력값이 사라짐
-export default function AddWarehouseModal({ hqWarehouses, onClose }: Props) {
+export default function AddWarehouseModal({ hqWarehouses, warehouseCodes, onClose }: Props) {
   const { mutate, isPending, error } = useCreateWarehouse(onClose)
 
   const form = useForm<CreateWarehouseFormValue>({
@@ -60,16 +62,29 @@ export default function AddWarehouseModal({ hqWarehouses, onClose }: Props) {
     // 빈 칸은 등록을 누를 때 검사, 한 번 등록을 누른 뒤에는 입력할 때마다 다시 검사
     mode: 'onSubmit',
     reValidateMode: 'onChange',
-    // 지점이 대부분이라 지점을 먼저 골라 둠
-    defaultValues: { code: '', name: '', type: 'BRANCH', supplyWarehouseCode: '', address: '' },
+    // 지점이 대부분이라 지점을 먼저 골라 두고, 코드는 지점의 다음 번호로 채워 둠
+    defaultValues: {
+      code: getNextWarehouseCode('BRANCH', warehouseCodes),
+      name: '',
+      type: 'BRANCH',
+      supplyWarehouseCode: '',
+      address: '',
+    },
   })
   const {
     control,
     handleSubmit,
     setError,
     setValue,
+    getValues,
     formState: { errors, isDirty },
   } = form
+
+  // 유형을 바꾸면 코드도 그 유형의 다음 번호로 (직접 고친 코드는 그대로 둠)
+  const changeType = (current: WarehouseType, next: WarehouseType) => {
+    const isAutoCode = getValues('code') === getNextWarehouseCode(current, warehouseCodes)
+    if (isAutoCode) setValue('code', getNextWarehouseCode(next, warehouseCodes))
+  }
 
   // 담당 창고는 지점일 때만 보임
   const type = useWatch({ control, name: 'type' })
@@ -150,7 +165,10 @@ export default function AddWarehouseModal({ hqWarehouses, onClose }: Props) {
                   <RadioGroup
                     className={styles.radioRow}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(next) => {
+                      changeType(field.value, next as WarehouseType)
+                      field.onChange(next)
+                    }}
                     options={TYPE_OPTIONS}
                     aria-labelledby={TYPE_LABEL_ID}
                     disabled={isPending}
