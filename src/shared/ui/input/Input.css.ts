@@ -59,3 +59,40 @@ export const toggle = style({
     },
   },
 })
+
+// 고정 앞글자가 있는 칸: 앞글자와 입력 칸을 한 면으로 묶음 (채움형, 오류 테두리는 기본 칸과 같음)
+export const prefixWrapper = style({
+  display: 'flex',
+  alignItems: 'center',
+  height: 48,
+  paddingLeft: space.s16,
+  border: '1px solid transparent',
+  borderRadius: radius.r8,
+  backgroundColor: colors.tile,
+  selectors: {
+    '&:hover:has(input:not(:disabled)), &:focus-within': { backgroundColor: colors.secondary },
+    '&:has(input[aria-invalid="true"])': { borderColor: colors.red },
+  },
+})
+
+export const prefix = style({
+  ...typography.body,
+  flexShrink: 0,
+  color: colors.text3,
+  cursor: 'text',
+})
+
+export const prefixedInput = style({
+  flex: 1,
+  minWidth: 0,
+  height: '100%',
+  padding: `0 ${space.s16} 0 ${space.s4}`,
+  border: 'none',
+  background: 'none',
+  color: colors.text1,
+  outline: 'none',
+  selectors: {
+    '&::placeholder': { color: colors.text3 },
+    '&:disabled': { color: colors.textDisabled },
+  },
+})
