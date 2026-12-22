@@ -11,7 +11,10 @@ import {
   ModalClose,
 } from '@/shared/ui/modal'
 import { WAREHOUSE_TYPE_LABEL } from '../../model/constants'
-import { getUpdateWarehouseErrorMessage } from '../../model/errorMessage'
+import {
+  getUpdateWarehouseErrorMessage,
+  getUpdateWarehouseFieldError,
+} from '../../model/errorMessage'
 import type { Warehouse } from '../../model/types'
 import { useUpdateWarehouse } from '../../model/useUpdateWarehouse'
 import { updateWarehouseSchema, type UpdateWarehouseFormValue } from '../../model/warehouseSchema'
@@ -60,6 +63,7 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
   })
   const {
     handleSubmit,
+    setError,
     formState: { errors, isDirty },
   } = form
 
@@ -76,13 +80,23 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
 
   // 빈 주소는 null => 서버에서 주소를 비움 (생략하면 기존 주소가 남음)
   // version은 폼을 채운 기준 창고 값 => 그 사이 다른 사람이 고쳤으면 서버가 409로 막음
+  // 이름 중복은 창고명 칸 아래, 나머지 오류는 버튼 위
+  const fieldError = error ? getUpdateWarehouseFieldError(error) : undefined
   const handleSave = handleSubmit(({ name, address }) =>
-    mutate({
-      code: baseWarehouse.code,
-      name,
-      address: address || null,
-      version: baseWarehouse.version,
-    }),
+    mutate(
+      {
+        code: baseWarehouse.code,
+        name,
+        address: address || null,
+        version: baseWarehouse.version,
+      },
+      {
+        onError: (serverError) => {
+          const matched = getUpdateWarehouseFieldError(serverError)
+          if (matched) setError(matched.field, { message: matched.message }, { shouldFocus: true })
+        },
+      },
+    ),
   )
 
   // 최신 정보로 폼을 다시 채움 (고치던 내용은 버림)
@@ -142,7 +156,8 @@ export default function EditWarehouseModal({ warehouse, supplyWarehouseName, onC
               다른 사용자가 이 창고를 수정했습니다. 최신 정보를 불러온 뒤 다시 수정해 주세요.
             </p>
           ) : (
-            error && (
+            error &&
+            !fieldError && (
               <p role="alert" className={modalStyles.error}>
                 {getUpdateWarehouseErrorMessage(error)}
               </p>

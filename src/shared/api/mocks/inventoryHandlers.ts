@@ -401,6 +401,13 @@ function compareStocks(field: SortableField, sign: number) {
 }
 
 const itemNotFound = () => errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
+// 서버와 같음: 창고 이름은 전체에서 유일 (inventory #85), 수정할 때는 자기 자신은 빼고 비교
+const isWarehouseNameTaken = (name: string, exceptCode?: string) =>
+  warehouses.some((warehouse) => warehouse.name === name && warehouse.code !== exceptCode)
+
+const duplicateWarehouseName = () =>
+  errorResponse(409, 'DUPLICATE_WAREHOUSE_NAME', '이미 사용 중인 창고 이름입니다.')
+
 const warehouseNotFound = () =>
   errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다.')
 const forbidden = () => errorResponse(403, 'FORBIDDEN', '접근 권한이 없습니다.')
@@ -652,6 +659,7 @@ export const inventoryHandlers = [
     if (findWarehouse(code)) {
       return errorResponse(409, 'DUPLICATE_WAREHOUSE_CODE', '이미 사용 중인 창고 코드입니다.')
     }
+    if (isWarehouseNameTaken(name)) return duplicateWarehouseName()
 
     const warehouse: MockWarehouse = {
       code,
@@ -678,6 +686,7 @@ export const inventoryHandlers = [
     const warehouse = findWarehouse(String(params.code))
     if (!warehouse) return warehouseNotFound()
     if (parsed.data.version !== warehouse.version) return concurrentModification()
+    if (isWarehouseNameTaken(parsed.data.name, warehouse.code)) return duplicateWarehouseName()
 
     const nextAddress = parsed.data.address === undefined ? warehouse.address : parsed.data.address
     if (warehouse.name !== parsed.data.name || warehouse.address !== nextAddress) {
