@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { ADDRESS_MAX_LENGTH, NAME_MAX_LENGTH } from './constants'
-import { CODE_PATTERN, CODE_PREFIX } from './warehouseCode'
+import { CODE_NUMBER_PATTERN } from './warehouseCode'
 
 const TEXT_MIN_LENGTH = 2 // 창고명, 주소: 한 글자짜리 장난 입력을 막음
 const JAMO_PATTERN = /[ㄱ-ㅎㅏ-ㅣ]/ // 자음, 모음만 따로 쓴 글자 (ㅁㅁㅁ, 서울ㅋ)
@@ -40,26 +40,20 @@ const warehouseInfoShape = {
 }
 
 // 등록: 코드, 유형, 담당 창고는 등록 때만 정함 (등록 후 바꿀 수 없음)
-// 코드는 유형에 맞는 접두어여야 하고, 지점이면 담당 권역 창고가 필수 => 칸끼리 의존해서 폼 단위로 검사
+// 코드 칸은 접두어 뒤 번호만 받음 (보낼 때 유형 접두어를 붙임)
+// 지점이면 담당 권역 창고가 필수 => 칸끼리 의존해서 폼 단위로 검사
 export const createWarehouseSchema = z
   .object({
     code: z
       .string()
       .trim()
-      .toUpperCase() // wh-br-017로 써도 WH-BR-017로 보냄
       .min(1, '창고 코드를 입력해 주세요.')
-      .regex(CODE_PATTERN, 'WH-HQ-001, WH-BR-001 형식으로 입력해 주세요.'),
+      .regex(CODE_NUMBER_PATTERN, '숫자 세 자리로 입력해 주세요.')
+      .refine((value) => value !== '000', '001부터 입력해 주세요.'),
     type: z.enum(['HQ', 'BRANCH'], { error: '유형을 선택해 주세요.' }),
     supplyWarehouseCode: z.string(),
     ...warehouseInfoShape,
   })
-  .refine(
-    (value) => !CODE_PATTERN.test(value.code) || value.code.startsWith(CODE_PREFIX[value.type]),
-    {
-      path: ['code'],
-      message: '유형에 맞는 코드가 아닙니다. 권역 창고는 WH-HQ-, 지점은 WH-BR-로 시작합니다.',
-    },
-  )
   .refine((value) => value.type !== 'BRANCH' || value.supplyWarehouseCode !== '', {
     path: ['supplyWarehouseCode'],
     message: '담당 권역 창고를 선택해 주세요.',

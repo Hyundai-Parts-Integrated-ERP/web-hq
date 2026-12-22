@@ -20,7 +20,12 @@ import {
 } from '../../model/errorMessage'
 import type { Warehouse, WarehouseType } from '../../model/types'
 import { useCreateWarehouse } from '../../model/useCreateWarehouse'
-import { getNextWarehouseCode } from '../../model/warehouseCode'
+import {
+  CODE_NUMBER_LENGTH,
+  CODE_PREFIX,
+  getNextWarehouseNumber,
+  toWarehouseCode,
+} from '../../model/warehouseCode'
 import { createWarehouseSchema, type CreateWarehouseFormValue } from '../../model/warehouseSchema'
 import { registerTextField } from './registerTextField'
 import * as styles from './WarehouseFormModal.css'
@@ -39,9 +44,10 @@ const TYPE_OPTIONS = WAREHOUSE_TYPES.map((type) => ({
 }))
 
 // 폼 값 => 서버 요청 (권역 창고는 담당 창고 null, 빈 주소는 보내지 않음)
-function toRequest({ supplyWarehouseCode, address, ...value }: CreateWarehouseFormValue) {
+function toRequest({ code, supplyWarehouseCode, address, ...value }: CreateWarehouseFormValue) {
   return {
     ...value,
+    code: toWarehouseCode(value.type, code), // 번호 앞에 유형 접두어를 붙여 보냄
     address: address || undefined,
     supplyWarehouseCode: value.type === 'BRANCH' ? supplyWarehouseCode : null,
   }
@@ -64,7 +70,7 @@ export default function AddWarehouseModal({ hqWarehouses, warehouseCodes, onClos
     reValidateMode: 'onChange',
     // 지점이 대부분이라 지점을 먼저 골라 두고, 코드는 지점의 다음 번호로 채워 둠
     defaultValues: {
-      code: getNextWarehouseCode('BRANCH', warehouseCodes),
+      code: getNextWarehouseNumber('BRANCH', warehouseCodes),
       name: '',
       type: 'BRANCH',
       supplyWarehouseCode: '',
@@ -80,10 +86,10 @@ export default function AddWarehouseModal({ hqWarehouses, warehouseCodes, onClos
     formState: { errors, isDirty },
   } = form
 
-  // 유형을 바꾸면 코드도 그 유형의 다음 번호로 (직접 고친 코드는 그대로 둠)
+  // 유형을 바꾸면 접두어가 바뀌고, 번호도 그 유형의 다음 번호로 (직접 고친 번호는 그대로 둠)
   const changeType = (current: WarehouseType, next: WarehouseType) => {
-    const isAutoCode = getValues('code') === getNextWarehouseCode(current, warehouseCodes)
-    if (isAutoCode) setValue('code', getNextWarehouseCode(next, warehouseCodes))
+    const isAutoNumber = getValues('code') === getNextWarehouseNumber(current, warehouseCodes)
+    if (isAutoNumber) setValue('code', getNextWarehouseNumber(next, warehouseCodes))
   }
 
   // 담당 창고는 지점일 때만 보임
@@ -181,10 +187,17 @@ export default function AddWarehouseModal({ hqWarehouses, warehouseCodes, onClos
               <Input
                 label="창고 코드"
                 required
-                placeholder={isBranch ? 'WH-BR-017' : 'WH-HQ-006'}
+                prefix={CODE_PREFIX[type]}
+                placeholder="001"
+                inputMode="numeric"
+                maxLength={CODE_NUMBER_LENGTH}
                 autoComplete="off"
                 error={errors.code?.message}
                 {...registerTextField(form, 'code')}
+                // 숫자 말고는 입력되지 않게 (붙여 넣은 글자도 숫자만 남김)
+                onInput={(event) => {
+                  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '')
+                }}
               />
               <Input
                 label="창고명"
