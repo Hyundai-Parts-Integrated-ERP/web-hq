@@ -263,16 +263,16 @@ function History({
     const reason = order.rejectReasonCode ? REJECT_REASON_LABEL[order.rejectReasonCode] : '-'
     events.push({
       label: '거절',
-      by: null,
-      at: null,
+      by: order.rejectedBy,
+      at: order.rejectedAt,
       details: [`사유 ${reason}`, ...(order.rejectMemo ? [`메모 ${order.rejectMemo}`] : [])],
     })
   }
   if (order.status === 'CANCELED') {
     events.push({
       label: '취소',
-      by: null,
-      at: null,
+      by: order.canceledBy,
+      at: order.canceledAt,
       details: [order.cancelReason ? `사유 ${order.cancelReason}` : '사유 없음 (지점 취소)'],
     })
   }

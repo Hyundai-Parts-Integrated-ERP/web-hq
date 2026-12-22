@@ -54,6 +54,11 @@ export type SalesOrder = {
   rejectReasonCode: RejectReasonCode | null
   rejectMemo: string | null
   cancelReason: string | null
+  // 거절·취소 처리자와 처리일 (sales #84), 처리 전에는 null
+  rejectedBy: string | null
+  rejectedAt: string | null
+  canceledBy: string | null
+  canceledAt: string | null
   receivedBy: string | null
   receivedAt: string | null
   receivingWarehouseCode: string | null
