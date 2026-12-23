@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { keepDigitsOnly } from '@/shared/lib'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import leftIcon from '@/shared/assets/icons/line/left.svg'
 import { type ItemOption, PartPicker } from '@/features/pick-part'
@@ -57,7 +58,8 @@ type Props = {
   fallbackWarehouse?: SelectFallback
   isSaving: boolean
   // 저장: 실패하면 reject => 칸 오류 또는 버튼 위 오류로 보여줌
-  onSave: (value: PurchaseOrderFormValue, confirm: boolean) => Promise<unknown>
+  // isDirty: 처음 값에서 고친 칸이 있는지 (수정 화면은 고친 게 없으면 저장 없이 바로 확정)
+  onSave: (value: PurchaseOrderFormValue, confirm: boolean, isDirty: boolean) => Promise<unknown>
   onLeave: () => void // 목록으로
   notice?: ReactNode // 버튼 위 안내 (다른 사람이 먼저 수정함 등)
   isSaveBlocked?: boolean // 최신 정보를 불러오기 전까지 저장 막음
@@ -135,7 +137,7 @@ export default function PurchaseOrderForm({
       }
       setSaveError(null)
       try {
-        await onSave(value, confirm)
+        await onSave(value, confirm, isDirty)
       } catch (error) {
         const field = getPurchaseOrderErrorField(error)
         if (field) {
@@ -356,6 +358,7 @@ export default function PurchaseOrderForm({
                       aria-invalid={!!lineErrors?.quantity}
                       aria-describedby={lineErrors?.quantity ? quantityErrorId : undefined}
                       {...register(`lines.${index}.quantity`)}
+                      onInput={keepDigitsOnly}
                     />
                     {lineErrors?.quantity && (
                       <p id={quantityErrorId} className={styles.lineError}>

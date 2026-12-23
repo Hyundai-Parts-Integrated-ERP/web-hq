@@ -148,6 +148,13 @@ export const historyLabel = style({
   fontWeight: 600,
 })
 
+// 처리 일시의 시각: 날짜 뒤에 띄워서 작은 회색 글씨
+export const historyTime = style({
+  ...typography.caption,
+  marginLeft: space.s8,
+  color: colors.text3,
+})
+
 // 입고 일자, 메모, 취소 사유: 여러 줄이면 줄바꿈
 export const historyDetail = style({
   color: colors.text2,

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Select } from '@/shared/ui/select'
 import { warehousesQueryOptions } from '../api/inventoryQuery'
+import type { Warehouse } from '../model/types'
 import * as styles from './InventoryPage/InventoryPage.css'
 
 const ALL = 'ALL'
@@ -16,7 +17,7 @@ type Props = {
 }
 
 // 창고 필터 (재고 현황, 재고 변동 이력 공용)
-// - 본사: 전체 창고에서 하나 선택 (비활성 창고도 재고와 이력은 남아 있어 목록에 둠)
+// - 본사: 전체 창고에서 하나 선택 (비활성 창고도 재고와 이력은 남아 있어 목록에 두되 맨 아래)
 // - 지점: 자기 창고 하나로 고정 (서버도 자기 창고만 줌)
 export default function WarehouseFilter({ value, onChange, branchWarehouse, className }: Props) {
   const selectClassName = [styles.filterSelect, className].filter(Boolean).join(' ')
@@ -35,6 +36,14 @@ export default function WarehouseFilter({ value, onChange, branchWarehouse, clas
   return <HqWarehouseSelect value={value} onChange={onChange} className={selectClassName} />
 }
 
+// 창고 목록 순서: 활성 먼저, 그 안에서 권역 창고 => 지점, 같은 유형은 코드순
+// 서버는 순서를 정하지 않음 => 비활성 테스트 창고가 맨 위에 오거나 권역 창고가 지점 사이에 섞였음
+const TYPE_ORDER: Record<Warehouse['type'], number> = { HQ: 0, BRANCH: 1 }
+const compareWarehouse = (a: Warehouse, b: Warehouse) =>
+  Number(b.active) - Number(a.active) ||
+  TYPE_ORDER[a.type] - TYPE_ORDER[b.type] ||
+  a.code.localeCompare(b.code)
+
 function HqWarehouseSelect({
   value,
   onChange,
@@ -43,7 +52,7 @@ function HqWarehouseSelect({
   const { data: warehouses = [] } = useQuery(warehousesQueryOptions())
   const options = [
     { value: ALL, label: '창고 전체' },
-    ...warehouses.map((warehouse) => ({
+    ...warehouses.toSorted(compareWarehouse).map((warehouse) => ({
       value: warehouse.code,
       label: warehouse.active ? warehouse.name : `${warehouse.name} (비활성)`,
     })),

@@ -15,6 +15,7 @@ import { formatChange, formatQuantity } from '../model/format'
 import type { StockMovement } from '../model/types'
 import * as historyStyles from './InventoryHistoryPage/InventoryHistoryPage.css'
 import * as styles from './InventoryPage/InventoryPage.css'
+import QuantityWithUnit from './QuantityWithUnit'
 
 const column = createDataTableColumnHelper<StockMovement>()
 
@@ -50,10 +51,9 @@ function describeSource(movement: StockMovement) {
 function Quantity({ movement }: { movement: StockMovement }) {
   const toneClass = movement.quantity > 0 ? historyStyles.quantityPlus : historyStyles.quantityMinus
   return (
-    <span className={historyStyles.quantityCell}>
+    <QuantityWithUnit unit={movement.unit}>
       <span className={`${styles.numberCell} ${toneClass}`}>{formatChange(movement.quantity)}</span>
-      <span className={historyStyles.unit}>{movement.unit}</span>
-    </span>
+    </QuantityWithUnit>
   )
 }
 

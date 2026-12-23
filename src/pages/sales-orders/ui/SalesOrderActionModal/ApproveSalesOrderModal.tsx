@@ -127,7 +127,13 @@ function StockBox({ order, shortages, isError, failedSkus }: StockBoxProps) {
   }
   if (!shortages) return <p className={styles.message}>재고 확인 중</p>
 
-  const nameOf = (sku: string) => order.lines.find((line) => line.sku === sku)?.name ?? sku
+  const lineOf = (sku: string) => order.lines.find((line) => line.sku === sku)
+  const nameOf = (sku: string) => lineOf(sku)?.name ?? sku
+  // 수량 옆 단위 (EA, SET 등): 상세 화면 품목 표와 같은 값, 없으면 숫자만
+  const withUnit = (sku: string, quantity: number) => {
+    const unit = lineOf(sku)?.unit
+    return unit ? `${formatCount(quantity)} ${unit}` : formatCount(quantity)
+  }
   // 부품 | 요청 | 가용 | 부족 표 (상세 화면 품목 표와 같은 회색 제목 줄, 연한 줄 선)
   return (
     <div className={styles.stockTableWrap}>
@@ -152,10 +158,10 @@ function StockBox({ order, shortages, isError, failedSkus }: StockBoxProps) {
                     <span className={styles.lineSku}>{part.sku}</span>
                   </span>
                 </td>
-                <td>{formatCount(part.requestedQuantity)}</td>
-                <td>{formatCount(part.availableQuantity)}</td>
+                <td>{withUnit(part.sku, part.requestedQuantity)}</td>
+                <td>{withUnit(part.sku, part.availableQuantity)}</td>
                 <td className={isShort ? styles.shortage : undefined}>
-                  {isShort ? formatCount(part.shortageQuantity) : '-'}
+                  {isShort ? withUnit(part.sku, part.shortageQuantity) : '-'}
                 </td>
               </tr>
             )

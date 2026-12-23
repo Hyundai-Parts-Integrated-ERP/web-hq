@@ -5,7 +5,7 @@ import { type ItemOption, PartPicker } from '@/features/pick-part'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import leftIcon from '@/shared/assets/icons/line/left.svg'
 import { getErrorReasons } from '@/shared/api'
-import { useIdempotencyKey } from '@/shared/lib'
+import { keepDigitsOnly, useIdempotencyKey } from '@/shared/lib'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
@@ -293,6 +293,7 @@ export default function NewMyOrderPage() {
                       aria-invalid={!!lineErrors?.quantity}
                       aria-describedby={lineErrors?.quantity ? quantityErrorId : undefined}
                       {...register(`lines.${index}.quantity`)}
+                      onInput={keepDigitsOnly}
                     />
                     {lineErrors?.quantity && (
                       <p id={quantityErrorId} className={styles.lineError}>
