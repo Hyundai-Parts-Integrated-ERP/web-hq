@@ -5,7 +5,7 @@ import { generatePath, useLocation, useNavigate, useParams } from 'react-router'
 import { userAtom } from '@/entities/session'
 import leftIcon from '@/shared/assets/icons/line/left.svg'
 import { ROUTES } from '@/shared/config'
-import { formatDateTime } from '@/shared/lib'
+import { formatDate, formatDateTime, formatTime } from '@/shared/lib'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { TableHeaderCell } from '@/shared/ui/table'
@@ -274,7 +274,17 @@ function History({ order }: { order: PurchaseOrder }) {
           return (
             <tr key={event.label}>
               <td className={`${styles.cell} ${styles.historyLabel}`}>{event.label}</td>
-              <td className={styles.cell}>{formatDateTime(event.at)}</td>
+              <td className={styles.cell}>
+                {/* 날짜 옆 시각은 작은 회색 글씨 => 날짜와 시각이 한 덩어리로 읽히지 않게 */}
+                {event.at ? (
+                  <>
+                    {formatDate(event.at)}
+                    <span className={styles.historyTime}>{formatTime(event.at)}</span>
+                  </>
+                ) : (
+                  '-'
+                )}
+              </td>
               <td className={styles.cell}>{event.by ?? '-'}</td>
               <td className={`${styles.cell} ${styles.historyDetail}`}>
                 {details.length > 0 ? details.join('\n') : '-'}

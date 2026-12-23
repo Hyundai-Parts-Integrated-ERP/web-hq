@@ -1,9 +1,10 @@
 import { style } from '@vanilla-extract/css'
-import { colors, space, typography } from '@/shared/styles/tokens.css'
+import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const FIELD_HEIGHT_PX = 48 // 공통 Input 높이에 Select를 맞춤
+const INFO_LABEL_WIDTH_PX = 96 // 조회 화면 라벨 칸 (가장 긴 "안전재고 기본"이 한 줄에 들어가는 폭)
 
-// 제목 아래 "부품코드 · 분류 · 등록일"
+// 제목 아래 "부품코드 · 분류 · 단위"
 export const summaryMeta = style({
   ...typography.body,
   margin: 0,
@@ -47,7 +48,7 @@ export const sectionTitle = style({
   color: colors.text1,
 })
 
-// 한 줄에 두 칸 (분류 + 단위, 단가 + 안전재고)
+// 한 줄에 두 칸 (단가 + 안전재고)
 export const row = style({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
@@ -73,4 +74,40 @@ export const error = style({
   marginRight: 'auto', // 아래 버튼 줄에서 왼쪽 끝에 위치
   alignSelf: 'center',
   color: colors.red,
+})
+
+// 지점 직원 조회 화면: 폼과 같은 자리에서 시작
+export const infoSection = style({
+  marginTop: space.s24,
+})
+
+// 라벨 | 값 표 (창고 수정 모달의 고정 정보와 같은 회색 상자)
+export const info = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space.s12,
+  margin: 0,
+  padding: space.s16,
+  borderRadius: radius.r8,
+  backgroundColor: colors.tile,
+})
+
+export const infoRow = style({
+  display: 'grid',
+  gridTemplateColumns: `${INFO_LABEL_WIDTH_PX}px 1fr`,
+  columnGap: space.s16,
+})
+
+export const infoLabel = style({
+  ...typography.label,
+  color: colors.text3,
+})
+
+// 설명은 길 수 있음 => 줄바꿈 유지, 긴 단어도 칸 안에서 줄바꿈
+export const infoValue = style({
+  ...typography.label,
+  margin: 0,
+  color: colors.text1,
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
 })

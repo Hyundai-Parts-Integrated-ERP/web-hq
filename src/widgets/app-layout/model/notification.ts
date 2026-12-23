@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { generatePath } from 'react-router'
+import { createSearchParams, generatePath } from 'react-router'
 import type { Role } from '@/entities/session'
 import boxBlueIcon from '@/shared/assets/icons/tone/box-blue.svg'
 import boxGrayIcon from '@/shared/assets/icons/tone/box-gray.svg'
@@ -65,14 +65,17 @@ export function getNotificationIcon(notification: NotificationItem) {
 const HQ_ROLES: Role[] = ['ADMIN', 'HQ_MANAGER', 'HQ_STAFF']
 
 // 알림을 누르면 갈 화면: 번호가 없는 이전 알림은 종류와 상관없이 읽음만 (undefined)
-// 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동, 구매 주문 상세는 본사만
+// 재고 현황은 지점 계정도 자기 창고를 볼 수 있어 이동 (부품코드로 검색), 구매 주문 상세는 본사만
 // 지점 발주(승인, 거절 등)는 본사 => 지점 발주 관리 상세, 지점 => 발주 내역 상세
 export function getNotificationLink(
   { sourceType, sourceNo }: NotificationItem,
   role: Role | undefined,
 ) {
   if (!sourceNo) return undefined
-  if (sourceType === 'STOCK') return ROUTES.inventory
+  // 재고 부족: 알림의 부품코드로 검색한 재고 현황 => 그 부품의 창고별 줄만 보임
+  if (sourceType === 'STOCK') {
+    return `${ROUTES.inventory}?${createSearchParams({ keyword: sourceNo })}`
+  }
   const isHq = !!role && HQ_ROLES.includes(role)
   if (!isHq) {
     if (sourceType === 'PO' || !role) return undefined

@@ -226,27 +226,29 @@ function PartDetailForm({
           )
         }
       >
-        {/* 첫 줄 부품코드 · 분류, 아래 줄 등록일 (보조 정보라 작고 연하게) */}
+        {/* 첫 줄 부품코드 · 분류 · 단위, 아래 줄 등록일 (보조 정보라 작고 연하게) */}
+        {/* 부품코드, 단위는 등록 후 바꿀 수 없음 (서버 수정 API에 없음) => 입력 칸 대신 여기에만 글자로 */}
         <p className={styles.summaryMeta}>
-          <span className={styles.summarySku}>{part.sku}</span> · {part.category}
+          <span className={styles.summarySku}>{part.sku}</span> · {part.category} · {part.unit}
         </p>
         <p className={styles.summaryDate}>등록일 {formatDate(part.createdAt)}</p>
 
-        <form id={FORM_ID} onSubmit={handleSave} noValidate>
-          {/* 지점 직원은 조회만, 저장 중에도 막음 => fieldset disabled로 안의 칸, 버튼을 한 번에 막음 */}
-          <fieldset className={styles.form} disabled={!canManage || isSaving}>
-            <section className={styles.section}>
-              <h3 className={styles.sectionTitle}>기본 정보</h3>
-              {/* 부품코드, 단위는 등록 후 바꿀 수 없음 (서버 수정 API에 없음) */}
-              <Input label="부품코드 (SKU)" value={part.sku} disabled readOnly />
-              <Input
-                label="부품명"
-                required
-                autoComplete="off"
-                error={errors.name?.message}
-                {...registerTextField(form, 'name')}
-              />
-              <div className={styles.row}>
+        {/* 지점 직원은 조회만 => 입력 칸이 아닌 글자로 (고칠 수 있는 것처럼 보이지 않게) */}
+        {!canManage && <PartInfo part={part} />}
+
+        {canManage && (
+          <form id={FORM_ID} onSubmit={handleSave} noValidate>
+            {/* 저장 중에는 fieldset disabled로 안의 칸, 버튼을 한 번에 막음 */}
+            <fieldset className={styles.form} disabled={isSaving}>
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>기본 정보</h3>
+                <Input
+                  label="부품명"
+                  required
+                  autoComplete="off"
+                  error={errors.name?.message}
+                  {...registerTextField(form, 'name')}
+                />
                 <Controller
                   name="category"
                   control={control}
@@ -267,41 +269,38 @@ function PartDetailForm({
                         aria-describedby={
                           fieldState.error ? getFieldMessageId(CATEGORY_FIELD_ID) : undefined
                         }
-                        disabled={!canManage || isSaving}
+                        disabled={isSaving}
                         className={styles.select}
                       />
                     </Field>
                   )}
                 />
-                <Input label="단위" value={part.unit} disabled readOnly />
-              </div>
-              <div className={styles.row}>
-                <Input
-                  label="단가"
-                  required
-                  suffix="원"
-                  autoComplete="off"
-                  error={errors.unitPrice?.message}
-                  {...registerTextField(form, 'unitPrice', { isNumber: true })}
+                <div className={styles.row}>
+                  <Input
+                    label="단가"
+                    required
+                    suffix="원"
+                    autoComplete="off"
+                    error={errors.unitPrice?.message}
+                    {...registerTextField(form, 'unitPrice', { isNumber: true })}
+                  />
+                  <Input
+                    label="안전재고 기본"
+                    required
+                    suffix={part.unit}
+                    autoComplete="off"
+                    error={errors.safetyStock?.message}
+                    {...registerTextField(form, 'safetyStock', { isNumber: true })}
+                  />
+                </div>
+                <Textarea
+                  label="설명 · 메모"
+                  placeholder="규격, 호환 차종 등"
+                  error={errors.description?.message}
+                  {...form.register('description')}
                 />
-                <Input
-                  label="안전재고 기본"
-                  required
-                  suffix={part.unit}
-                  autoComplete="off"
-                  error={errors.safetyStock?.message}
-                  {...registerTextField(form, 'safetyStock', { isNumber: true })}
-                />
-              </div>
-              <Textarea
-                label="설명 · 메모"
-                placeholder="규격, 호환 차종 등"
-                error={errors.description?.message}
-                {...form.register('description')}
-              />
-            </section>
+              </section>
 
-            {canManage && (
               <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>상태</h3>
                 {/* 버튼만 둠: 바뀌는 영향은 확인 모달에서 안내 */}
@@ -326,13 +325,37 @@ function PartDetailForm({
                   )}
                 </div>
               </section>
-            )}
-          </fieldset>
-        </form>
+            </fieldset>
+          </form>
+        )}
       </Drawer>
       {isLeaveConfirmOpen && (
         <LeaveConfirmModal onStay={() => setIsLeaveConfirmOpen(false)} onLeave={onClose} />
       )}
     </>
+  )
+}
+
+// 지점 직원이 보는 상세: 고칠 수 없으니 입력 칸 대신 라벨과 값 (창고 수정 모달의 고정 정보와 같은 모양)
+function PartInfo({ part }: { part: Part }) {
+  const rows = [
+    { label: '부품명', value: part.name },
+    { label: '분류', value: part.category },
+    { label: '단가', value: `${part.unitPrice.toLocaleString('ko-KR')}원` },
+    { label: '안전재고 기본', value: `${part.safetyStock.toLocaleString('ko-KR')} ${part.unit}` },
+    { label: '설명 · 메모', value: part.description || '-' },
+  ]
+  return (
+    <section className={`${styles.section} ${styles.infoSection}`}>
+      <h3 className={styles.sectionTitle}>기본 정보</h3>
+      <dl className={styles.info}>
+        {rows.map(({ label, value }) => (
+          <div key={label} className={styles.infoRow}>
+            <dt className={styles.infoLabel}>{label}</dt>
+            <dd className={styles.infoValue}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

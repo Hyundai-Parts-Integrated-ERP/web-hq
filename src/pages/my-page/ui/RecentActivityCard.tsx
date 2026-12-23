@@ -26,7 +26,7 @@ const ORDER_TYPE_TONE: Record<OrderType, BadgeTone> = {
 const ACTION_LABEL: Record<OrderType, Record<string, string>> = {
   PO: {
     CREATED: '작성',
-    MODIFIED: '수정',
+    MODIFIED: '주문 수정', // "수정"만으로는 무엇을 고쳤는지 알기 어려움 => 주문을 고쳤다고 밝힘
     CONFIRMED: '확정',
     RECEIVED: '입고 완료',
     CANCELED: '취소',
