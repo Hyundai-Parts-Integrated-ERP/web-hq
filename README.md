@@ -147,9 +147,3 @@ src/
 ├── entities/   # 도메인 상태 (로그인 세션)
 └── shared/     # 공통 UI, API 클라이언트, 목업, 디자인 토큰, 유틸
 ```
-
-## 문서
-
-- [커밋·브랜치·PR 규칙](docs/commit.md)
-- [코드 품질 기준](docs/code-quality.md)
-- [결정 기록](docs/DECISIONS.md)
