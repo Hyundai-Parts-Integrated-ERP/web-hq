@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { keepDigitsOnly } from '@/shared/lib'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
@@ -188,6 +189,7 @@ function ReceiveForm({ order, onClose }: { order: SalesOrder; onClose: () => voi
                           aria-label={`${line.name} 받은 수량`}
                           aria-invalid={!!errors.lines?.[index]?.received}
                           {...register(`lines.${index}.received`)}
+                          onInput={keepDigitsOnly}
                         />
                       </td>
                     </tr>

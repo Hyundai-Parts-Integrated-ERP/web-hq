@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { keepDigitsOnly } from '@/shared/lib'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
@@ -194,10 +195,7 @@ export default function AddWarehouseModal({ hqWarehouses, warehouseCodes, onClos
                 autoComplete="off"
                 error={errors.code?.message}
                 {...registerTextField(form, 'code')}
-                // 숫자 말고는 입력되지 않게 (붙여 넣은 글자도 숫자만 남김)
-                onInput={(event) => {
-                  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '')
-                }}
+                onInput={keepDigitsOnly}
               />
               <Input
                 label="창고명"
