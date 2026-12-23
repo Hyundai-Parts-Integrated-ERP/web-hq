@@ -4,9 +4,22 @@ import * as styles from './DashboardPage.css'
 
 const SIZE = 160
 const STROKE = 22
+const CENTER = SIZE / 2
 const RADIUS = (SIZE - STROKE) / 2
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const FULL_TURN = 2 * Math.PI
 const PERCENT = 100
+
+// 12시 방향에서 시계 방향으로 angle만큼 간 원 위의 점
+function pointAt(angle: number) {
+  return `${CENTER + RADIUS * Math.sin(angle)} ${CENTER - RADIUS * Math.cos(angle)}`
+}
+
+// 조각 하나를 호(arc)로 그림
+// => 원 전체에 점선(dasharray)을 밀어 그리면 마지막 조각이 12시 시작점에서 끝나 이음매가 계단처럼 깨졌음
+function getArcPath(start: number, end: number) {
+  const largeArc = end - start > Math.PI ? 1 : 0
+  return `M ${pointAt(start)} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${pointAt(end)}`
+}
 
 export type DonutItem = { key: string; label: string; value: number; color: string }
 
@@ -16,16 +29,12 @@ type Props = { items: DonutItem[]; unit?: string; totalLabel?: string }
 
 export default function StatusDonut({ items, unit = '건', totalLabel = '전체 건수' }: Props) {
   const total = items.reduce((sum, item) => sum + item.value, 0)
-  // 앞 조각들이 차지한 길이만큼 밀어서 그림 (12시 방향부터 시계 방향)
-  const segments = items.reduce<{ item: DonutItem; length: number; offset: number }[]>(
-    (list, item) => {
-      const previous = list.at(-1)
-      const offset = previous ? previous.offset + previous.length : 0
-      const length = total > 0 ? (item.value / total) * CIRCUMFERENCE : 0
-      return [...list, { item, length, offset }]
-    },
-    [],
-  )
+  // 앞 조각들이 끝난 각도부터 이어서 그림 (12시 방향부터 시계 방향)
+  const segments = items.reduce<{ item: DonutItem; start: number; end: number }[]>((list, item) => {
+    const start = list.at(-1)?.end ?? 0
+    const end = start + (total > 0 ? (item.value / total) * FULL_TURN : 0)
+    return [...list, { item, start, end }]
+  }, [])
 
   return (
     <div className={styles.donutBody}>
@@ -44,31 +53,38 @@ export default function StatusDonut({ items, unit = '건', totalLabel = '전체 
       </ul>
       <div className={styles.donut}>
         <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden>
-          <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
-            <circle
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={RADIUS}
-              fill="none"
-              strokeWidth={STROKE}
-              style={{ stroke: colors.gray200 }} // 빈 원 (0건이면 이것만 보임)
-            />
-            {segments
-              .filter((segment) => segment.length > 0)
-              .map(({ item, length, offset }) => (
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r={RADIUS}
+            fill="none"
+            strokeWidth={STROKE}
+            style={{ stroke: colors.gray200 }} // 빈 원 (0건이면 이것만 보임)
+          />
+          {segments
+            .filter(({ start, end }) => end > start)
+            .map(({ item, start, end }) =>
+              // 한 상태가 전부면 호로는 닫힌 원을 그릴 수 없어 원으로 그림
+              end - start >= FULL_TURN ? (
                 <circle
                   key={item.key}
-                  cx={SIZE / 2}
-                  cy={SIZE / 2}
+                  cx={CENTER}
+                  cy={CENTER}
                   r={RADIUS}
                   fill="none"
                   strokeWidth={STROKE}
-                  strokeDasharray={`${length} ${CIRCUMFERENCE - length}`}
-                  strokeDashoffset={-offset}
                   style={{ stroke: item.color }}
                 />
-              ))}
-          </g>
+              ) : (
+                <path
+                  key={item.key}
+                  d={getArcPath(start, end)}
+                  fill="none"
+                  strokeWidth={STROKE}
+                  style={{ stroke: item.color }}
+                />
+              ),
+            )}
         </svg>
         <div className={styles.donutCenter}>
           <span className={styles.donutTotal}>{formatCount(total)}</span>
