@@ -4,7 +4,9 @@ import { colors, radius, shadow, space, typography } from '@/shared/styles/token
 const TRIGGER_HEIGHT_PX = 40
 const TRIGGER_MIN_WIDTH_PX = 160
 const ITEM_HEIGHT_PX = 40
-const MENU_MAX_HEIGHT_PX = 280
+const MENU_VISIBLE_ITEMS = 8 // 직급(8개)처럼 짧은 목록은 잘리지 않고 다 보이게, 더 길면 스크롤
+const MENU_PADDING_PX = 8 // 위아래 안쪽 여백 4 + 4
+const MENU_MAX_HEIGHT_PX = ITEM_HEIGHT_PX * MENU_VISIBLE_ITEMS + MENU_PADDING_PX + 2 // + 위아래 테두리
 const MENU_Z_INDEX = 200 // 모달(배경 100, 상자 101) 안에서 열어도 위에 보이게
 
 export const trigger = style({
