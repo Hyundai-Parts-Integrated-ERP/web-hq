@@ -3,7 +3,7 @@ import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const FORM_MODAL_WIDTH_PX = 560 // 두 칸씩 놓이는 입력 폼 (공통 모달 400px보다 넓게)
 const FIELD_HEIGHT_PX = 48 // 공통 Input 높이에 Select를 맞춤
-const ROLE_CARD_HEIGHT_PX = 64
+const ROLE_CARD_HEIGHT_PX = 48 // 다른 입력 칸과 같은 높이
 
 // 입력 폼 모달: 왼쪽 정렬, 넓은 폭
 export const content = style({
@@ -57,24 +57,29 @@ export const roleCards = style({
   gap: space.s12,
 })
 
-// 역할 카드: 평소 연한 회색 면, 고르면 연한 파랑 면 + 파란 테두리 + 파란 굵은 글자
+// 역할 카드: 입력 칸처럼 채움형 => 평소 연한 회색 면, 고르면 연한 파랑 면 + 파란 굵은 글자 (테두리 없음)
+// 키보드로 옮길 때만 면 색이 한 단계 진해짐 (드롭다운 버튼과 같음) => 파란 테두리가 겹쳐 두 줄로 보이지 않게
 export const roleCard = style({
-  ...typography.bodyMedium,
+  ...typography.body,
   height: ROLE_CARD_HEIGHT_PX,
-  border: '1px solid transparent',
-  borderRadius: radius.r12,
+  border: 'none',
+  borderRadius: radius.r8,
   backgroundColor: colors.tile,
   color: colors.text2,
-  transition: 'background-color 0.15s, border-color 0.15s',
+  transition: 'background-color 0.15s, color 0.15s',
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.secondary },
+    '&:hover:not(:disabled), &:focus-visible': {
+      outline: 'none',
+      backgroundColor: colors.secondary,
+    },
     '&[data-state="checked"]': {
-      borderColor: colors.main,
+      ...typography.bodyBold,
       backgroundColor: colors.tint,
       color: colors.main,
-      fontWeight: 700,
     },
-    '&:focus-visible': { outline: `2px solid ${colors.main}`, outlineOffset: 2 },
+    '&[data-state="checked"]:hover, &[data-state="checked"]:focus-visible': {
+      backgroundColor: colors.tint,
+    },
     '&:disabled': { color: colors.textDisabled },
   },
 })
