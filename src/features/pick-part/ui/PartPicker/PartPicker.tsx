@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { type KeyboardEvent, useEffect, useId, useState } from 'react'
 import { itemSearchQueryOptions } from '../../api/itemSearchQuery'
 import type { ItemOption } from '../../model/types'
@@ -55,14 +55,17 @@ export default function PartPicker({
   }, [trimmed])
 
   const canSearch = searchKeyword.length >= SEARCH_MIN_LENGTH
+  // 검색어를 바꾸는 동안은 이전 결과를 그대로 둠 => 목록이 "찾는 중" 한 줄로 줄었다 늘며 들썩이지 않게
   const {
     data: items = [],
     isFetching,
     isError,
+    isPlaceholderData,
     refetch,
   } = useQuery({
     ...itemSearchQueryOptions(searchKeyword),
     enabled: isOpen && canSearch,
+    placeholderData: keepPreviousData,
   })
   const isListShown = isOpen && trimmed.length >= SEARCH_MIN_LENGTH && canSearch
 
@@ -177,7 +180,8 @@ export default function PartPicker({
           )}
           {items.length === 0 && (!isError || isFetching) && (
             <li className={styles.message}>
-              {isFetching ? '찾는 중' : '조건에 맞는 활성 부품이 없습니다.'}
+              {/* 처음 찾을 때만 "찾는 중", 다시 찾는 동안은 이전 안내를 그대로 둠 */}
+              {isFetching && !isPlaceholderData ? '찾는 중' : '조건에 맞는 활성 부품이 없습니다.'}
             </li>
           )}
           {items.map((item, index) => (
