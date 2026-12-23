@@ -20,8 +20,9 @@ import {
   type AdjustFormValue,
 } from '../../model/adjustSchema'
 import {
-  ADJUSTMENT_REASONS,
   ADJUSTMENT_TYPE_LABEL,
+  getDefaultReason,
+  getReasonOptions,
   MEMO_MAX_LENGTH,
   OTHER_REASON,
 } from '../../model/constants'
@@ -55,9 +56,12 @@ const QUANTITY_LABEL: Record<AdjustmentType, string> = {
 }
 
 // 상단 버튼은 빈 모달, 상세 서랍에서 열면 부품(과 창고)을 미리 채움 (기획 IV-02)
+// 재고 현황에서 한 줄을 체크하고 열면 그 부품, 창고로 고정 (QA 의견, 바꿀 수 없음)
 export type AdjustTarget = {
   item?: PickedItem
   warehouseCode?: string
+  warehouseName?: string // 고정해서 보여 줄 창고 이름
+  isFixed?: boolean
 }
 
 type Props = {
@@ -96,7 +100,7 @@ export default function AdjustStockModal({ target, onClose }: Props) {
       warehouseCode: target.warehouseCode ?? '',
       adjustmentType: 'INCREASE',
       quantity: '',
-      reasonCode: '',
+      reasonCode: getDefaultReason('INCREASE'),
       memo: '',
     },
   })
@@ -105,7 +109,6 @@ export default function AdjustStockModal({ target, onClose }: Props) {
     register,
     handleSubmit,
     setValue,
-    getValues,
     formState: { errors, isDirty, isSubmitted },
   } = form
   const [sku, warehouseCode, adjustmentType, quantityText, reasonCode] = useWatch({
@@ -159,13 +162,17 @@ export default function AdjustStockModal({ target, onClose }: Props) {
     resetSave()
   }
 
-  // 실사를 고르면 사유를 "실사 차이"로 채움 (비어 있을 때만, 바꿀 수 있음)
+  // 유형을 바꾸면 사유를 그 유형의 고정 사유로, 고를 수 있는 유형(감소)은 비움 => 다른 유형의 사유가 그대로 남지 않게
   const handleTypeChange = (type: AdjustmentType) => {
     setValue('adjustmentType', type, { shouldDirty: true, shouldValidate: isSubmitted })
-    if (type === 'PHYSICAL_COUNT' && !getValues('reasonCode')) {
-      setValue('reasonCode', 'PHYSICAL_COUNT', { shouldDirty: true })
-    }
+    setValue('reasonCode', getDefaultReason(type), {
+      shouldDirty: true,
+      shouldValidate: isSubmitted,
+    })
   }
+
+  const reasonOptions = getReasonOptions(adjustmentType)
+  const isReasonFixed = reasonOptions.length === 1
 
   const handleSave = handleSubmit((value) => {
     if (!stock || quantityProblem) return
@@ -202,44 +209,57 @@ export default function AdjustStockModal({ target, onClose }: Props) {
         <form className={styles.form} onSubmit={handleSave} noValidate>
           {/* 저장 중에는 칸을 막음 => 보낸 값과 화면 값이 달라지지 않게 */}
           <fieldset className={styles.fields} disabled={isPending}>
-            <div className={styles.row}>
-              <ItemPicker
-                value={item}
-                onChange={handleItemChange}
-                error={errors.sku?.message}
-                disabled={isPending}
-              />
-              <Controller
-                name="warehouseCode"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Field
-                    label="창고"
-                    htmlFor={FIELD_ID.warehouse}
-                    error={fieldState.error?.message}
-                    isRequired
-                  >
-                    <Select
-                      id={FIELD_ID.warehouse}
-                      value={field.value}
-                      onValueChange={(code) => {
-                        field.onChange(code)
-                        resetSave()
-                      }}
-                      options={warehouseOptions}
-                      placeholder="창고 선택"
-                      required
-                      disabled={isPending}
-                      aria-invalid={!!fieldState.error}
-                      aria-describedby={
-                        fieldState.error ? getFieldMessageId(FIELD_ID.warehouse) : undefined
-                      }
-                      className={styles.select}
-                    />
-                  </Field>
-                )}
-              />
-            </div>
+            {target.isFixed ? (
+              <dl className={styles.fixedInfo}>
+                <dt className={styles.fixedLabel}>부품</dt>
+                <dd className={styles.fixedValue}>
+                  {item?.name} ({item?.sku})
+                </dd>
+                <dt className={styles.fixedLabel}>창고</dt>
+                <dd className={styles.fixedValue}>
+                  {target.warehouseName} ({target.warehouseCode})
+                </dd>
+              </dl>
+            ) : (
+              <div className={styles.row}>
+                <ItemPicker
+                  value={item}
+                  onChange={handleItemChange}
+                  error={errors.sku?.message}
+                  disabled={isPending}
+                />
+                <Controller
+                  name="warehouseCode"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Field
+                      label="창고"
+                      htmlFor={FIELD_ID.warehouse}
+                      error={fieldState.error?.message}
+                      isRequired
+                    >
+                      <Select
+                        id={FIELD_ID.warehouse}
+                        value={field.value}
+                        onValueChange={(code) => {
+                          field.onChange(code)
+                          resetSave()
+                        }}
+                        options={warehouseOptions}
+                        placeholder="창고 선택"
+                        required
+                        disabled={isPending}
+                        aria-invalid={!!fieldState.error}
+                        aria-describedby={
+                          fieldState.error ? getFieldMessageId(FIELD_ID.warehouse) : undefined
+                        }
+                        className={styles.select}
+                      />
+                    </Field>
+                  )}
+                />
+              </div>
+            )}
 
             {/* 부품, 창고를 모두 고른 뒤에만 현재 재고 줄을 보여 줌 */}
             {!!sku && !!warehouseCode && (
@@ -301,10 +321,11 @@ export default function AdjustStockModal({ target, onClose }: Props) {
                       id={FIELD_ID.reason}
                       value={field.value}
                       onValueChange={field.onChange}
-                      options={ADJUSTMENT_REASONS}
+                      options={reasonOptions}
                       placeholder="사유 선택"
                       required
-                      disabled={isPending}
+                      // 사유가 하나뿐인 유형(증가, 실사 보정)은 고정
+                      disabled={isPending || isReasonFixed}
                       aria-invalid={!!fieldState.error}
                       aria-describedby={
                         fieldState.error ? getFieldMessageId(FIELD_ID.reason) : undefined

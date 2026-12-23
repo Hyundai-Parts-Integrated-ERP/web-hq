@@ -212,3 +212,26 @@ export const actions = style({
   gap: space.s8,
   marginTop: space.s4,
 })
+
+// 체크한 줄로 연 경우: 바꿀 수 없는 부품, 창고를 회색 상자에 글자로 (창고 수정 모달과 같은 모양)
+export const fixedInfo = style({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr',
+  columnGap: space.s16,
+  rowGap: space.s8,
+  margin: 0,
+  padding: space.s16,
+  borderRadius: radius.r8,
+  backgroundColor: colors.tile,
+})
+
+export const fixedLabel = style({
+  ...typography.label,
+  color: colors.text3,
+})
+
+export const fixedValue = style({
+  ...typography.label,
+  margin: 0,
+  color: colors.text1,
+})

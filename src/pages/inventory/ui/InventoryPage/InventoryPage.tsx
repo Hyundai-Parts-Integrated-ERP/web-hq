@@ -5,7 +5,7 @@ import { userAtom } from '@/entities/session'
 import { Button } from '@/shared/ui/button'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { stocksQueryOptions } from '../../api/inventoryQuery'
+import { stocksQueryOptions, warehousesQueryOptions } from '../../api/inventoryQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { canManageStock } from '../../model/permission'
 import { getStockRowId } from '../../model/stockRowId'
@@ -60,6 +60,40 @@ export default function InventoryPage() {
   const [detailStock, setDetailStock] = useState<Stock | null>(null)
   // 재고 조정 모달: 상단 버튼은 빈 모달, 서랍에서 열면 부품, 창고를 미리 채움 (기획 IV-02)
   const [adjustTarget, setAdjustTarget] = useState<AdjustTarget | null>(null)
+
+  // 체크한 줄: 표는 조건이 바뀌면 체크를 비움 => 그때 받은 조건과 같을 때만 씀
+  const paramsKey = JSON.stringify(params)
+  const [selection, setSelection] = useState<{ key: string; stocks: Stock[] }>({
+    key: paramsKey,
+    stocks: [],
+  })
+  const selectedStocks = selection.key === paramsKey ? selection.stocks : []
+
+  // 조정할 수 있는 창고 (비활성 창고는 서버가 막음, 조정 모달과 같은 목록이라 다시 받지 않음)
+  const { data: activeWarehouses = [] } = useQuery({
+    ...warehousesQueryOptions(true),
+    enabled: canManage,
+  })
+
+  // QA 의견: 한 줄을 체크하고 누르면 그 부품, 창고로 고정해서 엶
+  // 두 줄 이상, 없음, 비활성 부품이나 창고는 지금처럼 빈 모달 => 조정은 한 번에 부품 하나, 창고 하나
+  const handleAdjustClick = () => {
+    const [stock] = selectedStocks
+    const canFix =
+      selectedStocks.length === 1 &&
+      stock.itemActive === true &&
+      activeWarehouses.some((warehouse) => warehouse.code === stock.warehouseCode)
+    setAdjustTarget(
+      canFix
+        ? {
+            item: { sku: stock.sku, name: stock.itemName ?? stock.sku, unit: stock.unit ?? '' },
+            warehouseCode: stock.warehouseCode,
+            warehouseName: stock.warehouseName,
+            isFixed: true,
+          }
+        : {},
+    )
+  }
   const [thresholdTarget, setThresholdTarget] = useState<ThresholdTarget | null>(null)
 
   const hasFilter = !!(params.keyword || params.warehouseCode || params.status)
@@ -74,7 +108,7 @@ export default function InventoryPage() {
         </div>
         {canManage && (
           // 아이콘 모음에 연필 아이콘이 없어 글자만 (Figma는 연필 + 글자)
-          <Button size="medium" onClick={() => setAdjustTarget({})}>
+          <Button size="medium" onClick={handleAdjustClick}>
             재고 조정
           </Button>
         )}
@@ -99,7 +133,7 @@ export default function InventoryPage() {
 
         <StockTable
           // 페이지나 조건이 바뀌면 체크한 줄을 비움
-          key={JSON.stringify(params)}
+          key={paramsKey}
           stocks={data?.content}
           isPending={isPending}
           isError={isError}
@@ -114,6 +148,7 @@ export default function InventoryPage() {
           onSortChange={(sort) => updateParams({ sort })}
           onOpenDetail={setDetailStock}
           activeRowId={detailStock ? getStockRowId(detailStock) : undefined}
+          onSelectionChange={(stocks) => setSelection({ key: paramsKey, stocks })}
           renderToolbar={(selectedStocks) => (
             <StockTableToolbar
               totalElements={totalElements}
