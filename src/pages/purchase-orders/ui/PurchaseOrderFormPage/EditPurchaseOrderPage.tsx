@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { getErrorReasons } from '@/shared/api'
+import { getErrorCode, getErrorReasons } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { useToast } from '@/shared/ui/toast'
 import { purchaseOrderDetailQueryOptions } from '../../api/purchaseOrderQuery'
@@ -55,8 +55,11 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
   // => 최신 version에 예전 화면 값을 붙여 보내 다른 사람의 수정을 덮어쓰지 않게 (창고, 공급사와 같음)
   const [baseOrder, setBaseOrder] = useState<PurchaseOrder | null>(null)
   if (!baseOrder && latest) setBaseOrder(latest)
-  // 저장은 됐는데 확정이 실패한 경우: 폼이 새 기준으로 다시 만들어져도 안내가 남게 페이지에 둠
-  const [confirmError, setConfirmError] = useState<unknown>(null)
+  // 확정이 실패한 경우: 폼이 새 기준으로 다시 만들어져도 안내가 남게 페이지에 둠
+  // isSaved: 확정 전에 내용을 저장했는지 (고친 게 없으면 저장 없이 확정함) => 안내 문구가 다름
+  const [confirmError, setConfirmError] = useState<{ error: unknown; isSaved: boolean } | null>(
+    null,
+  )
   // 확정하려고 저장했더니 화면에서 보던 단가와 저장된 단가가 다름 => 확인 모달 (팀 결정)
   const [priceCheck, setPriceCheck] = useState<{ changes: string[]; saved: PurchaseOrder } | null>(
     null,
@@ -86,7 +89,7 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
     try {
       await confirm.mutateAsync({ poNumber, version: saved.version })
     } catch (error) {
-      setConfirmError(error)
+      setConfirmError({ error, isSaved: true })
       return
     }
     backToList()
@@ -96,8 +99,30 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
     })
   }
 
-  const handleSave = async (value: PurchaseOrderFormValue, shouldConfirm: boolean) => {
+  const handleSave = async (
+    value: PurchaseOrderFormValue,
+    shouldConfirm: boolean,
+    isDirty: boolean,
+  ) => {
     setConfirmError(null)
+    // 고친 칸이 없으면 저장 없이 바로 확정 => 처리 이력에 내용이 같은 "수정"이 남지 않게
+    if (shouldConfirm && !isDirty) {
+      try {
+        await confirm.mutateAsync({ poNumber, version: baseOrder.version })
+        backToList()
+        showToast({
+          title: '구매 주문을 확정했습니다.',
+          description: `${baseOrder.poNumber} ${baseOrder.vendorName}`,
+        })
+        return
+      } catch (error) {
+        // 작성 뒤 단가가 바뀜(PRICE_CHANGED) => 아래처럼 다시 저장해서 바뀐 단가를 보여 주고 확인받음
+        if (getErrorCode(error) !== 'PRICE_CHANGED') {
+          setConfirmError({ error, isSaved: false })
+          return
+        }
+      }
+    }
     const updated = await update.mutateAsync({
       ...toPurchaseOrderRequest(value),
       poNumber,
@@ -146,12 +171,14 @@ function EditPurchaseOrder({ poNumber }: { poNumber: string }) {
       )
     }
     if (!confirmError) return undefined
+    const { error, isSaved } = confirmError
     return (
       <div role="alert" className={styles.saveError}>
-        내용은 저장했지만 확정하지 못했습니다. {getPurchaseOrderErrorMessage(confirmError)}
-        {getErrorReasons(confirmError).length > 0 && (
+        {isSaved ? '내용은 저장했지만 확정하지 못했습니다.' : '확정하지 못했습니다.'}{' '}
+        {getPurchaseOrderErrorMessage(error)}
+        {getErrorReasons(error).length > 0 && (
           <ul className={styles.reasons}>
-            {getErrorReasons(confirmError).map((reason) => (
+            {getErrorReasons(error).map((reason) => (
               <li key={reason}>{reason}</li>
             ))}
           </ul>
