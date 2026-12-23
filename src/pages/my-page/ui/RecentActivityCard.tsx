@@ -6,7 +6,7 @@ import { userAtom } from '@/entities/session'
 import { ROUTES } from '@/shared/config'
 import { formatDateTime } from '@/shared/lib'
 import { Badge, type BadgeTone } from '@/shared/ui/badge'
-import { myActivitiesQueryOptions, RECENT_ACTIVITY_COUNT } from '../api/myActivities'
+import { myActivitiesQueryOptions } from '../api/myActivities'
 import { groupByDate } from '../model/groupByDate'
 import type { Activity, MyActivitiesResponse, OrderType } from '../model/types'
 import * as styles from './MyPage/MyPage.css'
@@ -58,12 +58,15 @@ export default function RecentActivityCard() {
   const { data, isPending, isError } = useQuery(myActivitiesQueryOptions)
   const user = useAtomValue(userAtom)
   const isBranch = user?.tenancyType === 'BRANCH'
+  // 받은 건수를 그대로 보여 줌 (서버는 최대 5건)
+  // => 내역이 없거나 3건뿐인데 "최근 5건"이 보이면 내용과 맞지 않음, 없으면 건수를 숨김
+  const activityCount = data?.activities.length ?? 0
 
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>최근 활동</h2>
-        <span className={styles.sectionSub}>최근 {RECENT_ACTIVITY_COUNT}건</span>
+        {activityCount > 0 && <span className={styles.sectionSub}>최근 {activityCount}건</span>}
       </div>
       <div className={styles.card}>
         <ActivityContent data={data} isPending={isPending} isError={isError} isBranch={isBranch} />
