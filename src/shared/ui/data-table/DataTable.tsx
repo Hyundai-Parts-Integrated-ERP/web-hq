@@ -31,6 +31,7 @@ type Props<TData extends RowData> = {
   enableRowSelection?: boolean // 왼쪽 체크박스 칸
   renderRowActions?: (row: TData) => ReactNode // 오른쪽 끝 칸(행 메뉴 등)
   renderToolbar?: (selectedRows: TData[]) => ReactNode // 표 위의 줄(건수, 내보내기 등)
+  onSelectionChange?: (selectedRows: TData[]) => void // 체크가 바뀔 때 (표 밖 버튼이 체크한 줄을 써야 할 때)
   onRowClick?: (row: TData) => void // 줄 클릭 시 호출 (상세 열기 등)
   activeRowId?: string // 지금 상세를 열어 둔 줄
 }
@@ -87,6 +88,7 @@ export default function DataTable<TData extends RowData>({
   enableRowSelection = false,
   renderRowActions,
   renderToolbar,
+  onSelectionChange,
   onRowClick,
   activeRowId,
 }: Props<TData>) {
@@ -99,6 +101,13 @@ export default function DataTable<TData extends RowData>({
     onSortChange?.(toSortString(next))
   }
 
+  // 체크가 바뀌면 표 밖에도 체크한 줄을 알림
+  const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+    const next = typeof updater === 'function' ? updater(rowSelection) : updater
+    setRowSelection(next)
+    onSelectionChange?.((data ?? EMPTY_ROWS).filter((row) => next[getRowId(row)]))
+  }
+
   const table = useTable({
     features: dataTableFeatures,
     columns,
@@ -106,7 +115,7 @@ export default function DataTable<TData extends RowData>({
     getRowId,
     state: { sorting, rowSelection },
     onSortingChange: handleSortingChange,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
     manualSorting: true, // 서버가 정렬한 순서 그대로 보여줌
     enableSorting: !!onSortChange,
     enableMultiSort: false,

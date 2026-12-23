@@ -122,6 +122,7 @@ type Props = {
   onSortChange: (sort: string | undefined) => void // undefined면 주소에서 sort를 지워 기본 정렬
   onOpenDetail: (stock: Stock) => void
   renderToolbar?: (selectedStocks: Stock[]) => ReactNode // 필터 줄 오른쪽 (선택 개수, 내보내기)
+  onSelectionChange?: (selectedStocks: Stock[]) => void // 상단 재고 조정 버튼이 체크한 줄을 씀
   activeRowId?: string // 상세를 열어 둔 줄
 }
 
@@ -136,6 +137,7 @@ export default function StockTable({
   onSortChange,
   onOpenDetail,
   renderToolbar,
+  onSelectionChange,
   activeRowId,
 }: Props) {
   return (
@@ -155,6 +157,7 @@ export default function StockTable({
           onSortChange={onSortChange}
           enableRowSelection
           renderToolbar={renderToolbar}
+          onSelectionChange={onSelectionChange}
           onRowClick={onOpenDetail}
           activeRowId={activeRowId}
         />
