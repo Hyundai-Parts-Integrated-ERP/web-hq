@@ -1,6 +1,8 @@
 import dayjs from 'dayjs'
 import { createSearchParams, generatePath } from 'react-router'
 import type { Role } from '@/entities/session'
+import bellBlueIcon from '@/shared/assets/icons/tone/bell-blue.svg'
+import bellGrayIcon from '@/shared/assets/icons/tone/bell-gray.svg'
 import boxBlueIcon from '@/shared/assets/icons/tone/box-blue.svg'
 import boxGrayIcon from '@/shared/assets/icons/tone/box-gray.svg'
 import cartBlueIcon from '@/shared/assets/icons/tone/cart-blue.svg'
@@ -13,6 +15,7 @@ import { ROUTES } from '@/shared/config'
 
 export type NotificationType =
   | 'PO_APPROVED' // 구매 주문 확정
+  | 'PO_RECEIVED' // 구매 주문 입고 완료
   | 'SO_SHIPPED' // 지점 발주 승인 (서버 이름은 출고)
   | 'STOCK_LOW' // 재고 부족
   | 'SO_REQUESTED' // 지점 발주 요청
@@ -51,14 +54,20 @@ const URGENT_ICON = { unread: warningCoralIcon, read: warningGrayIcon }
 // 수량 차이 입고는 확인이 필요한 일이라 주의 아이콘
 const ICONS: Record<NotificationType, { unread: string; read: string }> = {
   PO_APPROVED: { unread: cartBlueIcon, read: cartGrayIcon },
+  PO_RECEIVED: { unread: cartBlueIcon, read: cartGrayIcon },
   SO_SHIPPED: { unread: clipboardBlueIcon, read: clipboardGrayIcon },
   SO_REQUESTED: { unread: clipboardBlueIcon, read: clipboardGrayIcon },
   SO_RECEIVED_WITH_DISCREPANCY: { unread: warningCoralIcon, read: warningGrayIcon },
   STOCK_LOW: { unread: boxBlueIcon, read: boxGrayIcon },
 }
 
+// 서버가 새 종류를 먼저 보내도 알림 창이 깨지지 않게 기본 종 아이콘을 씀
+// => 모르는 종류에서 아이콘을 못 찾아 알림 창 전체가 오류로 멈췄음 (Sentry ALLRIGHT-WEB-6, PO_RECEIVED)
+const FALLBACK_ICON = { unread: bellBlueIcon, read: bellGrayIcon }
+
 export function getNotificationIcon(notification: NotificationItem) {
-  const icons = isUrgent(notification) ? URGENT_ICON : ICONS[notification.type]
+  const typeIcon: { unread: string; read: string } | undefined = ICONS[notification.type]
+  const icons = isUrgent(notification) ? URGENT_ICON : (typeIcon ?? FALLBACK_ICON)
   return notification.read ? icons.read : icons.unread
 }
 
