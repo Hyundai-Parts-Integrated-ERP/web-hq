@@ -9,6 +9,7 @@ import { formatQuantity, formatSafetyStock } from '../model/format'
 import { getStockRowId } from '../model/stockRowId'
 import type { Stock } from '../model/types'
 import * as styles from './InventoryPage/InventoryPage.css'
+import QuantityWithUnit from './QuantityWithUnit'
 
 const column = createDataTableColumnHelper<Stock>()
 
@@ -44,9 +45,11 @@ function CurrentQuantity({ stock }: { stock: Stock }) {
     NORMAL: undefined,
   }[stock.status]
   return (
-    <span className={toneClass ? `${styles.numberCell} ${toneClass}` : styles.numberCell}>
-      {formatQuantity(stock.currentQuantity)}
-    </span>
+    <QuantityWithUnit unit={stock.unit}>
+      <span className={toneClass ? `${styles.numberCell} ${toneClass}` : styles.numberCell}>
+        {formatQuantity(stock.currentQuantity)}
+      </span>
+    </QuantityWithUnit>
   )
 }
 
@@ -86,12 +89,19 @@ const COLUMNS = column.columns([
   column.accessor('availableQuantity', {
     header: '가용',
     enableSorting: false,
-    cell: ({ getValue }) => <span className={styles.numberCell}>{formatQuantity(getValue())}</span>,
+    cell: ({ row, getValue }) => (
+      <QuantityWithUnit unit={row.original.unit}>
+        <span className={styles.numberCell}>{formatQuantity(getValue())}</span>
+      </QuantityWithUnit>
+    ),
   }),
   column.accessor('safetyStock', {
     header: '안전재고',
-    cell: ({ getValue }) => (
-      <span className={styles.numberCell}>{formatSafetyStock(getValue())}</span>
+    // 안전재고가 없으면 "-"만 (단위 없이)
+    cell: ({ row, getValue }) => (
+      <QuantityWithUnit unit={getValue() === null ? null : row.original.unit}>
+        <span className={styles.numberCell}>{formatSafetyStock(getValue())}</span>
+      </QuantityWithUnit>
     ),
   }),
   column.accessor('status', {
