@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { SearchInput } from '@/shared/ui/search-input'
 import { itemSearchQueryOptions } from '../../api/inventoryQuery'
@@ -73,6 +73,7 @@ function ItemSearch({ errorId, onPick, disabled }: ItemSearchProps) {
     return () => window.clearTimeout(timer)
   }, [text])
 
+  // 검색어를 바꾸는 동안은 이전 결과를 그대로 둠 => 목록이 "검색 중" 한 줄로 줄었다 늘며 들썩이지 않게
   const {
     data: items,
     isFetching,
@@ -80,6 +81,7 @@ function ItemSearch({ errorId, onPick, disabled }: ItemSearchProps) {
   } = useQuery({
     ...itemSearchQueryOptions(keyword),
     enabled: keyword.length > 0,
+    placeholderData: keepPreviousData,
   })
 
   return (
