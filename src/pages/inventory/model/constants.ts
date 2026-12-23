@@ -64,8 +64,29 @@ export const OTHER_REASON = 'OTHER'
 export const ADJUSTMENT_REASONS = [
   { value: 'PHYSICAL_COUNT', label: '실사 차이' },
   { value: 'DAMAGED', label: '파손' },
+  { value: 'LOST', label: '분실' },
   { value: OTHER_REASON, label: '기타' },
 ]
+
+// 조정 유형마다 고를 수 있는 사유 (QA: 증가인데 파손처럼 맞지 않는 사유가 골라짐)
+// 하나뿐이면 그 사유로 고정 => 증가는 기타라서 메모도 필수
+const REASONS_BY_TYPE: Record<AdjustmentType, string[]> = {
+  INCREASE: [OTHER_REASON],
+  DECREASE: ['DAMAGED', 'LOST', OTHER_REASON],
+  PHYSICAL_COUNT: ['PHYSICAL_COUNT'],
+}
+
+export const getReasonOptions = (type: AdjustmentType) =>
+  ADJUSTMENT_REASONS.filter((reason) => REASONS_BY_TYPE[type].includes(reason.value))
+
+export const isReasonAllowed = (type: AdjustmentType, reasonCode: string) =>
+  REASONS_BY_TYPE[type].includes(reasonCode)
+
+// 고정 사유가 있으면 그 값, 고를 수 있으면 빈 값
+export const getDefaultReason = (type: AdjustmentType) => {
+  const reasons = REASONS_BY_TYPE[type]
+  return reasons.length === 1 ? reasons[0] : ''
+}
 
 // 사유 코드 => 이름 (목록에 없는 코드는 코드 그대로 보여 줌)
 export const getReasonLabel = (reasonCode: string) =>

@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { ADJUSTMENT_QUANTITY_MAX, MEMO_MAX_LENGTH, OTHER_REASON } from './constants'
+import {
+  ADJUSTMENT_QUANTITY_MAX,
+  isReasonAllowed,
+  MEMO_MAX_LENGTH,
+  OTHER_REASON,
+} from './constants'
 import type { AdjustmentType } from './types'
 
 const QUANTITY_PATTERN = /^[\d,]+$/ // 입력 칸은 쉼표가 들어간 글자 ("1,200")
@@ -36,6 +41,11 @@ export const adjustSchema = z
   .refine((value) => value.adjustmentType === 'PHYSICAL_COUNT' || toQuantity(value.quantity) >= 1, {
     path: ['quantity'],
     message: '1 이상 입력해 주세요.',
+  })
+  // 유형에 맞지 않는 사유는 막음 (화면은 맞는 사유만 보여 줌)
+  .refine((value) => isReasonAllowed(value.adjustmentType, value.reasonCode), {
+    path: ['reasonCode'],
+    message: '사유를 선택해 주세요.',
   })
   // 기획: 사유가 기타면 메모 필수
   .refine((value) => value.reasonCode !== OTHER_REASON || value.memo.length > 0, {
