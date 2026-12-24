@@ -79,7 +79,7 @@
 | 메뉴 | ADMIN | HQ_MANAGER | HQ_STAFF | BRANCH_MANAGER · STAFF |
 |---|:---:|:---:|:---:|:---:|
 | 대시보드, 재고 현황, 재고 변동 이력, 부품 마스터 | ✅ | ✅ | ✅ | ✅ (자기 지점) |
-| 창고·지점 관리 | ✅ | ✅ | ✅ | ✅ |
+| 창고·지점 관리 | ✅ | ✅ | ✅ (조회) | ✅ (조회) |
 | 재고 조정, 안전재고 설정 | ✅ | ✅ | | |
 | 지점 발주 관리 | ✅ | ✅ (승인·거절) | ✅ (조회) | |
 | 구매 주문 관리 | ✅ | ✅ | ✅ | |
@@ -97,7 +97,7 @@
 | 화면 상태 | jotai |
 | 폼 | react-hook-form, zod |
 | 스타일 | vanilla-extract, Radix UI |
-| 표, 차트 | TanStack Table, Recharts |
+| 표 | TanStack Table |
 | 목업 | MSW |
 | 품질 | oxlint, Prettier, husky + lint-staged |
 | 오류 수집 | Sentry |
