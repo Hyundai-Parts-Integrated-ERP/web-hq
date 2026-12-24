@@ -325,12 +325,12 @@ export const compareLabel = style({
   color: colors.text3,
 })
 
-// 숫자: 작게, 0건은 연한 회색 / 1건 이상만 진한 회색
+// 숫자: 작게, 0건은 보조 글자 / 1건 이상만 진하고 굵게 (0건도 명암 대비 4.5:1 이상)
 export const compareValue = style({
   ...typography.labelMedium,
   margin: 0,
   textAlign: 'right',
-  color: colors.textDisabled,
+  color: colors.text3,
   fontVariantNumeric: 'tabular-nums',
 })
 

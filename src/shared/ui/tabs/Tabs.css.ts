@@ -18,7 +18,7 @@ export const trigger = style({
   padding: 0,
   border: 'none',
   background: 'none',
-  color: colors.gray500,
+  color: colors.text3, // 고르지 않은 탭도 명암 대비 4.5:1 이상
   whiteSpace: 'nowrap',
   transition: 'color 0.15s',
   selectors: {
