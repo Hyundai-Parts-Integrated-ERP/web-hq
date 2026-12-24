@@ -50,7 +50,12 @@ export default function ChartSection() {
           </RadixTabs.List>
           {/* 고른 기간의 패널만 그림 (탭과 패널을 이어 화면 읽기 프로그램이 따라감) */}
           <RadixTabs.Content value={String(days)} className={styles.chartPanel}>
-            <ChartBody charts={charts.data} isPending={charts.isPending} isError={charts.isError}>
+            <ChartBody
+              charts={charts.data}
+              isPending={charts.isPending}
+              isError={charts.isError}
+              placeholder="movement"
+            >
               {(data) =>
                 data.dailyMovements ? (
                   <MovementChart movements={data.dailyMovements} />
@@ -77,7 +82,12 @@ export default function ChartSection() {
               더보기 ›
             </button>
           </div>
-          <ChartBody charts={charts.data} isPending={charts.isPending} isError={charts.isError}>
+          <ChartBody
+            charts={charts.data}
+            isPending={charts.isPending}
+            isError={charts.isError}
+            placeholder="status"
+          >
             {(data) => (
               <StatusDonut
                 items={SALES_ORDER_STATUSES.map((status) => ({
@@ -103,7 +113,12 @@ export default function ChartSection() {
               더보기 ›
             </button>
           </div>
-          <ChartBody charts={charts.data} isPending={charts.isPending} isError={charts.isError}>
+          <ChartBody
+            charts={charts.data}
+            isPending={charts.isPending}
+            isError={charts.isError}
+            placeholder="status"
+          >
             {(data) =>
               data.purchaseOrderStatus ? (
                 <StatusBars
@@ -129,13 +144,15 @@ type ChartBodyProps = {
   charts: DashboardCharts | undefined
   isPending: boolean
   isError: boolean
+  placeholder: keyof typeof styles.chartPlaceholder // 불러오는 중에도 다 그린 차트 높이를 차지
   children: (charts: DashboardCharts) => ReactNode
 }
 
 // 차트 3개가 같은 응답을 씀: 불러오는 중, 전체 실패 안내를 한곳에서
-function ChartBody({ charts, isPending, isError, children }: ChartBodyProps) {
+function ChartBody({ charts, isPending, isError, placeholder, children }: ChartBodyProps) {
   if (charts) return children(charts)
-  if (isPending) return <p className={styles.message}>불러오는 중</p>
-  if (isError) return <p className={styles.message}>차트를 불러오지 못했습니다.</p>
+  const className = styles.chartPlaceholder[placeholder]
+  if (isPending) return <p className={className}>불러오는 중</p>
+  if (isError) return <p className={className}>차트를 불러오지 못했습니다.</p>
   return null
 }

@@ -1,0 +1,4 @@
+# 사내 ERP: 검색 노출은 vercel.json의 X-Robots-Tag(noindex)로 막음
+# 여기서 수집까지 막으면 로봇이 noindex를 읽지 못해 주소만 검색에 남을 수 있어 수집은 허용
+User-agent: *
+Allow: /

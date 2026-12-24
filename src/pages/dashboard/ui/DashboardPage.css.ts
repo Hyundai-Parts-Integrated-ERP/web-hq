@@ -14,6 +14,11 @@ const TODO_ROW_HEIGHT_PX = 48
 const ICON_BUTTON_SIZE_PX = 36
 const TOGGLE_PADDING_PX = 3 // 회색 틀과 안쪽 버튼 사이
 const PILL_RADIUS = '999px' // 양 끝이 완전히 둥근 알약 모양
+// 불러오는 중에도 다 그린 뒤와 같은 높이를 차지 => 데이터가 와도 아래 카드가 밀리지 않음 (CLS)
+// 1350px 화면에서 다 그린 높이를 잰 값
+const KPI_GRID_HEIGHT_PX = 130
+const MOVEMENT_PANEL_HEIGHT_PX = 379
+const STATUS_BODY_HEIGHT_PX = 192
 const TOGGLE_BUTTON_MIN_WIDTH_PX = 52 // 입고, 출고 버튼 폭을 같게
 const TOGGLE_BUTTON_PADDING = '6px 14px' // 작은 알약 (토큰에 6px 없음)
 
@@ -320,12 +325,12 @@ export const compareLabel = style({
   color: colors.text3,
 })
 
-// 숫자: 작게, 0건은 연한 회색 / 1건 이상만 진한 회색
+// 숫자: 작게, 0건은 보조 글자 / 1건 이상만 진하고 굵게 (0건도 명암 대비 4.5:1 이상)
 export const compareValue = style({
   ...typography.labelMedium,
   margin: 0,
   textAlign: 'right',
-  color: colors.textDisabled,
+  color: colors.text3,
   fontVariantNumeric: 'tabular-nums',
 })
 
@@ -581,6 +586,24 @@ export const message = style({
 export const messageVariant = styleVariants({
   default: [message],
   compact: [message, { padding: 0, textAlign: 'left' }],
+})
+
+// 불러오는 중, 불러오지 못함 글자를 다 그린 뒤 높이의 가운데에
+const placeholder = style([
+  message,
+  { display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 },
+])
+
+// 요약 카드 자리: 다 그린 요약과 같은 흰 면
+export const kpiPlaceholder = style([
+  placeholder,
+  { minHeight: KPI_GRID_HEIGHT_PX, borderRadius: radius.r16, backgroundColor: colors.surface },
+])
+
+// 차트 자리: 입출고 막대 패널 | 발주·구매 상태 카드 본문
+export const chartPlaceholder = styleVariants({
+  movement: [placeholder, { minHeight: MOVEMENT_PANEL_HEIGHT_PX }],
+  status: [placeholder, { minHeight: STATUS_BODY_HEIGHT_PX }],
 })
 
 // 지점 대시보드 아래 목록 줄: 번호 | 품목 | 오른쪽 값 (본사 할 일보다 칸이 적음)

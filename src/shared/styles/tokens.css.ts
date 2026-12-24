@@ -76,7 +76,7 @@ const vars = createGlobalTheme(':root', {
 
     text1: '#181F28', // 기본 글자
     text2: '#4E5968', // 설명 글자
-    text3: '#6B7684', // 보조 글자
+    text3: '#5F6A78', // 보조 글자 (연한 면 위에서도 명암 대비 4.5:1 이상)
     textDisabled: '#B0B9C1',
   },
   radius: {
@@ -99,7 +99,7 @@ const vars = createGlobalTheme(':root', {
     menu: '0 4px 16px rgba(6, 11, 28, 0.12)', // 드롭다운 메뉴 (Select, 헤더 메뉴)
   },
   fontFamily: {
-    base: 'Pretendard, sans-serif',
+    base: "'Pretendard Variable', Pretendard, sans-serif", // 조각 글꼴 이름이 'Pretendard Variable'
   },
 })
 
