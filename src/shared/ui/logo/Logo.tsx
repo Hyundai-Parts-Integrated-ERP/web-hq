@@ -14,5 +14,8 @@ const sources = {
 }
 
 export default function Logo({ color = 'navy', size = 'medium' }: Props) {
-  return <img src={sources[color]} alt="AllRight" className={styles.logo[size]} />
+  // 화면마다 한 번, 처음 보이는 큰 요소(LCP)라 다른 이미지보다 먼저 받음
+  return (
+    <img src={sources[color]} alt="AllRight" className={styles.logo[size]} fetchPriority="high" />
+  )
 }
