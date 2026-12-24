@@ -70,7 +70,9 @@ export const dash = style({
 export const label = style({
   ...typography.body,
   color: colors.text1,
+  cursor: 'pointer', // 글자를 눌러도 선택됨
   selectors: {
-    [`${box}:disabled + &`]: { color: colors.textDisabled },
+    [`${box}:disabled + &`]: { color: colors.textDisabled, cursor: 'default' },
+    'fieldset:disabled &': { cursor: 'default' },
   },
 })
