@@ -16,8 +16,8 @@ export default function HqDashboard() {
       <DashboardHeader title="대시보드" generatedAt={summary.data?.generatedAt} />
 
       {summary.data && <KpiCards summary={summary.data} />}
-      {summary.isPending && <p className={styles.message}>불러오는 중</p>}
-      {summary.isError && <p className={styles.message}>현황을 불러오지 못했습니다.</p>}
+      {summary.isPending && <p className={styles.kpiPlaceholder}>불러오는 중</p>}
+      {summary.isError && <p className={styles.kpiPlaceholder}>현황을 불러오지 못했습니다.</p>}
 
       <ChartSection />
 
