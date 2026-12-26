@@ -29,8 +29,14 @@ export function getMyOrderErrorMessage(error: unknown) {
   return ERROR_MESSAGE[getErrorCode(error)] ?? DEFAULT_ERROR_MESSAGE
 }
 
-// 취소 403: 지금 서버는 본인이 작성한 요청만 받음 (지점장 권한은 백엔드 수정 대기)
+// 취소에서만 뜻이 다른 오류
+// - 403: 취소 버튼은 권한이 있을 때만 보임 => 대부분 창을 연 사이 본사가 승인한 경우 (승인한 발주는 본사만 취소)
+// - STOCK_COMMAND_BUSY: 본사 승인의 결과가 정해지지 않음 => 기다려도 풀리지 않을 수 있어 본사 문의로 안내
 export function getCancelErrorMessage(error: unknown) {
-  if (getErrorCode(error) === 'FORBIDDEN') return '본인이 작성한 요청만 취소할 수 있습니다.'
+  const code = getErrorCode(error)
+  if (code === 'FORBIDDEN') return '본사가 먼저 승인했거나 취소 권한이 없는 요청입니다.'
+  if (code === 'STOCK_COMMAND_BUSY') {
+    return '본사에서 승인 처리 중이라 취소할 수 없습니다. 계속되면 본사에 문의해 주세요.'
+  }
   return getMyOrderErrorMessage(error)
 }

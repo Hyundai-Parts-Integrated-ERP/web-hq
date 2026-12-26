@@ -22,6 +22,30 @@ export function getSalesOrderErrorMessage(error: unknown) {
   return ERROR_MESSAGE[getErrorCode(error)] ?? DEFAULT_ERROR_MESSAGE
 }
 
+// 승인: 재고 서버가 응답하지 않으면 예약됐는지 알 수 없음 => 서버는 승인을 다시 보내 끝낼 때까지 거절을 막음
+export function getApproveErrorMessage(error: unknown) {
+  if (getErrorCode(error) === 'UPSTREAM_UNAVAILABLE') {
+    return '승인 결과를 확인하지 못했습니다. 승인을 다시 눌러 주세요. 승인이 끝나기 전에는 거절할 수 없습니다.'
+  }
+  return getSalesOrderErrorMessage(error)
+}
+
+// 거절: 결과를 모르는 승인이 남은 발주는 기다려도 풀리지 않음 => "잠시 후 다시" 대신 할 수 있는 방법을 안내
+export function getRejectErrorMessage(error: unknown) {
+  if (getErrorCode(error) === 'STOCK_COMMAND_BUSY') {
+    return '승인 처리가 끝나지 않아 거절할 수 없습니다. 승인을 다시 눌러 끝낸 뒤 발주 취소로 처리해 주세요.'
+  }
+  return getSalesOrderErrorMessage(error)
+}
+
+// 취소: 본사는 승인한 발주만 취소함 => 같은 코드라도 지점이 입고 확인을 시작한 경우
+export function getCancelErrorMessage(error: unknown) {
+  if (getErrorCode(error) === 'STOCK_COMMAND_BUSY') {
+    return '지점의 입고 확인이 끝나지 않아 취소할 수 없습니다. 지점에 확인해 주세요.'
+  }
+  return getSalesOrderErrorMessage(error)
+}
+
 // 승인 409 INSUFFICIENT_STOCK: errors의 field가 "SKU@창고코드" => 부족한 부품코드만
 export function getShortageSkus(error: unknown) {
   if (getErrorCode(error) !== 'INSUFFICIENT_STOCK') return []

@@ -16,7 +16,7 @@ import {
   REJECT_REASON_LABEL,
   STATUS_LABEL,
 } from '../../model/constants'
-import { getSalesOrderErrorMessage } from '../../model/errorMessage'
+import { getRejectErrorMessage } from '../../model/errorMessage'
 import { useRejectSalesOrder } from '../../model/useSalesOrderActions'
 import ModalCloseButton from './ModalCloseButton'
 import * as styles from './SalesOrderActionModal.css'
@@ -120,7 +120,7 @@ export default function RejectSalesOrderModal({ soNumber, onClose }: Props) {
             )}
             {error && (
               <p role="alert" className={styles.error}>
-                {getSalesOrderErrorMessage(error)}
+                {getRejectErrorMessage(error)}
               </p>
             )}
 

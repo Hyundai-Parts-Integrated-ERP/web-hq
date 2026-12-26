@@ -9,7 +9,7 @@ import { useToast } from '@/shared/ui/toast'
 import { salesOrderDetailQueryOptions } from '../../api/salesOrderQuery'
 import { cancelSchema, type CancelFormValue } from '../../model/actionSchema'
 import { CANCEL_REASON_MAX_LENGTH, STATUS_LABEL } from '../../model/constants'
-import { getSalesOrderErrorMessage } from '../../model/errorMessage'
+import { getCancelErrorMessage } from '../../model/errorMessage'
 import { useCancelSalesOrder } from '../../model/useSalesOrderActions'
 import ModalCloseButton from './ModalCloseButton'
 import * as styles from './SalesOrderActionModal.css'
@@ -87,7 +87,7 @@ export default function CancelSalesOrderModal({ soNumber, onClose }: Props) {
             )}
             {error && (
               <p role="alert" className={styles.error}>
-                {getSalesOrderErrorMessage(error)}
+                {getCancelErrorMessage(error)}
               </p>
             )}
 

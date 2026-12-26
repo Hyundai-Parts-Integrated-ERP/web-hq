@@ -7,7 +7,7 @@ import {
   salesOrderDetailQueryOptions,
 } from '../../api/salesOrderQuery'
 import { STATUS_LABEL } from '../../model/constants'
-import { getSalesOrderErrorMessage, getShortageSkus } from '../../model/errorMessage'
+import { getApproveErrorMessage, getShortageSkus } from '../../model/errorMessage'
 import { formatCount } from '../../model/format'
 import { hasShortage, toPartShortages, type PartShortage } from '../../model/shortage'
 import type { SalesOrder } from '../../model/types'
@@ -64,7 +64,7 @@ export default function ApproveSalesOrderModal({ soNumber, onClose }: Props) {
           <ApproveNote isBlocked={isBlocked} isShort={isShort} order={order} />
           {error && (
             <p role="alert" className={styles.error}>
-              {getSalesOrderErrorMessage(error)}
+              {getApproveErrorMessage(error)}
             </p>
           )}
           <div className={styles.actions}>
