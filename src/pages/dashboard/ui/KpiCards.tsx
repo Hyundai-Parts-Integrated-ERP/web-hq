@@ -1,8 +1,17 @@
+import dayjs from 'dayjs'
 import { useNavigate } from 'react-router'
 import { ROUTES } from '@/shared/config'
 import type { DashboardSummary } from '../model/types'
 import { KpiGroup } from './KpiGroup'
 import * as styles from './DashboardPage.css'
+
+const RECENT_ADJUSTMENT_DAYS = 7 // 서버 adjustmentCountLast7Days와 같은 기간
+
+// 재고 변동 이력(조정, 최근 7일): 기간을 넘기지 않으면 기본 30일로 열려 카드의 건수와 달라짐
+const toRecentAdjustmentsPath = () => {
+  const from = dayjs().subtract(RECENT_ADJUSTMENT_DAYS, 'day').format('YYYY-MM-DD')
+  return `${ROUTES.inventoryHistory}?types=ADJUST&from=${from}`
+}
 
 // 상단 요약 4묶음: 지점 발주, 구매 주문, 재고, 재고 조정 (제목을 누르면 목록 화면 상태 필터로)
 export default function KpiCards({ summary }: { summary: DashboardSummary }) {
@@ -48,7 +57,7 @@ export default function KpiCards({ summary }: { summary: DashboardSummary }) {
             { label: '관리 부품', value: inventory.totalSku, isPlain: true },
           ]
         }
-        onOpen={() => navigate(`${ROUTES.inventoryHistory}?types=ADJUST`)}
+        onOpen={() => navigate(toRecentAdjustmentsPath())}
       />
     </section>
   )
