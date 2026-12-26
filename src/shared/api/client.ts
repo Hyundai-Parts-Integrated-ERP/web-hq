@@ -122,6 +122,12 @@ export function getErrorCode(error: unknown): string {
   return error.response.data?.code ?? `HTTP_${error.response.status}`
 }
 
+// 응답이 없거나(연결 끊김, 시간 초과) 서버 오류(5xx)면 요청이 반영됐는지 알 수 없음
+export function isResultUnknown(error: unknown) {
+  if (!axios.isAxiosError(error)) return false
+  return !error.response || error.response.status >= 500
+}
+
 // 서버가 오류와 함께 보낸 항목별 값과 사유 (예: 구매 주문 확정 때 단가가 바뀐 품목들), 없으면 빈 배열
 export function getErrorDetails(error: unknown): { field: string; reason: string }[] {
   if (!axios.isAxiosError<ApiError>(error)) return []

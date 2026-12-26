@@ -3,6 +3,7 @@ export {
   getErrorCode,
   getErrorDetails,
   getErrorReasons,
+  isResultUnknown,
   refreshAccessToken,
   setAccessToken,
   setSessionExpiredHandler,
