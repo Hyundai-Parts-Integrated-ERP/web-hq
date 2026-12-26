@@ -15,6 +15,9 @@ export default function QueryProvider({ children }: Props) {
       new QueryClient({
         queryCache: new QueryCache({ onError: captureServerError }),
         mutationCache: new MutationCache({ onError: captureServerError }),
+        // 인터넷이 끊겼을 때 저장을 미뤄 두지 않고 바로 실패로 안내
+        // => 기본값은 연결될 때까지 멈춰 있다가, 돌아오면 사용자가 모르는 사이 저장됨
+        defaultOptions: { mutations: { networkMode: 'always' } },
       }),
   )
 
