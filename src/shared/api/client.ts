@@ -61,9 +61,17 @@ export function setSessionExpiredHandler(handler: () => void) {
   onSessionExpired = handler
 }
 
-function refreshAccessToken() {
-  refreshPromise ??= api
-    .post<{ accessToken: string }>(ENDPOINTS.auth.refresh)
+// 리프레시 토큰은 한 번만 쓸 수 있음 => 탭 여러 개가 동시에 재발급하면 서버가 하나만 받고 나머지는 409로 막음
+// 탭끼리 차례를 지켜(Web Locks) 앞 탭이 새로 받은 쿠키로 보냄, 지원하지 않으면(http 주소 등) 바로 보냄
+const REFRESH_LOCK_NAME = 'refresh-token'
+
+function requestRefresh() {
+  const send = () => api.post<{ accessToken: string }>(ENDPOINTS.auth.refresh)
+  return 'locks' in navigator ? navigator.locks.request(REFRESH_LOCK_NAME, send) : send()
+}
+
+export function refreshAccessToken() {
+  refreshPromise ??= requestRefresh()
     .then(({ data }) => {
       setAccessToken(data.accessToken)
       return data.accessToken
@@ -112,6 +120,12 @@ export function getErrorCode(error: unknown): string {
 
   if (!error.response) return 'NETWORK_ERROR'
   return error.response.data?.code ?? `HTTP_${error.response.status}`
+}
+
+// 응답이 없거나(연결 끊김, 시간 초과) 서버 오류(5xx)면 요청이 반영됐는지 알 수 없음
+export function isResultUnknown(error: unknown) {
+  if (!axios.isAxiosError(error)) return false
+  return !error.response || error.response.status >= 500
 }
 
 // 서버가 오류와 함께 보낸 항목별 값과 사유 (예: 구매 주문 확정 때 단가가 바뀐 품목들), 없으면 빈 배열

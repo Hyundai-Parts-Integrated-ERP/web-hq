@@ -21,7 +21,7 @@ type Props = {
 }
 
 // 요청 취소 : 승인 대기만, 사유는 선택
-// 지점장은 지점 요청 모두, 직원은 본인 요청만 (서버는 지금 본인 요청만 받음 => 403이면 안내)
+// 지점장은 지점 요청 모두, 직원은 본인 요청만 (서버도 같은 기준)
 export default function CancelMyOrderModal({ soNumber, onClose }: Props) {
   const { data: order, isError: isLoadError } = useQuery(myOrderDetailQueryOptions(soNumber))
   const { mutate, isPending, error } = useCancelMyOrder()

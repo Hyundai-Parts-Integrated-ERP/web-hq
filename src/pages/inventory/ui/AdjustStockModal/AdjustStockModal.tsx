@@ -30,6 +30,7 @@ import { getAdjustErrorMessage } from '../../model/errorMessage'
 import { formatChange, formatQuantity } from '../../model/format'
 import type { AdjustmentType, Stock } from '../../model/types'
 import { useAdjustStock } from '../../model/useAdjustStock'
+import { isResultUnknown } from '@/shared/api'
 import { useIdempotencyKey } from '@/shared/lib'
 import ItemPicker, { type PickedItem } from './ItemPicker'
 import * as styles from './AdjustStockModal.css'
@@ -84,11 +85,18 @@ function getQuantityHint(current: number | undefined, expected: number | undefin
   return `조정 후 ${formatQuantity(expected)} ${unit} (${formatChange(expected - current)})`.trim()
 }
 
+// 사용자가 넣은 값이 같은지 (version은 재고를 다시 받으면 바뀌므로 비교하지 않음)
+const isSameInput = (a: AdjustStockRequest, b: AdjustStockRequest) =>
+  JSON.stringify({ ...a, expectedVersion: 0 }) === JSON.stringify({ ...b, expectedVersion: 0 })
+
 // 재고 조정 모달 (기획 IV-02): ADMIN, HQ_MANAGER만 열 수 있음
 // 저장하면 바로 반영되고 재고 변동 이력에 남음 => 닫으면 입력값이 사라짐
 export default function AdjustStockModal({ target, onClose }: Props) {
   const { mutate, isPending, error, reset: resetSave } = useAdjustStock(onClose)
   const getIdempotencyKey = useIdempotencyKey()
+  // 결과를 모르는 저장: 응답은 못 받았지만 서버에는 반영됐을 수 있음
+  // 그사이 재고를 다시 받으면 version이 달라져 새 요청이 됨 => 입력이 같으면 처음 요청을 그대로 다시 보내 두 번 반영되지 않게
+  const [unknownRequest, setUnknownRequest] = useState<AdjustStockRequest | null>(null)
   const [item, setItem] = useState<PickedItem | null>(target.item ?? null)
 
   const form = useForm<AdjustFormValue>({
@@ -186,8 +194,15 @@ export default function AdjustStockModal({ target, onClose }: Props) {
       // 조회한 재고의 version => 그 사이 다른 사람이 바꿨으면 서버가 409로 막음
       expectedVersion: stock.version,
     }
+    const sending =
+      unknownRequest && isSameInput(unknownRequest, request) ? unknownRequest : request
     // 같은 내용이면 같은 키 => 응답을 못 받고 다시 눌러도 한 번만 반영
-    mutate({ idempotencyKey: getIdempotencyKey(request), request })
+    mutate(
+      { idempotencyKey: getIdempotencyKey(sending), request: sending },
+      {
+        onError: (saveError) => setUnknownRequest(isResultUnknown(saveError) ? sending : null),
+      },
+    )
   })
 
   const unit = item?.unit ?? stock?.unit ?? ''
