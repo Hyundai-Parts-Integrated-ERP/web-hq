@@ -3,6 +3,7 @@ export {
   getErrorCode,
   getErrorDetails,
   getErrorReasons,
+  refreshAccessToken,
   setAccessToken,
   setSessionExpiredHandler,
 } from './client'
