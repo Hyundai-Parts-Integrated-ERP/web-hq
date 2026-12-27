@@ -2,7 +2,8 @@ import { style, styleVariants } from '@vanilla-extract/css'
 import { colors, radius, space, typography } from '@/shared/styles/tokens.css'
 
 const KPI_VALUE_SIZE_PX = 20 // 요약 숫자 ("건"보다 크게)
-const CHART_HEIGHT_PX = 200 // 막대가 그려지는 높이 (값 글자 자리 제외)
+const CHART_HEIGHT_PX = 200 // 막대와 값 글자를 합친 높이
+const BAR_VALUE_SPACE_PX = 20 // 값 글자 자리 (글자 16 + 간격 4)
 const BAR_MAX_WIDTH_PX = 48
 const BAR_RADIUS_PX = 6
 const DONUT_SIZE_PX = 160
@@ -359,6 +360,7 @@ export const barItem = style({
   gap: space.s4,
   minWidth: 0,
   height: CHART_HEIGHT_PX,
+  paddingTop: BAR_VALUE_SPACE_PX, // 막대 높이를 글자 자리를 뺀 곳에서 계산
 })
 
 export const barValue = style({
@@ -374,6 +376,7 @@ export const barValueToday = style({
 })
 
 export const bar = style({
+  flexShrink: 0, // 값 글자 때문에 줄지 않게 => 줄면 큰 값끼리 높이가 같아짐
   width: '100%',
   maxWidth: BAR_MAX_WIDTH_PX,
   borderRadius: `${BAR_RADIUS_PX}px ${BAR_RADIUS_PX}px 0 0`,
