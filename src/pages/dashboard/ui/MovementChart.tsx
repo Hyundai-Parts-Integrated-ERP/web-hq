@@ -26,7 +26,6 @@ export default function MovementChart({ movements }: Props) {
   const max = Math.max(...values, 1) // 모두 0이어도 나누기 0이 되지 않게
   const todayIndex = movements.length - 1
   const isCompact = movements.length > COMPACT_DAYS
-  const isAllValuesShown = !isCompact || max <= COMPACT_VALUE_MAX
   const today = values[todayIndex] ?? 0
   const yesterday = values[todayIndex - 1] ?? 0
 
@@ -62,13 +61,15 @@ export default function MovementChart({ movements }: Props) {
         {movements.map((movement, index) => {
           const value = values[index]
           const isToday = index === todayIndex
+          // 30일은 0이 길게 이어져 읽기 어려움 => 오늘과 1건 이상인 날만
+          const isValueShown = isToday || !isCompact || (value > 0 && max <= COMPACT_VALUE_MAX)
           return (
             <li
               key={movement.date}
               className={styles.barItem}
               title={`${movement.date} ${value}건`}
             >
-              {(isToday || isAllValuesShown) && (
+              {isValueShown && (
                 <span
                   className={
                     isToday ? `${styles.barValue} ${styles.barValueToday}` : styles.barValue
