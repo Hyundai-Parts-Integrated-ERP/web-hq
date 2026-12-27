@@ -8,7 +8,7 @@ type Kind = 'inbound' | 'outbound'
 
 const KIND_LABEL: Record<Kind, string> = { inbound: '입고', outbound: '출고' }
 const COMPACT_DAYS = 14 // 이보다 길면 날짜를 숫자만 (칸이 좁음)
-const VALUE_LABEL_MAX_DAYS = 14 // 이보다 길면 막대 위 값은 오늘만 (숫자가 겹침)
+const COMPACT_VALUE_MAX = 999 // 칸이 좁을 때 이보다 큰 값이 있으면 막대 위 값은 오늘만 (숫자가 겹침)
 
 // 0건은 연한 회색, 1건 이상만 진하게
 const compareValueClass = (value: number) =>
@@ -61,7 +61,8 @@ export default function MovementChart({ movements }: Props) {
         {movements.map((movement, index) => {
           const value = values[index]
           const isToday = index === todayIndex
-          const isValueShown = isToday || movements.length <= VALUE_LABEL_MAX_DAYS
+          // 30일은 0이 길게 이어져 읽기 어려움 => 오늘과 1건 이상인 날만
+          const isValueShown = isToday || !isCompact || (value > 0 && max <= COMPACT_VALUE_MAX)
           return (
             <li
               key={movement.date}
