@@ -8,7 +8,7 @@ import {
   WAREHOUSE_TYPE_LABEL,
   WAREHOUSE_TYPE_TONE,
 } from '../model/constants'
-import type { Warehouse } from '../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import WarehouseRowMenu, { type WarehouseRowAction } from './WarehouseRowMenu/WarehouseRowMenu'
 import * as styles from './WarehousesPage/WarehousesPage.css'
 

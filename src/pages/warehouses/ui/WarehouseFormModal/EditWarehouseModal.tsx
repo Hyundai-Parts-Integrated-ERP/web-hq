@@ -15,7 +15,7 @@ import {
   getUpdateWarehouseErrorMessage,
   getUpdateWarehouseFieldError,
 } from '../../model/errorMessage'
-import type { Warehouse } from '../../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import { useUpdateWarehouse } from '../../model/useUpdateWarehouse'
 import { updateWarehouseSchema, type UpdateWarehouseFormValue } from '../../model/warehouseSchema'
 import { registerTextField } from './registerTextField'

@@ -2,14 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { userAtom } from '@/entities/session'
+import { type Warehouse, warehousesQueryOptions } from '@/entities/warehouse'
 import plusIcon from '@/shared/assets/icons/line/plus.svg'
 import { Button } from '@/shared/ui/button'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { warehouseQueryOptions } from '../../api/warehouseQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { canManageWarehouses } from '../../model/permission'
-import type { Warehouse } from '../../model/types'
 import { useWarehouseSearchParams } from '../../model/useWarehouseSearchParams'
 import { countBranchesBySupply, toWarehousePage } from '../../model/warehouseList'
 import WarehouseActiveModal, { type ActiveAction } from '../WarehouseActiveModal'
@@ -38,7 +37,7 @@ export default function WarehousesPage() {
 
   const { params, updateParams, resetParams } = useWarehouseSearchParams()
   // 서버는 전체를 한 번에 줌 => 검색, 필터, 정렬, 페이지는 화면에서
-  const { data, isPending, isError, isFetching, refetch } = useQuery(warehouseQueryOptions())
+  const { data, isPending, isError, isFetching, refetch } = useQuery(warehousesQueryOptions({}))
   const warehouses = data ?? EMPTY_WAREHOUSES
   const { content, totalElements, totalPages } = toWarehousePage(warehouses, params)
 

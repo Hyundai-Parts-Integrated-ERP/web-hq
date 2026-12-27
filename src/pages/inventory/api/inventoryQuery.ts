@@ -6,7 +6,6 @@ import type {
   StockItemDetail,
   StockListQuery,
   StockSummary,
-  Warehouse,
 } from '../model/types'
 
 // 조정, 안전재고 설정 후 inventoryKeys.all로 목록, 상태별 개수, 요약, 상세를 한 번에 새로 고침
@@ -88,21 +87,6 @@ export const stockQueryOptions = (sku: string, warehouseCode: string) =>
   queryOptions({
     queryKey: inventoryKeys.stock(sku, warehouseCode),
     queryFn: () => getStock(sku, warehouseCode),
-  })
-
-async function getWarehouses(active?: boolean) {
-  const { data } = await api.get<Warehouse[]>(ENDPOINTS.inventory.warehouses, {
-    params: { active },
-  })
-  return data
-}
-
-// 창고 목록: 서버가 페이지 없이 전체를 코드순으로 줌 (active를 빼면 비활성도 포함)
-// 재고가 바뀌어도 창고는 그대로라 inventoryKeys 밖에 둠
-export const warehousesQueryOptions = (active?: boolean) =>
-  queryOptions({
-    queryKey: ['warehouses', 'list', { active }] as const,
-    queryFn: () => getWarehouses(active),
   })
 
 const ITEM_SEARCH_SIZE = 10 // 조정 모달 검색 결과 최대 개수

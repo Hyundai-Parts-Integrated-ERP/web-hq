@@ -5,7 +5,7 @@ import moreIcon from '@/shared/assets/icons/line/more.svg'
 import resetIcon from '@/shared/assets/icons/line/reset.svg'
 import rightIcon from '@/shared/assets/icons/line/right.svg'
 import { useMenuCloseFocus } from '@/shared/lib'
-import type { Warehouse } from '../../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import * as styles from './WarehouseRowMenu.css'
 
 const ICON_SIZE_PX = 18

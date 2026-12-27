@@ -9,7 +9,7 @@ import {
   type NoteTone,
 } from '@/shared/ui/modal'
 import { getChangeWarehouseActiveErrorMessage } from '../model/errorMessage'
-import type { Warehouse } from '../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import { useChangeWarehouseActive } from '../model/useChangeWarehouseActive'
 
 const CLOSE_ICON_SIZE_PX = 18

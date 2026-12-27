@@ -112,6 +112,3 @@ export type SalesOrderListQuery = {
   size: number
   sort: string
 }
-
-// 지점, 출고 창고 이름 (응답에 코드만 와서 창고 목록으로 이름을 찾음)
-export type WarehouseOption = { code: string; name: string; type: 'HQ' | 'BRANCH' }

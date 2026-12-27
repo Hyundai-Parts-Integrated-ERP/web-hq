@@ -94,9 +94,6 @@ export type SalesOrderListQuery = {
   sort: string
 }
 
-// 지점, 출고 창고 이름 (응답에 코드만 와서 창고 목록으로 이름을 찾음)
-export type WarehouseOption = { code: string; name: string; type: 'HQ' | 'BRANCH' }
-
 // 발주 요청 작성 : 품목 이름, 단가는 서버가 부품 마스터에서 채움
 export type CreateSalesOrderRequest = {
   desiredDate: string // 오늘 ~ 60일 후

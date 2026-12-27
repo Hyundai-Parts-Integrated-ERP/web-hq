@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@/shared/ui/badge'
-import type { WarehouseStatusFilter, WarehouseType } from './types'
+import type { WarehouseType } from '@/entities/warehouse'
+import type { WarehouseStatusFilter } from './types'
 
 export const PAGE_SIZE_OPTIONS = [20, 50, 100]
 export const DEFAULT_PAGE_SIZE = 50 // 기획: 창고 수가 많지 않아 50개씩

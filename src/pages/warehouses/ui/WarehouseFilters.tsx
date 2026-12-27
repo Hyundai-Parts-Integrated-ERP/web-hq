@@ -8,7 +8,8 @@ import {
   WAREHOUSE_TYPE_LABEL,
   WAREHOUSE_TYPES,
 } from '../model/constants'
-import type { Warehouse, WarehouseSearchParams } from '../model/types'
+import type { Warehouse } from '@/entities/warehouse'
+import type { WarehouseSearchParams } from '../model/types'
 import type { WarehouseSearchChanges } from '../model/useWarehouseSearchParams'
 import * as styles from './WarehousesPage/WarehousesPage.css'
 

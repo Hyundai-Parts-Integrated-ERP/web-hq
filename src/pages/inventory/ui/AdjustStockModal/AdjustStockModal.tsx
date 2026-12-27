@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { warehousesQueryOptions } from '@/entities/warehouse'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import { Button } from '@/shared/ui/button'
 import { Field, getFieldMessageId } from '@/shared/ui/field'
@@ -10,7 +11,7 @@ import { confirmModalStyles, LeaveConfirmModal, Modal, ModalClose } from '@/shar
 import { RadioGroup } from '@/shared/ui/radio'
 import { Select } from '@/shared/ui/select'
 import { Textarea } from '@/shared/ui/textarea'
-import { stockQueryOptions, warehousesQueryOptions } from '../../api/inventoryQuery'
+import { stockQueryOptions } from '../../api/inventoryQuery'
 import type { AdjustStockRequest } from '../../api/adjustStock'
 import {
   adjustSchema,
@@ -125,7 +126,7 @@ export default function AdjustStockModal({ target, onClose }: Props) {
   })
 
   // 조정할 수 있는 창고: 활성 창고만 (비활성 창고는 서버가 막음)
-  const { data: warehouses = [] } = useQuery(warehousesQueryOptions(true))
+  const { data: warehouses = [] } = useQuery(warehousesQueryOptions({ active: true }))
   const warehouseOptions = warehouses.map((warehouse) => ({
     value: warehouse.code,
     label: `${warehouse.name} (${warehouse.code})`,
