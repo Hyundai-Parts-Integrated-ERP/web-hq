@@ -1,3 +1,4 @@
+import type { Warehouse } from '@/entities/warehouse'
 import refreshIcon from '@/shared/assets/icons/line/refresh.svg'
 import { useSearchKeyword } from '@/shared/lib'
 import { DatePicker } from '@/shared/ui/date-picker'
@@ -5,7 +6,7 @@ import { SearchInput } from '@/shared/ui/search-input'
 import { Select } from '@/shared/ui/select'
 import { KEYWORD_MAX_LENGTH, PRIORITY_LABEL } from '../model/constants'
 import { today } from '../model/period'
-import type { SalesOrderSearchParams, WarehouseOption } from '../model/types'
+import type { SalesOrderSearchParams } from '../model/types'
 import type { SalesOrderSearchChanges } from '../model/useSalesOrderSearchParams'
 import * as styles from './SalesOrdersPage/SalesOrdersPage.css'
 
@@ -21,7 +22,7 @@ const PRIORITY_OPTIONS = [
 
 type Props = {
   params: SalesOrderSearchParams
-  branches: WarehouseOption[] // 지점 창고 (문 닫은 지점 포함)
+  branches: Warehouse[] // 지점 창고 (문 닫은 지점 포함)
   shownFrom: string // 날짜 칸에 보이는 시작일 (365일을 넘으면 당긴 날짜)
   onChange: (changes: SalesOrderSearchChanges) => void
   onReset: () => void

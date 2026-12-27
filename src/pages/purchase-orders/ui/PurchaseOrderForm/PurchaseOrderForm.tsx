@@ -5,6 +5,7 @@ import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { keepDigitsOnly } from '@/shared/lib'
 import closeIcon from '@/shared/assets/icons/line/close.svg'
 import leftIcon from '@/shared/assets/icons/line/left.svg'
+import { warehousesQueryOptions } from '@/entities/warehouse'
 import { type ItemOption, PartPicker } from '@/features/pick-part'
 import { getErrorReasons } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
@@ -14,7 +15,7 @@ import { LeaveConfirmModal } from '@/shared/ui/modal'
 import { Select, type SelectOption } from '@/shared/ui/select'
 import { TableHeaderCell } from '@/shared/ui/table'
 import { Textarea } from '@/shared/ui/textarea'
-import { hqWarehousesQueryOptions, vendorOptionsQueryOptions } from '../../api/purchaseOrderQuery'
+import { vendorOptionsQueryOptions } from '../../api/purchaseOrderQuery'
 import { MAX_LINE_COUNT, MAX_QUANTITY, MEMO_MAX_LENGTH } from '../../model/constants'
 import { getPurchaseOrderErrorField, getPurchaseOrderErrorMessage } from '../../model/errorMessage'
 import { formatAmount } from '../../model/format'
@@ -99,7 +100,8 @@ export default function PurchaseOrderForm({
   const pickedSkus = lines.map((line) => line.sku).filter(Boolean)
 
   const vendorQuery = useQuery(vendorOptionsQueryOptions(true))
-  const warehouseQuery = useQuery(hqWarehousesQueryOptions())
+  // 입고 창고: 활성 권역 창고만 (서버: 본사 창고만 지정 가능)
+  const warehouseQuery = useQuery(warehousesQueryOptions({ type: 'HQ', active: true }))
   const vendors = vendorQuery.data ?? []
   const warehouses = warehouseQuery.data ?? []
   // 목록을 못 받으면 빈 선택지 대신 안내 + 다시 불러오기

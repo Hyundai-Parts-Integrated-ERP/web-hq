@@ -1,5 +1,5 @@
 // 이름과 주소만 변경 가능 (코드, 유형, 담당 창고는 등록 후 변경 불가)
-import type { Warehouse } from '../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import { api, ENDPOINTS } from '@/shared/api'
 
 export type UpdateWarehouseRequest = {

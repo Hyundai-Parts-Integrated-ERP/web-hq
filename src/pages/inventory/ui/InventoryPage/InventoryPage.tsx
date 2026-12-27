@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { useEffect, useState } from 'react'
 import { userAtom } from '@/entities/session'
+import { warehousesQueryOptions } from '@/entities/warehouse'
 import { Button } from '@/shared/ui/button'
 import { Pagination } from '@/shared/ui/pagination'
 import { Select } from '@/shared/ui/select'
-import { stocksQueryOptions, warehousesQueryOptions } from '../../api/inventoryQuery'
+import { stocksQueryOptions } from '../../api/inventoryQuery'
 import { PAGE_SIZE_OPTIONS } from '../../model/constants'
 import { canManageStock } from '../../model/permission'
 import { getStockRowId } from '../../model/stockRowId'
@@ -71,7 +72,7 @@ export default function InventoryPage() {
 
   // 조정할 수 있는 창고 (비활성 창고는 서버가 막음, 조정 모달과 같은 목록이라 다시 받지 않음)
   const { data: activeWarehouses = [] } = useQuery({
-    ...warehousesQueryOptions(true),
+    ...warehousesQueryOptions({ active: true }),
     enabled: canManage,
   })
 

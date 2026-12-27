@@ -108,17 +108,6 @@ export type StockItemDetail = {
   recentMovements: StockRecentMovement[] // 최신순 최대 5건
 }
 
-// 창고 (서버 WarehouseResponse)
-export type Warehouse = {
-  code: string
-  name: string
-  type: 'HQ' | 'BRANCH'
-  address: string | null
-  supplyWarehouseCode: string | null
-  active: boolean
-  version: number
-}
-
 // 재고 조정 모달의 부품 검색 결과 (서버 ItemResponse 중 쓰는 값만)
 export type ItemOption = {
   sku: string

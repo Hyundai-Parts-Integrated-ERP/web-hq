@@ -1,7 +1,8 @@
 // 서버가 검색, 정렬, 페이지 없이 전체를 주므로 화면에서 거르고, 정렬하고, 자름
 import type { SortDirection } from '@/shared/ui/table'
 import { DEFAULT_SORT } from './constants'
-import type { Warehouse, WarehouseSearchParams } from './types'
+import type { Warehouse } from '@/entities/warehouse'
+import type { WarehouseSearchParams } from './types'
 
 // 기획: 액션을 뺀 칸 정렬 (주소는 글자가 길고 순서 의미가 약해 뺌)
 const SORTABLE_FIELDS = ['code', 'name', 'type', 'supplyWarehouseCode', 'active'] as const

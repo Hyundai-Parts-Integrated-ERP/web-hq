@@ -1,6 +1,6 @@
 // 등록하면 활성 상태, version 0
 // 지점은 담당 본사 창고가 필수, 본사는 null
-import type { Warehouse, WarehouseType } from '../model/types'
+import type { Warehouse, WarehouseType } from '@/entities/warehouse'
 import { api, ENDPOINTS } from '@/shared/api'
 
 export type CreateWarehouseRequest = {

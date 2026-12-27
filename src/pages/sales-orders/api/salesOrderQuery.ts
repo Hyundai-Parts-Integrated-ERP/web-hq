@@ -5,7 +5,6 @@ import type {
   SalesOrderAvailability,
   SalesOrderListQuery,
   SalesOrderSummary,
-  WarehouseOption,
 } from '../model/types'
 
 // 승인, 거절, 취소 후 salesOrderKeys.all로 목록, 상태별 건수, 상세, 재고 확인을 한 번에 새로 고침
@@ -56,18 +55,4 @@ export const salesOrderAvailabilityQueryOptions = (soNumber: string) =>
     queryKey: salesOrderKeys.availability(soNumber),
     queryFn: () => getAvailability(soNumber),
     staleTime: 0,
-  })
-
-// 지점, 출고 창고 이름: 응답에 코드만 와서 창고 목록으로 찾음
-// 문을 닫은 지점의 지난 발주도 이름이 보이게 비활성 창고까지
-// 키를 창고 화면과 같은 ['warehouses']로 시작 => 창고를 바꾸면 여기도 새로 받음
-async function getWarehouses() {
-  const { data } = await api.get<WarehouseOption[]>(ENDPOINTS.inventory.warehouses)
-  return data
-}
-
-export const warehousesQueryOptions = () =>
-  queryOptions({
-    queryKey: ['warehouses', 'list', {}] as const,
-    queryFn: getWarehouses,
   })

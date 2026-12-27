@@ -54,7 +54,6 @@ export const ENDPOINTS = {
     threshold: (sku: string, warehouseCode: string) =>
       `${INVENTORY_BASE}/stocks/${sku}/${warehouseCode}/thresholds`, // 창고별 안전재고, PATCH
     adjustments: `${INVENTORY_BASE}/stock-adjustments`,
-    warehouses: `${INVENTORY_BASE}/warehouses`,
   },
   warehouse: {
     list: WAREHOUSE_BASE,

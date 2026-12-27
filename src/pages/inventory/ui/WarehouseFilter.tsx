@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { type Warehouse, warehousesQueryOptions } from '@/entities/warehouse'
 import { Select } from '@/shared/ui/select'
-import { warehousesQueryOptions } from '../api/inventoryQuery'
-import type { Warehouse } from '../model/types'
 import * as styles from './InventoryPage/InventoryPage.css'
 
 const ALL = 'ALL'
@@ -49,7 +48,7 @@ function HqWarehouseSelect({
   onChange,
   className,
 }: Omit<Props, 'branchWarehouse'> & { className: string }) {
-  const { data: warehouses = [] } = useQuery(warehousesQueryOptions())
+  const { data: warehouses = [] } = useQuery(warehousesQueryOptions({}))
   const options = [
     { value: ALL, label: '창고 전체' },
     ...warehouses.toSorted(compareWarehouse).map((warehouse) => ({

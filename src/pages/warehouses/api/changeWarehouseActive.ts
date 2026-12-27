@@ -1,6 +1,6 @@
 // false 비활성, true 해제
 // 마지막 활성 본사 창고는 비활성 불가
-import type { Warehouse } from '../model/types'
+import type { Warehouse } from '@/entities/warehouse'
 import { api, ENDPOINTS } from '@/shared/api'
 
 export type ChangeWarehouseActiveRequest = {

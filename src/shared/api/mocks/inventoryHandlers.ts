@@ -620,7 +620,7 @@ export function receiveSalesOrderStock(receipt: {
 
 export const inventoryHandlers = [
   // 창고 목록: 코드순 전체 (type, active로 거름)
-  http.get(ENDPOINTS.inventory.warehouses, async ({ request }) => {
+  http.get(ENDPOINTS.warehouse.list, async ({ request }) => {
     await delay(MOCK_DELAY_MS)
     if (!findUserByAccessToken(request)) return unauthorized()
 

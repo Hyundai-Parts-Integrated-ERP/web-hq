@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/shared/ui/toast'
 import { createWarehouse } from '../api/createWarehouse'
-import { warehouseKeys } from '../api/warehouseQuery'
+import { warehouseKeys } from '@/entities/warehouse'
 
 export function useCreateWarehouse(onSuccess: () => void) {
   const queryClient = useQueryClient()

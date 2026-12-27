@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/shared/ui/toast'
 import { updateWarehouse } from '../api/updateWarehouse'
-import { warehouseKeys } from '../api/warehouseQuery'
+import { warehouseKeys } from '@/entities/warehouse'
 import { isConcurrentModification } from './errorMessage'
 
 export function useUpdateWarehouse(onSuccess: () => void) {

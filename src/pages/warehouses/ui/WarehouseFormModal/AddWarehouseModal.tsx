@@ -19,7 +19,7 @@ import {
   getCreateWarehouseErrorMessage,
   getCreateWarehouseFieldError,
 } from '../../model/errorMessage'
-import type { Warehouse, WarehouseType } from '../../model/types'
+import type { Warehouse, WarehouseType } from '@/entities/warehouse'
 import { useCreateWarehouse } from '../../model/useCreateWarehouse'
 import {
   CODE_NUMBER_LENGTH,

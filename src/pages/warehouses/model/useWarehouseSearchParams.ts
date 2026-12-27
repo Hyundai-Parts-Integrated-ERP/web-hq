@@ -2,7 +2,8 @@
 import { useSearchParams } from 'react-router'
 import { DEFAULT_PAGE_SIZE, DEFAULT_STATUS, PAGE_SIZE_OPTIONS } from './constants'
 import { toSort } from './warehouseList'
-import type { WarehouseSearchParams, WarehouseStatusFilter, WarehouseType } from './types'
+import type { WarehouseType } from '@/entities/warehouse'
+import type { WarehouseSearchParams, WarehouseStatusFilter } from './types'
 
 export type WarehouseSearchChanges = Partial<
   Record<keyof WarehouseSearchParams, string | number | undefined>

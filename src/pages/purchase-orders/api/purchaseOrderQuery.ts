@@ -5,7 +5,6 @@ import type {
   PurchaseOrderListQuery,
   PurchaseOrderSummary,
   VendorOption,
-  WarehouseOption,
 } from '../model/types'
 
 // 작성, 수정, 확정 후 purchaseOrderKeys.all로 목록, 상태별 건수, 상세를 한 번에 새로 고침
@@ -56,19 +55,4 @@ export const vendorOptionsQueryOptions = (active?: boolean) =>
   queryOptions({
     queryKey: ['vendors', 'options', { active }] as const,
     queryFn: () => getVendorOptions(active),
-  })
-
-// 입고 창고: 활성 권역 창고만 (서버: 본사 창고만 지정 가능)
-// 키를 창고 화면과 같은 ['warehouses']로 시작 => 창고를 바꾸면 여기도 새로 받음
-async function getHqWarehouses() {
-  const { data } = await api.get<WarehouseOption[]>(ENDPOINTS.inventory.warehouses, {
-    params: { type: 'HQ', active: true },
-  })
-  return data
-}
-
-export const hqWarehousesQueryOptions = () =>
-  queryOptions({
-    queryKey: ['warehouses', 'list', { type: 'HQ', active: true }] as const,
-    queryFn: getHqWarehouses,
   })

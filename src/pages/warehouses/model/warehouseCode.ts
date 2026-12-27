@@ -1,4 +1,4 @@
-import type { WarehouseType } from './types'
+import type { WarehouseType } from '@/entities/warehouse'
 
 // 창고 코드 = 유형 접두어 + 세 자리 번호 (WH-HQ-001 권역 창고, WH-BR-001 지점)
 // 접두어는 유형에 따라 고정 => 화면에서는 번호만 입력
