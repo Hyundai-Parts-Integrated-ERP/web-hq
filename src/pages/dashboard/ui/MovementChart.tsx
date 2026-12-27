@@ -8,7 +8,7 @@ type Kind = 'inbound' | 'outbound'
 
 const KIND_LABEL: Record<Kind, string> = { inbound: '입고', outbound: '출고' }
 const COMPACT_DAYS = 14 // 이보다 길면 날짜를 숫자만 (칸이 좁음)
-const VALUE_LABEL_MAX_DAYS = 14 // 이보다 길면 막대 위 값은 오늘만 (숫자가 겹침)
+const COMPACT_VALUE_MAX = 999 // 칸이 좁을 때 이보다 큰 값이 있으면 막대 위 값은 오늘만 (숫자가 겹침)
 
 // 0건은 연한 회색, 1건 이상만 진하게
 const compareValueClass = (value: number) =>
@@ -26,6 +26,7 @@ export default function MovementChart({ movements }: Props) {
   const max = Math.max(...values, 1) // 모두 0이어도 나누기 0이 되지 않게
   const todayIndex = movements.length - 1
   const isCompact = movements.length > COMPACT_DAYS
+  const isAllValuesShown = !isCompact || max <= COMPACT_VALUE_MAX
   const today = values[todayIndex] ?? 0
   const yesterday = values[todayIndex - 1] ?? 0
 
@@ -61,14 +62,13 @@ export default function MovementChart({ movements }: Props) {
         {movements.map((movement, index) => {
           const value = values[index]
           const isToday = index === todayIndex
-          const isValueShown = isToday || movements.length <= VALUE_LABEL_MAX_DAYS
           return (
             <li
               key={movement.date}
               className={styles.barItem}
               title={`${movement.date} ${value}건`}
             >
-              {isValueShown && (
+              {(isToday || isAllValuesShown) && (
                 <span
                   className={
                     isToday ? `${styles.barValue} ${styles.barValueToday}` : styles.barValue
