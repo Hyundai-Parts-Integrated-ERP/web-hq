@@ -5,6 +5,12 @@
 
 ![대시보드](docs/images/dashboard.png)
 
+## 시연 영상과 발표 자료
+
+[시연 영상·발표 자료 보기 (Google Drive)](https://drive.google.com/drive/folders/1zwX2bcE8ALpOmfCMSagCIEu9m9YR8fkl)
+
+> 시연 영상은 목업 데이터로 찍었습니다.
+
 ## 개발 배경
 
 대상 유통사는 권역 창고 5곳과 직영 지점 약 80곳에서 부품 12,000종을 다루며, 매달 약 5만 건의 재고 이동이 발생합니다.
